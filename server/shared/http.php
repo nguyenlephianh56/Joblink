@@ -8,14 +8,15 @@ function respond(int $status, array $data): void
     echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
 }
 
-function require_method(string $method): bool
+function require_method(string ...$methods): bool
 {
-    if (($_SERVER['REQUEST_METHOD'] ?? '') === $method) {
+    if (in_array($_SERVER['REQUEST_METHOD'] ?? '', $methods, true)) {
         return true;
     }
 
-    header("Allow: $method");
-    respond(405, ['error' => "API yêu cầu phương thức $method."]);
+    $allowed = implode(', ', $methods);
+    header("Allow: $allowed");
+    respond(405, ['error' => "API yêu cầu phương thức $allowed."]);
     return false;
 }
 
