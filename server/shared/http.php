@@ -35,3 +35,18 @@ function json_body(): ?array
 
     return (array) $body;
 }
+
+function request_id(mixed $value, string $field): ?int
+{
+    $id = false;
+    if (is_int($value) || is_string($value)) {
+        $id = filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 4294967295]]);
+    }
+
+    if ($id === false) {
+        respond(400, ['error' => "$field phải là mã số nguyên dương hợp lệ."]);
+        return null;
+    }
+
+    return $id;
+}

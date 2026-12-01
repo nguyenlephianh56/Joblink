@@ -2,10 +2,122 @@
 
 declare(strict_types=1);
 
+function admin_list_jobs(): void
+{
+    if (!require_method('GET') || need('admin') === null) {
+        return;
+    }
+
+    $query = db()->prepare(
+        'SELECT j.id, j.recruiter_id, u.username AS recruiter_username, j.title, j.company,
+                j.description, j.status, j.created
+         FROM jobs j JOIN users u ON u.id = j.recruiter_id ORDER BY j.id DESC'
+    );
+    $query->execute();
+    respond(200, ['jobs' => $query->fetchAll(PDO::FETCH_ASSOC)]);
+}
+
+function admin_change_job_status(): void
+{
+    if (!require_method('POST') || need('admin') === null || ($body = json_body()) === null) {
+        return;
+    }
+
+    $job_id = request_id($body['job_id'] ?? null, 'job_id');
+    if ($job_id === null) {
+        return;
+    }
+    $status = $body['status'] ?? null;
+    if (!in_array($status, ['approved', 'rejected'], true)) {
+        respond(400, ['error' => 'Trạng thái duyệt phải là approved hoặc rejected.']);
+        return;
+    }
+
+    $update = db()->prepare('UPDATE jobs SET status = ? WHERE id = ?');
+    $update->execute([$status, $job_id]);
+    if ($update->rowCount() === 0 && !admin_job_exists($job_id)) {
+        respond(404, ['error' => 'Không tìm thấy tin tuyển dụng.']);
+        return;
+    }
+    respond(200, ['job_id' => $job_id, 'status' => $status]);
+}
+
+function admin_job_exists(int $job_id): bool
+{
+    $query = db()->prepare('SELECT 1 FROM jobs WHERE id = ?');
+    $query->execute([$job_id]);
+    return $query->fetchColumn() !== false;
+}
+
+function admin_list_users(): void
+{
+    if (!require_method('GET') || need('admin') === null) {
+        return;
+    }
+
+    $query = db()->prepare('SELECT id, username, role, lang, fails, locked_until, locked FROM users ORDER BY id');
+    $query->execute();
+    respond(200, ['users' => $query->fetchAll(PDO::FETCH_ASSOC)]);
+}
+
+function admin_update_lock(int $user_id, bool $locked): bool
+{
+    $update = db()->prepare(
+        'UPDATE users SET locked = ?, fails = IF(? = 0, 0, fails),
+                locked_until = IF(? = 0, NULL, locked_until) WHERE id = ?'
+    );
+    $state = (int) $locked;
+    $update->execute([$state, $state, $state, $user_id]);
+    if ($update->rowCount() > 0) {
+        return true;
+    }
+
+    $query = db()->prepare('SELECT 1 FROM users WHERE id = ?');
+    $query->execute([$user_id]);
+    return $query->fetchColumn() !== false;
+}
+
+function admin_lock_user(): void
+{
+    if (!require_method('POST') || ($admin = need('admin')) === null || ($body = json_body()) === null) {
+        return;
+    }
+
+    $user_id = request_id($body['user_id'] ?? null, 'user_id');
+    if ($user_id === null) {
+        return;
+    }
+    $locked = $body['locked'] ?? null;
+    if (!is_bool($locked) && !in_array($locked, [0, 1], true)) {
+        respond(400, ['error' => 'Trạng thái khóa phải là true, false, 0 hoặc 1.']);
+        return;
+    }
+    if ((bool) $locked && $user_id === $admin['id']) {
+        respond(400, ['error' => 'Bạn không thể tự khóa tài khoản đang dùng.']);
+        return;
+    }
+    if (!admin_update_lock($user_id, (bool) $locked)) {
+        respond(404, ['error' => 'Không tìm thấy tài khoản.']);
+        return;
+    }
+    respond(200, ['user_id' => $user_id, 'locked' => (bool) $locked]);
+}
+
+function admin_list_login_logs(): void
+{
+    if (!require_method('GET') || need('admin') === null) {
+        return;
+    }
+
+    $query = db()->prepare('SELECT id, username, method, ok, ip, created FROM login_logs ORDER BY id DESC');
+    $query->execute();
+    respond(200, ['logs' => $query->fetchAll(PDO::FETCH_ASSOC)]);
+}
+
 return [
-    'admin_jobs' => null,
-    'job_status' => null,
-    'admin_users' => null,
-    'admin_lock' => null,
-    'admin_logs' => null,
+    'admin_jobs' => 'admin_list_jobs',
+    'job_status' => 'admin_change_job_status',
+    'admin_users' => 'admin_list_users',
+    'admin_lock' => 'admin_lock_user',
+    'admin_logs' => 'admin_list_login_logs',
 ];
