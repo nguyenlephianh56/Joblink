@@ -203,6 +203,18 @@ Ba API dùng cookie phiên của ứng viên hoặc nhà tuyển dụng. Kết n
 
 Ký SHA-256 với ECDSA P-256 trên UTF-8 của chuỗi `from|to|ts|text`. `sig` là chữ ký 64 byte dạng `r‖s`, mã hóa base64url không đệm. Server lấy `from_id` từ kết nối đã xác thực, kiểm tra chữ ký rồi lưu và gửi sự kiện. Gửi lại cùng tin đã ký trả về cùng `id`. Sự kiện gửi tin phản hồi `{ok: true, message}` hoặc `{ok: false, error}` qua callback.
 
+### 7.6 API Gemini
+
+Gửi POST với `Content-Type: application/json` và cookie phiên. Kết quả dùng ngôn ngữ tài khoản của người gọi (`vi`, `en`, `ja` hoặc `ko`).
+
+| Action | Quyền | Dữ liệu gửi | Kết quả HTTP 200 |
+|---|---|---|---|
+| `translate` | Người gửi hoặc người nhận của tin nhắn | `message_id` là ID từ chat hoặc lịch sử | `message_id`, `lang` và `translation` |
+
+API dịch đọc tin gốc từ MySQL và trả bản dịch riêng.
+
+API trả HTTP 400 khi tham số sai, 401 khi thiếu phiên, 403 khi sai vai trò và 404 khi tài khoản không có quyền xem đối tượng cụ thể. Các lỗi từ Gemini được trả qua `error` bằng tiếng Việt, với HTTP 502 cho phản hồi lỗi hoặc sai định dạng, 503 khi thiếu cấu hình hay hết hạn mức, và 504 khi quá thời gian chờ.
+
 ## 8. Cách chạy
 
 1. Chép thư mục `joblink` vào `C:\xampp\htdocs\`, bật Apache và MySQL.
@@ -211,7 +223,7 @@ Ký SHA-256 với ECDSA P-256 trên UTF-8 của chuỗi `from|to|ts|text`. `sig`
 4. Vào `server/features/chat/socket-server/`, chạy `npm.cmd ci` rồi `npm.cmd start` trên PowerShell. Nếu trang chạy ở cổng Apache khác, đặt `JOBLINK_WEB_ORIGINS` cho tiến trình Node.js theo origin của trang.
 5. Mở `http://localhost/joblink/client/index.html`.
 
-Khi triển khai AI, cấu hình `GEMINI_KEY` ở phía PHP trong `server/config.php`.
+Để chạy AI, đặt `JOBLINK_GEMINI_KEY` trong môi trường của Apache/PHP rồi khởi động lại Apache. `server/config.php` đọc khóa và dùng model `gemini-3.8-flash` mặc định. Có thể đặt `JOBLINK_GEMINI_MODEL` để chọn model khác hỗ trợ PDF và đầu ra JSON có cấu trúc. [Tài liệu Gemini Interactions](https://aistudio.google.com/docs/interactions-overview)
 
 ## 9. Hạn chế đã biết
 
