@@ -1,0 +1,37 @@
+<?php
+
+declare(strict_types=1);
+
+function respond(int $status, array $data): void
+{
+    http_response_code($status);
+    echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+}
+
+function require_method(string $method): bool
+{
+    if (($_SERVER['REQUEST_METHOD'] ?? '') === $method) {
+        return true;
+    }
+
+    header("Allow: $method");
+    respond(405, ['error' => "API yêu cầu phương thức $method."]);
+    return false;
+}
+
+function json_body(): ?array
+{
+    $content_type = strtolower(trim(explode(';', $_SERVER['CONTENT_TYPE'] ?? '', 2)[0]));
+    if ($content_type !== 'application/json') {
+        respond(415, ['error' => 'Gửi dữ liệu với Content-Type application/json.']);
+        return null;
+    }
+
+    $body = json_decode(file_get_contents('php://input'));
+    if (!$body instanceof stdClass) {
+        respond(400, ['error' => 'Dữ liệu JSON không hợp lệ.']);
+        return null;
+    }
+
+    return (array) $body;
+}

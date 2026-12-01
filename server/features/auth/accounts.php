@@ -1,0 +1,243 @@
+<?php
+
+declare(strict_types=1);
+
+function auth_username(array $body): string
+{
+    return is_string($body['username'] ?? null) ? trim($body['username']) : '';
+}
+
+function valid_face_vector(mixed $value): bool
+{
+    if (!is_array($value) || count($value) !== 128) {
+        return false;
+    }
+
+    foreach ($value as $component) {
+        if ((!is_int($component) && !is_float($component)) || !is_finite((float) $component)) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+function valid_bcrypt_password(mixed $password): bool
+{
+    return is_string($password) && strlen($password) <= 72 && !str_contains($password, "\0");
+}
+
+function registration_details(array $body): ?array
+{
+    $username = auth_username($body);
+    $password = $body['password'] ?? null;
+    $role = $body['role'] ?? null;
+    $lang = $body['lang'] ?? 'vi';
+    $face = $body['face'] ?? null;
+    if ($username === '' || mb_strlen($username, 'UTF-8') > 50 ||
+        !valid_bcrypt_password($password) || mb_strlen($password, 'UTF-8') < 6 ||
+        !in_array($role, ['candidate', 'recruiter'], true) ||
+        !in_array($lang, ['vi', 'en', 'ja', 'ko'], true) ||
+        ($face !== null && !valid_face_vector($face))) {
+        return null;
+    }
+
+    return [
+        'username' => $username,
+        'password' => $password,
+        'role' => $role,
+        'lang' => $lang,
+        'face' => $face,
+    ];
+}
+
+function insert_account(array $details): array
+{
+    $db = db();
+    $insert = $db->prepare('INSERT INTO users (username, pass, role, lang, face) VALUES (?, ?, ?, ?, ?)');
+    $insert->execute([
+        $details['username'],
+        password_hash($details['password'], PASSWORD_BCRYPT),
+        $details['role'],
+        $details['lang'],
+        $details['face'] === null ? null : json_encode($details['face'], JSON_THROW_ON_ERROR),
+    ]);
+
+    return account_profile([
+        'id' => $db->lastInsertId(),
+        'username' => $details['username'],
+        'role' => $details['role'],
+        'lang' => $details['lang'],
+    ]);
+}
+
+function register_account(): void
+{
+    if (!require_method('POST') || ($body = json_body()) === null) {
+        return;
+    }
+
+    $details = registration_details($body);
+    if ($details === null) {
+        respond(400, ['error' => 'Thông tin đăng ký không hợp lệ.']);
+        return;
+    }
+
+    try {
+        $user = insert_account($details);
+    } catch (PDOException $error) {
+        if ((int) ($error->errorInfo[1] ?? 0) !== 1062) {
+            throw $error;
+        }
+
+        respond(409, ['error' => 'Tên đăng nhập đã được sử dụng.']);
+        return;
+    }
+
+    respond(201, ['user' => $user]);
+}
+
+function matches_face(array $provided, ?string $stored): bool
+{
+    $enrolled = $stored === null ? null : json_decode($stored);
+    if (!valid_face_vector($enrolled)) {
+        return false;
+    }
+
+    $distance_squared = 0.0;
+    foreach ($provided as $index => $component) {
+        $difference = (float) $component - (float) $enrolled[$index];
+        $distance_squared += $difference * $difference;
+    }
+
+    return $distance_squared < 0.25;
+}
+
+function log_login(PDO $db, string $username, string $method, bool $success): void
+{
+    $log = $db->prepare('INSERT INTO login_logs (username, method, ok, ip) VALUES (?, ?, ?, ?)');
+    $log->execute([
+        mb_substr($username, 0, 255, 'UTF-8'),
+        $method,
+        (int) $success,
+        $_SERVER['REMOTE_ADDR'] ?? '',
+    ]);
+}
+
+function login_credential(array $body, string $method): string|array|null
+{
+    $credential = $body[$method] ?? null;
+    if ($method === 'face') {
+        return valid_face_vector($credential) ? $credential : null;
+    }
+
+    return valid_bcrypt_password($credential) ? $credential : null;
+}
+
+function record_failed_login(PDO $db, array $user): bool
+{
+    $fails = $user['locked_until'] === null ? (int) $user['fails'] + 1 : 1;
+    $update = $db->prepare(
+        'UPDATE users SET fails = ?, locked_until = IF(? >= 5, CURRENT_TIMESTAMP + INTERVAL 5 MINUTE, NULL)
+         WHERE id = ?'
+    );
+    $update->execute([$fails, $fails, $user['id']]);
+
+    return $fails >= 5;
+}
+
+function verify_login_attempt(PDO $db, string $username, string $method, string|array $credential): array
+{
+    $query = $db->prepare(
+        'SELECT id, username, pass, role, lang, face, fails, locked_until, locked,
+                locked_until > CURRENT_TIMESTAMP AS temporarily_locked
+         FROM users WHERE username = ? FOR UPDATE'
+    );
+    $query->execute([$username]);
+    $user = $query->fetch(PDO::FETCH_ASSOC);
+    $locked = $user && ((int) $user['locked'] === 1 || (int) $user['temporarily_locked'] === 1);
+
+    // Dùng hash giả để giảm chênh lệch thời gian khi tên đăng nhập không tồn tại.
+    $fallback_hash = '$2y$10$w5LQepjjn1wlWZ1M0qmDGOwFipj.XiI273yr5b3X4r678iN2b93uK';
+    $matches = $method === 'password'
+        ? password_verify($credential, $user['pass'] ?? $fallback_hash)
+        : matches_face($credential, $user['face'] ?? null);
+    if (!$user || $locked) {
+        return ['user' => null, 'locked' => $locked];
+    }
+    if (!$matches) {
+        return ['user' => null, 'locked' => record_failed_login($db, $user)];
+    }
+
+    $reset = $db->prepare('UPDATE users SET fails = 0, locked_until = NULL WHERE id = ?');
+    $reset->execute([$user['id']]);
+    return ['user' => account_profile($user), 'locked' => false];
+}
+
+function check_login(string $username, string $method, string|array $credential): array
+{
+    $db = db();
+    $db->beginTransaction();
+    try {
+        $result = verify_login_attempt($db, $username, $method, $credential);
+        log_login($db, $username, $method, $result['user'] !== null);
+        $db->commit();
+        return $result;
+    } catch (Throwable $error) {
+        if ($db->inTransaction()) {
+            $db->rollBack();
+        }
+        throw $error;
+    }
+}
+
+function authenticate(string $method): void
+{
+    if (!require_method('POST') || ($body = json_body()) === null) {
+        return;
+    }
+
+    $username = auth_username($body);
+    $credential = login_credential($body, $method);
+    if ($username === '' || mb_strlen($username, 'UTF-8') > 50 || $credential === null) {
+        log_login(db(), $username, $method, false);
+        respond(400, ['error' => 'Thông tin đăng nhập không hợp lệ.']);
+        return;
+    }
+
+    $result = check_login($username, $method, $credential);
+    $user = $result['user'];
+    if ($user === null) {
+        $locked = $result['locked'];
+        respond($locked ? 423 : 401, [
+            'error' => $locked ? 'Tài khoản đang bị khóa.' : 'Thông tin đăng nhập không đúng.',
+        ]);
+        return;
+    }
+
+    start_account_session($user['id']);
+    respond(200, ['user' => $user]);
+}
+
+function current_account(): void
+{
+    if (!require_method('GET')) {
+        return;
+    }
+
+    $user = need();
+    if ($user !== null) {
+        respond(200, ['user' => $user]);
+    }
+}
+
+function logout_account(): void
+{
+    if (!require_method('POST') || json_body() === null) {
+        return;
+    }
+
+    open_auth_session();
+    clear_auth_session();
+    respond(200, ['ok' => true]);
+}

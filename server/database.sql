@@ -1,0 +1,97 @@
+CREATE DATABASE IF NOT EXISTS `joblink`
+    CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE `joblink`;
+
+CREATE TABLE IF NOT EXISTS `users` (
+    `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `username` VARCHAR(50) NOT NULL,
+    `pass` VARCHAR(255) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    `role` ENUM('candidate', 'recruiter', 'admin') NOT NULL,
+    `lang` ENUM('vi', 'en', 'ja', 'ko') NOT NULL DEFAULT 'vi',
+    -- API kiểm tra từng phần tử của vector khuôn mặt là số.
+    `face` JSON NULL,
+    `pubkey` TEXT NULL,
+    `cv` VARCHAR(255) DEFAULT NULL,
+    `fails` INT UNSIGNED NOT NULL DEFAULT 0,
+    `locked_until` DATETIME DEFAULT NULL,
+    `locked` TINYINT UNSIGNED NOT NULL DEFAULT 0,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_users_username` (`username`),
+    CONSTRAINT `chk_users_face_shape` CHECK (
+        `face` IS NULL OR (JSON_TYPE(`face`) = 'ARRAY' AND JSON_LENGTH(`face`) = 128)
+    ),
+    CONSTRAINT `chk_users_locked` CHECK (`locked` IN (0, 1))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `jobs` (
+    `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `recruiter_id` INT UNSIGNED NOT NULL,
+    `title` VARCHAR(255) NOT NULL,
+    `company` VARCHAR(255) NOT NULL,
+    `description` TEXT NOT NULL,
+    `status` ENUM('pending', 'approved', 'rejected') NOT NULL DEFAULT 'pending',
+    `created` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    KEY `idx_jobs_status_id` (`status`, `id`),
+    KEY `idx_jobs_recruiter_id` (`recruiter_id`),
+    CONSTRAINT `fk_jobs_recruiter` FOREIGN KEY (`recruiter_id`)
+        REFERENCES `users` (`id`) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `favorites` (
+    `user_id` INT UNSIGNED NOT NULL,
+    `job_id` INT UNSIGNED NOT NULL,
+    PRIMARY KEY (`user_id`, `job_id`),
+    KEY `idx_favorites_job_id` (`job_id`),
+    CONSTRAINT `fk_favorites_user` FOREIGN KEY (`user_id`)
+        REFERENCES `users` (`id`) ON DELETE CASCADE,
+    CONSTRAINT `fk_favorites_job` FOREIGN KEY (`job_id`)
+        REFERENCES `jobs` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `applications` (
+    `job_id` INT UNSIGNED NOT NULL,
+    `user_id` INT UNSIGNED NOT NULL,
+    `created` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`job_id`, `user_id`),
+    KEY `idx_applications_user_id` (`user_id`),
+    CONSTRAINT `fk_applications_job` FOREIGN KEY (`job_id`)
+        REFERENCES `jobs` (`id`) ON DELETE CASCADE,
+    CONSTRAINT `fk_applications_user` FOREIGN KEY (`user_id`)
+        REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `messages` (
+    `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `from_id` INT UNSIGNED NOT NULL,
+    `to_id` INT UNSIGNED NOT NULL,
+    -- Lưu nguyên văn và mốc Unix theo mili giây để kiểm tra chữ ký.
+    `text` TEXT NOT NULL,
+    `ts` BIGINT UNSIGNED NOT NULL,
+    `sig` VARCHAR(255) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    PRIMARY KEY (`id`),
+    KEY `idx_messages_from_to_ts` (`from_id`, `to_id`, `ts`),
+    KEY `idx_messages_to_ts` (`to_id`, `ts`),
+    CONSTRAINT `fk_messages_sender` FOREIGN KEY (`from_id`)
+        REFERENCES `users` (`id`) ON DELETE RESTRICT,
+    CONSTRAINT `fk_messages_recipient` FOREIGN KEY (`to_id`)
+        REFERENCES `users` (`id`) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `login_logs` (
+    `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    -- Lưu cả tên đăng nhập chưa có trong bảng users.
+    `username` VARCHAR(255) NOT NULL,
+    `method` ENUM('password', 'face') NOT NULL,
+    `ok` TINYINT UNSIGNED NOT NULL,
+    `ip` VARCHAR(45) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    `created` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    KEY `idx_login_logs_created` (`created`),
+    CONSTRAINT `chk_login_logs_ok` CHECK (`ok` IN (0, 1))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Tạo tài khoản quản trị với mật khẩu bcrypt. Import lại giữ nguyên tài khoản.
+INSERT INTO `users` (`username`, `pass`, `role`)
+VALUES ('admin', '$2y$10$NVcAD1RniKqvJdCzzmAMNu3v8eApXIYsdoUbIt7idPQgmb/VRgDpu', 'admin')
+ON DUPLICATE KEY UPDATE `id` = `id`;

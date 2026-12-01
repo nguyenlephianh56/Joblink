@@ -1,0 +1,23 @@
+# Thứ tự triển khai JobLink
+
+Hoàn thành và kiểm thử toàn bộ phần server trước khi bắt đầu viết frontend trong `client/`. Trong giai đoạn server, gọi API trực tiếp bằng curl hoặc Postman và kiểm tra dữ liệu trên MySQL của XAMPP.
+
+## Giai đoạn 1 · Server
+
+1. [x] **Cơ sở dữ liệu** — tạo `joblink`, sáu bảng và tài khoản quản trị ban đầu.
+2. [x] **Đăng ký, đăng nhập và phiên** — kết nối MySQL, triển khai `register`, `login`, `face_login`, `me`, `logout`, kiểm tra phân quyền dùng chung, khóa 5 phút sau 5 lần sai và ghi nhật ký đăng nhập.
+3. [ ] **Việc làm và quản trị** — làm `job_add`, `my_jobs`, `admin_jobs`, `job_status`, `jobs`, `admin_users`, `admin_lock` và `admin_logs`. Kiểm tra tin chỉ xuất hiện công khai sau khi được duyệt.
+4. [ ] **Tin yêu thích và ứng tuyển** — làm `fav`, `apply`, `applicants`. Kiểm tra quyền ứng viên và quyền xem hồ sơ của nhà tuyển dụng sở hữu tin.
+5. [ ] **CV** — làm `upload_cv`, kiểm tra tệp PDF và lưu trong vùng chặn truy cập trực tiếp.
+6. [ ] **Chat** — làm `set_key`, `users`, `history` và Socket.IO. Kiểm tra xác thực kết nối, gửi và lưu tin có chữ ký, lịch sử, trạng thái trực tuyến và đang gõ.
+7. [ ] **AI Gemini** — làm `translate`, `summarize_cv` và `suggest_jobs` sau khi đã có dữ liệu chat, CV và tin việc làm.
+8. [ ] **Kiểm thử tích hợp server** — chạy các luồng của ứng viên, nhà tuyển dụng và admin. Chốt cách gọi API, dữ liệu trả về và lỗi trước khi bắt đầu client.
+
+## Giai đoạn 2 · Client
+
+1. [ ] **Khung ứng dụng** — nối API, xây điều hướng theo vai trò và thiết lập bản dịch Việt, Anh, Nhật, Hàn.
+2. [ ] **Tài khoản** — làm form đăng ký, đăng nhập, phiên, đăng xuất và quét khuôn mặt qua webcam.
+3. [ ] **Việc làm và quản trị** — làm giao diện xem, đăng, duyệt tin, quản lý tài khoản và nhật ký.
+4. [ ] **Yêu thích, ứng tuyển và CV** — nối luồng lưu tin, nộp đơn, xem ứng viên và tải CV.
+5. [ ] **Chat** — nối Socket.IO, lưu khóa riêng, ký và xác minh chữ ký trên trình duyệt.
+6. [ ] **AI và kiểm thử toàn hệ thống** — nối các tác vụ Gemini rồi thử các luồng hoàn chỉnh trên XAMPP.

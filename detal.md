@@ -1,0 +1,170 @@
+# JobLink – Mô tả dự án
+
+Website tìm việc làm trực tuyến. Ứng viên và nhà tuyển dụng chat 1-1 với nhau, tin nhắn được ký số, AI hỗ trợ dịch và đọc CV. Đây là đồ án cuối kỳ môn Lập trình mạng.
+
+## 1. Mục tiêu và yêu cầu của thầy
+
+| Yêu cầu | Cách đáp ứng |
+|---|---|
+| Bảo mật, cyber security | Băm mật khẩu bcrypt, prepared statement chống SQL injection, khóa tài khoản khi nhập sai, nhật ký đăng nhập, escape HTML chống XSS |
+| Chat bằng socket, tin nhắn ký số | socket.io (Node.js), chữ ký ECDSA P-256 tạo và kiểm tra ngay trên trình duyệt |
+| Có dùng AI | Google Gemini: dịch tin nhắn, tóm tắt CV, gợi ý việc làm |
+| Đăng nhập độc lạ | Quét khuôn mặt bằng webcam (face-api.js) |
+
+## 2. Công nghệ
+
+- **Frontend:** HTML, CSS và JavaScript thuần, tổ chức theo tính năng trong `client/features/`
+- **Backend:** PHP chạy trên XAMPP, với `server/api.php` điều phối đến từng tính năng
+- **Database:** MySQL
+- **Server socket:** Node.js + socket.io + mysql2
+- **Thư viện web:** `face-api.js` (nhận diện khuôn mặt), Web Crypto API (ký số)
+- **AI:** Google Gemini API, gọi từ PHP
+
+## 3. Ba vai trò
+
+**Ứng viên (candidate)**
+- Xem danh sách việc đã được duyệt
+- Lưu tin yêu thích, ứng tuyển
+- Tải CV (PDF), nhận gợi ý việc làm từ AI
+- Chat với nhà tuyển dụng
+
+**Nhà tuyển dụng (recruiter)**
+- Đăng tin tuyển dụng (chờ admin duyệt)
+- Xem danh sách ứng viên của từng tin
+- Bấm "Tóm tắt CV bằng AI"
+- Chat với ứng viên
+
+**Quản trị viên (admin)**
+- Duyệt hoặc từ chối tin tuyển dụng
+- Khóa hoặc mở khóa người dùng
+- Xem nhật ký đăng nhập
+
+Admin được tạo sẵn trong `database.sql` (`admin` / `admin123`), không đăng ký được từ giao diện.
+
+## 4. Chức năng chính
+
+### 4.1 Đăng ký và đăng nhập
+- Đăng ký: tên đăng nhập, mật khẩu (tối thiểu 6 ký tự), vai trò, ngôn ngữ, tùy chọn đăng ký khuôn mặt.
+- Đăng nhập bằng **mật khẩu** hoặc **khuôn mặt** (chọn một trong hai).
+- Khuôn mặt: trình duyệt trích vector 128 số, PHP so khoảng cách Euclid với vector đã lưu, nhỏ hơn 0.5 thì cho vào.
+- Nhập sai 5 lần thì khóa 5 phút. Mọi lần đăng nhập đều ghi vào `login_logs`.
+
+### 4.2 Chat 1-1 có ký số
+1. Khi đăng ký, trình duyệt tạo cặp khóa ECDSA. **Khóa riêng** lưu trong `localStorage`, **khóa công khai** gửi lên server.
+2. Người gửi ký chuỗi `from|to|ts|text` bằng khóa riêng, rồi gửi qua socket.
+3. Server Node chuyển tin cho người nhận (nếu đang online) và lưu vào MySQL.
+4. Người nhận lấy khóa công khai của người gửi để kiểm tra chữ ký, hiện ✔ hợp lệ hoặc ✖ không hợp lệ.
+5. Có trạng thái online và "đang gõ...".
+
+Chữ ký được tạo trên **nội dung gốc**. Bản dịch của AI chỉ hiển thị thêm bên dưới.
+
+### 4.3 AI Gemini
+- **Dịch tin nhắn** sang ngôn ngữ của người đọc (Việt, Anh, Nhật, Hàn). Tin đến tự dịch nếu khác ngôn ngữ.
+- **Tóm tắt CV:** nhà tuyển dụng bấm nút, PHP gửi file PDF cho Gemini, trả về học vấn, kỹ năng, kinh nghiệm.
+- **Gợi ý việc làm:** AI đọc CV của ứng viên, chọn tối đa 3 tin phù hợp và nêu lý do.
+
+### 4.4 Chức năng nhỏ
+- Lưu tin yêu thích
+- Giao diện đa ngôn ngữ (Việt, Anh, Nhật, Hàn)
+- Nhật ký bảo mật cho admin
+
+## 5. Cơ sở dữ liệu
+
+| Bảng | Nội dung |
+|---|---|
+| `users` | id, username, pass (bcrypt), role, lang, face (JSON 128 số), pubkey, cv, fails, locked_until, locked |
+| `jobs` | id, recruiter_id, title, company, description, status (pending/approved/rejected) |
+| `favorites` | user_id, job_id |
+| `applications` | job_id, user_id |
+| `messages` | from_id, to_id, text, ts, sig |
+| `login_logs` | username, method (password/face), ok, ip, created |
+
+## 6. Các API (`api.php?a=...`)
+
+| Nhóm | Action |
+|---|---|
+| Tài khoản (`auth`) | `register`, `login`, `face_login`, `me`, `logout`, `set_key` |
+| Việc làm (`jobs`) | `jobs`, `my_jobs`, `job_add` |
+| Tin yêu thích (`favorites`) | `fav` |
+| Ứng tuyển (`applications`) | `apply`, `applicants` |
+| CV (`cv`) | `upload_cv` |
+| AI (`ai`) | `summarize_cv`, `suggest_jobs`, `translate` |
+| Chat (`chat`) | `users`, `history` |
+| Quản trị (`admin`) | `admin_jobs`, `job_status`, `admin_users`, `admin_lock`, `admin_logs` |
+
+Action yêu cầu đăng nhập hoặc vai trò gọi `need(...)` trước khi xử lý. Đăng ký, đăng nhập và xem tin đã duyệt là các action công khai.
+
+## 7. Cấu trúc thư mục
+
+```
+joblink/
+├── client/
+│   ├── index.html              trang chính
+│   ├── app.js                  điểm vào JavaScript
+│   ├── shared/
+│   │   ├── style.css           CSS dùng chung
+│   │   └── i18n/               bản dịch giao diện
+│   └── features/
+│       ├── auth/
+│       ├── jobs/
+│       ├── favorites/
+│       ├── applications/
+│       ├── cv/
+│       ├── ai/
+│       ├── chat/
+│       └── admin/
+└── server/
+    ├── api.php                 điểm vào HTTP
+    ├── config.php              cấu hình dùng chung
+    ├── database.sql            lược đồ và tài khoản admin
+    ├── uploads/                lưu tệp CV
+    ├── shared/http.php          xử lý JSON và phương thức HTTP dùng chung
+    └── features/
+        ├── auth/               routes.php, accounts.php, session.php
+        ├── jobs/routes.php
+        ├── favorites/routes.php
+        ├── applications/routes.php
+        ├── cv/routes.php
+        ├── ai/routes.php
+        ├── chat/
+        │   ├── routes.php
+        │   └── socket-server/  tiến trình Socket.IO
+        └── admin/routes.php
+```
+
+Mã giao diện, sự kiện và CSS riêng của mỗi tính năng nằm trong `client/features/<tính-năng>/`. Phần PHP tương ứng nằm trong `server/features/<tính-năng>/`. Apache chặn truy cập trực tiếp đến `server/features/` và `server/uploads/`.
+
+Trình duyệt gọi `../server/api.php?a=<action>`. `api.php` đọc `routes.php` của từng tính năng để tìm hàm xử lý. Action đang chờ triển khai trả HTTP 501. Bộ điều phối trả HTTP 400 nếu thiếu tên action và HTTP 404 nếu tên action không tồn tại. Phần chat thời gian thực kết nối đến Socket.IO ở cổng 3000.
+
+### 7.1 Cách triển khai một tính năng
+
+1. Viết và kiểm thử toàn bộ các tính năng phía server theo [works.md](works.md). Đặt hàm xử lý trong `server/features/` và đăng ký hàm trong `routes.php` của tính năng.
+2. Khi server hoàn tất, đặt JavaScript và CSS của từng tính năng vào thư mục cùng tên dưới `client/features/`, rồi nối vào `client/app.js`.
+3. Chạy thử luồng từ giao diện qua API đến cơ sở dữ liệu trên XAMPP, gồm cả trường hợp được phép và bị từ chối.
+
+### 7.2 Cách gọi API tài khoản
+
+| Action | Phương thức | Dữ liệu gửi |
+|---|---|---|
+| `register` | POST | `username`, `password`, `role`, `lang` (mặc định `vi`), `face` (tùy chọn, 128 số) |
+| `login` | POST | `username`, `password` |
+| `face_login` | POST | `username`, `face` |
+| `me` | GET | Cookie phiên nhận được khi đăng nhập |
+| `logout` | POST | Cookie phiên và đối tượng JSON rỗng `{}` |
+
+Các yêu cầu POST dùng `Content-Type: application/json`. Đăng ký thành công trả HTTP 201 và thông tin tài khoản, sau đó gọi API đăng nhập để tạo phiên. Đăng nhập thành công trả HTTP 200 và cookie phiên. Thông tin tài khoản trả về gồm `id`, `username`, `role` và `lang`.
+
+## 8. Cách chạy
+
+1. Chép thư mục `joblink` vào `C:\xampp\htdocs\`, bật Apache và MySQL.
+2. Mở phpMyAdmin và chọn cơ sở dữ liệu `joblink`. Nếu chưa có cơ sở dữ liệu này, import `server/database.sql`.
+3. Khi triển khai AI và chat, cấu hình `GEMINI_KEY` và `SOCKET_SECRET` trong `server/config.php`. Dùng cùng `SOCKET_SECRET` ở tiến trình Socket.IO.
+4. Sau khi triển khai Socket.IO, chạy `cd server/features/chat/socket-server`, `npm install` rồi `node server.js`.
+5. Mở `http://localhost/joblink/client/index.html`.
+
+## 9. Hạn chế đã biết
+
+- Khóa riêng ký số nằm ở trình duyệt, nên phải dùng cùng một trình duyệt. Máy mới sẽ tạo khóa mới và tin cũ hiện ✖.
+- Quét mặt chưa có chống giả mạo (ảnh, video). Đây là điểm có thể nâng cấp.
+- Tin nhắn chưa mã hóa nội dung, chỉ ký số để đảm bảo toàn vẹn và xác thực người gửi.
+- Cần internet để tải `face-api.js` và gọi Gemini.
