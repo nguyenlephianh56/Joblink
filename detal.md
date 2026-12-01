@@ -154,6 +154,20 @@ Trình duyệt gọi `../server/api.php?a=<action>`. `api.php` đọc `routes.ph
 
 Các yêu cầu POST dùng `Content-Type: application/json`. Đăng ký thành công trả HTTP 201 và thông tin tài khoản, sau đó gọi API đăng nhập để tạo phiên. Đăng nhập thành công trả HTTP 200 và cookie phiên. Thông tin tài khoản trả về gồm `id`, `username`, `role` và `lang`.
 
+### 7.3 Cách gọi API việc làm
+
+Các action vẫn dùng `server/api.php?a=<action>`. API theo vai trò dùng cookie phiên. Tham số của POST được gửi dưới dạng JSON với `Content-Type: application/json`.
+
+| Action | Phương thức | Quyền | Dữ liệu gửi và kết quả |
+|---|---|---|---|
+| `jobs` | GET | Công khai | `jobs` gồm các tin đã duyệt |
+| `my_jobs` | GET | Nhà tuyển dụng | `jobs` gồm các tin do tài khoản này đăng |
+| `job_add` | POST | Nhà tuyển dụng | Gửi `title`, `company`, `description`. Trả HTTP 201 với `job_id` và `status` là `pending` |
+
+`job_add` giới hạn tiêu đề và tên công ty ở 255 ký tự, mô tả ở 65.535 byte.
+
+API cần đăng nhập trả HTTP 401 khi phiên thiếu hoặc hết hiệu lực và HTTP 403 khi sai vai trò.
+
 ## 8. Cách chạy
 
 1. Chép thư mục `joblink` vào `C:\xampp\htdocs\`, bật Apache và MySQL.
