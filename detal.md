@@ -154,7 +154,7 @@ Trình duyệt gọi `../server/api.php?a=<action>`. `api.php` đọc `routes.ph
 
 Các yêu cầu POST dùng `Content-Type: application/json`. Đăng ký thành công trả HTTP 201 và thông tin tài khoản, sau đó gọi API đăng nhập để tạo phiên. Đăng nhập thành công trả HTTP 200 và cookie phiên. Thông tin tài khoản trả về gồm `id`, `username`, `role` và `lang`.
 
-### 7.3 Cách gọi API việc làm, quản trị và yêu thích
+### 7.3 Cách gọi API việc làm, quản trị, yêu thích và ứng tuyển
 
 Các action vẫn dùng `server/api.php?a=<action>`. API theo vai trò dùng cookie phiên. Tham số của POST được gửi dưới dạng JSON với `Content-Type: application/json`.
 
@@ -170,10 +170,12 @@ Các action vẫn dùng `server/api.php?a=<action>`. API theo vai trò dùng coo
 | `admin_logs` | GET | Admin | `logs` gồm nhật ký đăng nhập mới nhất trước |
 | `fav` | GET | Ứng viên | `jobs` gồm tin đã duyệt mà ứng viên đã lưu |
 | `fav` | POST | Ứng viên | Gửi `job_id` và `saved` (mặc định `true`; gửi `false` để bỏ lưu). Trả `job_id` và `saved` |
+| `apply` | POST | Ứng viên | Gửi `job_id` của tin đã duyệt. Trả HTTP 201 với `job_id` và `applied: true`. Ứng tuyển trùng trả HTTP 409 |
+| `applicants` | GET | Nhà tuyển dụng sở hữu tin | Gửi `job_id` trên URL. `applicants` gồm `user_id`, `username`, `lang`, `created` và `has_cv` (0 hoặc 1) |
 
 `job_add` giới hạn tiêu đề và tên công ty ở 255 ký tự, mô tả ở 65.535 byte. Lưu lại hoặc bỏ lưu lại cùng một tin giữ trạng thái `saved` đã yêu cầu. Mở khóa thủ công cũng đặt lại số lần đăng nhập sai và thời hạn khóa tạm. Admin đang đăng nhập không thể tự khóa mình.
 
-API cần đăng nhập trả HTTP 401 khi phiên thiếu hoặc hết hiệu lực và HTTP 403 khi sai vai trò.
+API cần đăng nhập trả HTTP 401 khi phiên thiếu hoặc hết hiệu lực và HTTP 403 khi sai vai trò. `applicants` trả HTTP 404 nếu tin không tồn tại hoặc thuộc nhà tuyển dụng khác. `apply` và thao tác lưu mới qua `fav` trả HTTP 404 nếu tin không còn được duyệt.
 
 ## 8. Cách chạy
 
