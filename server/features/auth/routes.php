@@ -11,5 +11,5 @@ return [
     'face_login' => static fn () => authenticate('face'),
     'me' => 'current_account',
     'logout' => 'logout_account',
-    'set_key' => null,
+    'set_key' => 'set_chat_public_key',
 ];

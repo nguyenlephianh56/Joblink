@@ -183,13 +183,35 @@ API cần đăng nhập trả HTTP 401 khi phiên thiếu hoặc hết hiệu l�
 
 Mỗi ứng viên có một CV hiện hành. Khi tải lại, server ghi tên tệp mới vào `users.cv` rồi dọn tệp cũ. Tên tệp được tạo ngẫu nhiên và lưu trong `server/uploads/`, nơi Apache chặn truy cập trực tiếp.
 
+### 7.5 API và sự kiện chat
+
+| Action | Phương thức | Dữ liệu gửi và kết quả |
+|---|---|---|
+| `set_key` | POST | Gửi `pubkey` là khóa công khai ECDSA P-256 xuất dạng SPKI, mã hóa base64url không đệm. Trả `ok: true` |
+| `users` | GET | Trả `users` gồm tài khoản thuộc vai trò đối diện, `pubkey` của từng tài khoản, `socket_token` và `socket_expires` (Unix giây) |
+| `history` | GET | Gửi `user_id` trên URL. Trả `messages` của đúng hai người, theo thứ tự lưu |
+
+Ba API dùng cookie phiên của ứng viên hoặc nhà tuyển dụng. Kết nối Socket.IO tới `http://127.0.0.1:3000` với `auth: { token: socket_token }`. Token hết hạn sau 5 phút. Khi hết hạn, client lấy token mới từ `users` rồi kết nối lại. Khi đăng xuất, client ngắt kết nối chat.
+
+| Sự kiện | Dữ liệu |
+|---|---|
+| `message:send` | Client gửi `to_id`, `ts` (Unix mili giây), `text` (tối đa 8 KiB UTF-8) và `sig` |
+| `message:new` | Server gửi `id` (chuỗi), `from_id`, `to_id`, `ts`, `text` và `sig` đến các kết nối của hai người |
+| `typing` | Client gửi `to_id` và `typing` (boolean). Người nhận nhận `from_id` và `typing` |
+| `presence:snapshot` | Server gửi `user_ids` đang online thuộc vai trò đối diện sau khi kết nối |
+| `presence:update` | Server gửi `user_id` và `online` khi người dùng thuộc vai trò đối diện đổi trạng thái |
+
+Ký SHA-256 với ECDSA P-256 trên UTF-8 của chuỗi `from|to|ts|text`. `sig` là chữ ký 64 byte dạng `r‖s`, mã hóa base64url không đệm. Server lấy `from_id` từ kết nối đã xác thực, kiểm tra chữ ký rồi lưu và gửi sự kiện. Gửi lại cùng tin đã ký trả về cùng `id`. Sự kiện gửi tin phản hồi `{ok: true, message}` hoặc `{ok: false, error}` qua callback.
+
 ## 8. Cách chạy
 
 1. Chép thư mục `joblink` vào `C:\xampp\htdocs\`, bật Apache và MySQL.
 2. Mở phpMyAdmin và chọn cơ sở dữ liệu `joblink`. Nếu chưa có cơ sở dữ liệu này, import `server/database.sql`.
-3. Khi triển khai AI và chat, cấu hình `GEMINI_KEY` và `SOCKET_SECRET` trong `server/config.php`. Dùng cùng `SOCKET_SECRET` ở tiến trình Socket.IO.
-4. Sau khi triển khai Socket.IO, chạy `cd server/features/chat/socket-server`, `npm install` rồi `node server.js`.
+3. Đặt cùng giá trị `JOBLINK_SOCKET_SECRET` (tối thiểu 32 byte) trong môi trường của Apache/PHP và của terminal chạy Node.js. Khởi động lại Apache để nạp cấu hình mới.
+4. Vào `server/features/chat/socket-server/`, chạy `npm.cmd ci` rồi `npm.cmd start` trên PowerShell. Nếu trang chạy ở cổng Apache khác, đặt `JOBLINK_WEB_ORIGINS` cho tiến trình Node.js theo origin của trang.
 5. Mở `http://localhost/joblink/client/index.html`.
+
+Khi triển khai AI, cấu hình `GEMINI_KEY` ở phía PHP trong `server/config.php`.
 
 ## 9. Hạn chế đã biết
 

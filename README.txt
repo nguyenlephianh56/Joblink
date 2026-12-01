@@ -6,7 +6,8 @@ JOBLINK - hướng dẫn chạy
 Mã theo từng tính năng nằm trong client/features/ và server/features/.
 API có điểm vào server/api.php?a=<action>. Danh sách action của từng tính năng nằm trong routes.php tương ứng. Action chờ triển khai trả HTTP 501. Xem works.md để theo dõi thứ tự làm server rồi đến client.
 
-Khi triển khai AI và chat, cấu hình GEMINI_KEY (lấy ở aistudio.google.com) và SOCKET_SECRET trong server/config.php. Dùng cùng SOCKET_SECRET ở tiến trình Socket.IO.
-Sau khi triển khai Socket.IO, vào server/features/chat/socket-server/ rồi chạy npm install và node server.js.
+Để chạy chat, đặt JOBLINK_SOCKET_SECRET (tối thiểu 32 byte) giống nhau trong môi trường của Apache/PHP và terminal chạy Node.js. Khởi động lại Apache để nạp cấu hình.
+Trong PowerShell, vào server/features/chat/socket-server/ rồi chạy npm.cmd ci và npm.cmd start. Máy chủ Socket.IO mặc định nghe tại http://127.0.0.1:3000.
+Khi triển khai AI, cấu hình GEMINI_KEY (lấy ở aistudio.google.com) ở phía PHP trong server/config.php.
 
 Khóa riêng ký số nằm trong trình duyệt (localStorage), nên hãy dùng cùng một trình duyệt. Đăng nhập ở máy mới sẽ tạo khóa mới. Quét mặt cần internet để tải face-api.js và chạy ở localhost.

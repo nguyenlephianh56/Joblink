@@ -20,3 +20,9 @@ function db(): PDO
 
     return $connection;
 }
+
+function socket_secret(): ?string
+{
+    $secret = getenv('JOBLINK_SOCKET_SECRET');
+    return is_string($secret) && strlen($secret) >= 32 ? $secret : null;
+}

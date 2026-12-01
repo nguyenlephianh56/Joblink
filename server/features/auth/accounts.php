@@ -241,3 +241,37 @@ function logout_account(): void
     clear_auth_session();
     respond(200, ['ok' => true]);
 }
+
+function valid_chat_public_key(mixed $pubkey): bool
+{
+    if (!is_string($pubkey) || !preg_match('/^[A-Za-z0-9_-]{1,256}$/D', $pubkey)) {
+        return false;
+    }
+    $der = base64_decode(strtr($pubkey, '-_', '+/'), true);
+    if ($der === false || rtrim(strtr(base64_encode($der), '+/', '-_'), '=') !== $pubkey) {
+        return false;
+    }
+
+    $pem = "-----BEGIN PUBLIC KEY-----\n" . chunk_split(base64_encode($der), 64, "\n") . "-----END PUBLIC KEY-----\n";
+    $key = openssl_pkey_get_public($pem);
+    $details = $key === false ? false : openssl_pkey_get_details($key);
+
+    return $details !== false && $details['type'] === OPENSSL_KEYTYPE_EC &&
+        ($details['ec']['curve_name'] ?? '') === 'prime256v1' && trim($details['key']) === trim($pem);
+}
+
+function set_chat_public_key(): void
+{
+    if (!require_method('POST') || ($user = need('candidate', 'recruiter')) === null || ($body = json_body()) === null) {
+        return;
+    }
+    $pubkey = $body['pubkey'] ?? null;
+    if (!valid_chat_public_key($pubkey)) {
+        respond(400, ['error' => 'Gửi khóa công khai ECDSA P-256 ở định dạng SPKI base64url.']);
+        return;
+    }
+
+    $update = db()->prepare('UPDATE users SET pubkey = ? WHERE id = ?');
+    $update->execute([$pubkey, $user['id']]);
+    respond(200, ['ok' => true]);
+}
