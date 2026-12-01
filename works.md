@@ -8,7 +8,7 @@ Hoàn thành và kiểm thử toàn bộ phần server trước khi bắt đầu
 2. [x] **Đăng ký, đăng nhập và phiên** — kết nối MySQL, triển khai `register`, `login`, `face_login`, `me`, `logout`, kiểm tra phân quyền dùng chung, khóa 5 phút sau 5 lần sai và ghi nhật ký đăng nhập.
 3. [x] **Việc làm và quản trị** — triển khai `job_add`, `my_jobs`, `admin_jobs`, `job_status`, `jobs`, `admin_users`, `admin_lock` và `admin_logs`. Đã kiểm tra tin chỉ xuất hiện công khai sau khi được duyệt.
 4. [x] **Tin yêu thích và ứng tuyển** — triển khai `fav`, `apply`, `applicants`. Đã kiểm tra quyền ứng viên, ứng tuyển trùng và quyền xem hồ sơ của nhà tuyển dụng sở hữu tin.
-5. [ ] **CV** — làm `upload_cv`, kiểm tra tệp PDF và lưu trong vùng chặn truy cập trực tiếp.
+5. [x] **CV** — triển khai `upload_cv`. Đã kiểm tra phân quyền, tải và thay thế PDF, giới hạn dung lượng và chặn truy cập trực tiếp.
 6. [ ] **Chat** — làm `set_key`, `users`, `history` và Socket.IO. Kiểm tra xác thực kết nối, gửi và lưu tin có chữ ký, lịch sử, trạng thái trực tuyến và đang gõ.
 7. [ ] **AI Gemini** — làm `translate`, `summarize_cv` và `suggest_jobs` sau khi đã có dữ liệu chat, CV và tin việc làm.
 8. [ ] **Kiểm thử tích hợp server** — chạy các luồng của ứng viên, nhà tuyển dụng và admin. Chốt cách gọi API, dữ liệu trả về và lỗi trước khi bắt đầu client.

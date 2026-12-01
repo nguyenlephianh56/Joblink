@@ -177,6 +177,12 @@ Các action vẫn dùng `server/api.php?a=<action>`. API theo vai trò dùng coo
 
 API cần đăng nhập trả HTTP 401 khi phiên thiếu hoặc hết hiệu lực và HTTP 403 khi sai vai trò. `applicants` trả HTTP 404 nếu tin không tồn tại hoặc thuộc nhà tuyển dụng khác. `apply` và thao tác lưu mới qua `fav` trả HTTP 404 nếu tin không còn được duyệt.
 
+### 7.4 API tải CV
+
+Ứng viên gửi `POST server/api.php?a=upload_cv` dưới dạng `multipart/form-data` với một tệp trong trường `cv`. Tệp phải có đuôi `.pdf`, MIME `application/pdf` và dung lượng tối đa 5 MiB. API trả `{"has_cv":true}` khi lưu thành công, HTTP 413 khi quá dung lượng và HTTP 415 khi sai loại tệp.
+
+Mỗi ứng viên có một CV hiện hành. Khi tải lại, server ghi tên tệp mới vào `users.cv` rồi dọn tệp cũ. Tên tệp được tạo ngẫu nhiên và lưu trong `server/uploads/`, nơi Apache chặn truy cập trực tiếp.
+
 ## 8. Cách chạy
 
 1. Chép thư mục `joblink` vào `C:\xampp\htdocs\`, bật Apache và MySQL.
