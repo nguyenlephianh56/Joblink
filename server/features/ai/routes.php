@@ -218,8 +218,83 @@ function summarize_applicant_cv(): void
     }
 }
 
+function ai_approved_jobs(): array
+{
+    $query = db()->prepare(
+        "SELECT id, title, company, LEFT(description, 1000) AS description
+         FROM jobs WHERE status = 'approved' ORDER BY id DESC LIMIT 50"
+    );
+    $query->execute();
+    return $query->fetchAll(PDO::FETCH_ASSOC);
+}
+
+function ai_suggested_jobs(array $recommendations, array $jobs): array
+{
+    $allowed = array_column($jobs, 'id', 'id');
+    $query = db()->prepare("SELECT id AS job_id, title, company FROM jobs WHERE id = ? AND status = 'approved'");
+    $suggestions = [];
+    foreach ($recommendations as $recommendation) {
+        $job_id = $recommendation->job_id ?? null;
+        $reason = $recommendation->reason ?? null;
+        if (!is_int($job_id) || !isset($allowed[$job_id]) || !ai_nonempty_text($reason)) {
+            continue;
+        }
+        unset($allowed[$job_id]);
+        $query->execute([$job_id]);
+        $job = $query->fetch(PDO::FETCH_ASSOC);
+        if (!$job) {
+            continue;
+        }
+        $suggestions[] = $job + ['reason' => $reason];
+        if (count($suggestions) === 3) {
+            break;
+        }
+    }
+    return $suggestions;
+}
+
+function ai_job_recommendations(array $document, array $jobs, string $language): ?array
+{
+    $items = [
+        'type' => 'object', 'required' => ['job_id', 'reason'],
+        'properties' => ['job_id' => ['type' => 'integer'], 'reason' => ['type' => 'string']],
+    ];
+    $input = [$document, ['type' => 'text', 'text' => json_encode($jobs, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)]];
+    $result = gemini_json("So sánh CV với các tin đã cho. Chọn tối đa 3 tin phù hợp nhất hoặc trả danh sách rỗng. "
+        . "Dùng đúng id trong dữ liệu cho job_id và nêu lý do ngắn bằng $language, dựa trên kỹ năng và kinh nghiệm.",
+        $input, ['suggestions' => ['type' => 'array', 'items' => $items, 'maxItems' => 3]]);
+    if ($result === null) {
+        return null;
+    }
+    if (!is_array($result->suggestions ?? null)) {
+        gemini_bad_output();
+        return null;
+    }
+    return ai_suggested_jobs($result->suggestions, $jobs);
+}
+
+function suggest_candidate_jobs(): void
+{
+    if (!require_method('POST') || ($candidate = need('candidate')) === null || json_body() === null) {
+        return;
+    }
+    $query = db()->prepare('SELECT cv FROM users WHERE id = ?');
+    $query->execute([$candidate['id']]);
+    $document = ai_cv_document($query->fetchColumn());
+    if ($document === null) {
+        respond(404, ['error' => 'Hãy tải CV PDF lên trước khi yêu cầu gợi ý việc làm.']);
+        return;
+    }
+
+    $jobs = ai_approved_jobs();
+    $suggestions = $jobs === [] ? [] : ai_job_recommendations($document, $jobs, ai_language($candidate['lang']));
+    if ($suggestions !== null) {
+        respond(200, ['suggestions' => $suggestions]);
+    }
+}
+
 return [
     'summarize_cv' => 'summarize_applicant_cv',
-    'suggest_jobs' => null,
+    'suggest_jobs' => 'suggest_candidate_jobs',
     'translate' => 'translate_chat_message',
 ];

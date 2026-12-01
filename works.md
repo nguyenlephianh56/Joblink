@@ -10,7 +10,7 @@ Hoàn thành và kiểm thử toàn bộ phần server trước khi bắt đầu
 4. [x] **Tin yêu thích và ứng tuyển** — triển khai `fav`, `apply`, `applicants`. Đã kiểm tra quyền ứng viên, ứng tuyển trùng và quyền xem hồ sơ của nhà tuyển dụng sở hữu tin.
 5. [x] **CV** — triển khai `upload_cv`. Đã kiểm tra phân quyền, tải và thay thế PDF, giới hạn dung lượng và chặn truy cập trực tiếp.
 6. [x] **Chat** — triển khai `set_key`, `users`, `history` và Socket.IO. Đã kiểm tra token kết nối, chữ ký ECDSA, gửi lại, tin cho người offline, lịch sử riêng, trạng thái trực tuyến và đang gõ.
-7. [ ] **AI Gemini** — làm `translate`, `summarize_cv` và `suggest_jobs` sau khi đã có dữ liệu chat, CV và tin việc làm.
+7. [x] **AI Gemini** — triển khai `translate`, `summarize_cv` và `suggest_jobs`. Đã kiểm tra phân quyền, định dạng kết quả và lỗi upstream bằng Gemini giả lập cục bộ.
 8. [ ] **Kiểm thử tích hợp server** — chạy các luồng của ứng viên, nhà tuyển dụng và admin. Chốt cách gọi API, dữ liệu trả về và lỗi trước khi bắt đầu client.
 
 ## Giai đoạn 2 · Client
