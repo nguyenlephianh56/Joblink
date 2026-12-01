@@ -210,10 +210,11 @@ Gửi POST với `Content-Type: application/json` và cookie phiên. Kết quả
 | Action | Quyền | Dữ liệu gửi | Kết quả HTTP 200 |
 |---|---|---|---|
 | `translate` | Người gửi hoặc người nhận của tin nhắn | `message_id` là ID từ chat hoặc lịch sử | `message_id`, `lang` và `translation` |
+| `summarize_cv` | Nhà tuyển dụng sở hữu tin có đơn ứng tuyển | `job_id` và `user_id` của ứng viên | `summary` gồm các mảng chuỗi `education`, `skills` và `experience` |
 
-API dịch đọc tin gốc từ MySQL và trả bản dịch riêng.
+API dịch đọc tin gốc từ MySQL và trả bản dịch riêng. Tác vụ tóm tắt CV gửi PDF đến Gemini theo quyền truy cập của nhà tuyển dụng.
 
-API trả HTTP 400 khi tham số sai, 401 khi thiếu phiên, 403 khi sai vai trò và 404 khi tài khoản không có quyền xem đối tượng cụ thể. Các lỗi từ Gemini được trả qua `error` bằng tiếng Việt, với HTTP 502 cho phản hồi lỗi hoặc sai định dạng, 503 khi thiếu cấu hình hay hết hạn mức, và 504 khi quá thời gian chờ.
+API trả HTTP 400 khi tham số sai, 401 khi thiếu phiên, 403 khi sai vai trò và 404 khi tài khoản không có quyền xem đối tượng cụ thể hoặc chưa có CV. Các lỗi từ Gemini được trả qua `error` bằng tiếng Việt, với HTTP 502 cho phản hồi lỗi hoặc sai định dạng, 503 khi thiếu cấu hình hay hết hạn mức, và 504 khi quá thời gian chờ.
 
 ## 8. Cách chạy
 

@@ -153,8 +153,73 @@ function ai_nonempty_text(mixed $value): bool
     return is_string($value) && trim($value) !== '';
 }
 
+function ai_cv_document(mixed $name): ?array
+{
+    if (!is_string($name) || !preg_match('/^[a-f0-9]{32}\.pdf$/D', $name)) {
+        return null;
+    }
+    $limit = 5 * 1024 * 1024;
+    $pdf = @file_get_contents(cv_file_path($name), false, null, 0, $limit + 1);
+    if ($pdf === false || $pdf === '' || strlen($pdf) > $limit) {
+        return null;
+    }
+    return ['type' => 'document', 'mime_type' => 'application/pdf', 'data' => base64_encode($pdf)];
+}
+
+function ai_applicant_cv(int $job_id, int $candidate_id, int $recruiter_id): ?array
+{
+    $query = db()->prepare(
+        "SELECT u.cv FROM applications a JOIN jobs j ON j.id = a.job_id JOIN users u ON u.id = a.user_id
+         WHERE a.job_id = ? AND a.user_id = ? AND j.recruiter_id = ? AND u.role = 'candidate'"
+    );
+    $query->execute([$job_id, $candidate_id, $recruiter_id]);
+    return ai_cv_document($query->fetchColumn());
+}
+
+function ai_cv_summary(array $document, string $language): ?array
+{
+    $list = ['type' => 'array', 'items' => ['type' => 'string'], 'maxItems' => 8];
+    $result = gemini_json("Tóm tắt học vấn, kỹ năng và kinh nghiệm trong CV bằng $language. "
+        . 'Chỉ nêu thông tin có trong CV, bỏ thông tin liên hệ và dùng danh sách rỗng khi không có dữ liệu.',
+        [$document], ['education' => $list, 'skills' => $list, 'experience' => $list]);
+    if ($result === null) {
+        return null;
+    }
+    $summary = [];
+    foreach (['education', 'skills', 'experience'] as $field) {
+        $items = $result->$field ?? null;
+        if (!is_array($items) || count($items) > 8 || array_filter($items, 'ai_nonempty_text') !== $items) {
+            gemini_bad_output();
+            return null;
+        }
+        $summary[$field] = $items;
+    }
+    return $summary;
+}
+
+function summarize_applicant_cv(): void
+{
+    if (!require_method('POST') || ($recruiter = need('recruiter')) === null || ($body = json_body()) === null) {
+        return;
+    }
+    $job_id = request_id($body['job_id'] ?? null, 'job_id');
+    if ($job_id === null || ($candidate_id = request_id($body['user_id'] ?? null, 'user_id')) === null) {
+        return;
+    }
+    $document = ai_applicant_cv($job_id, $candidate_id, $recruiter['id']);
+    if ($document === null) {
+        respond(404, ['error' => 'Không tìm thấy CV của ứng viên đã nộp đơn vào tin của bạn.']);
+        return;
+    }
+
+    $summary = ai_cv_summary($document, ai_language($recruiter['lang']));
+    if ($summary !== null) {
+        respond(200, ['summary' => $summary]);
+    }
+}
+
 return [
-    'summarize_cv' => null,
+    'summarize_cv' => 'summarize_applicant_cv',
     'suggest_jobs' => null,
     'translate' => 'translate_chat_message',
 ];
