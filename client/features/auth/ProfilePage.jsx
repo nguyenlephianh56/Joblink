@@ -2,6 +2,7 @@ import { languageNames } from '../../shared/i18n/messages.js';
 import { Button as AuthButton } from '../../shared/FormControls.jsx';
 import { AuthNotice } from './AuthControls.jsx';
 import FaceCapture from './FaceCapture.jsx';
+import ProfileAvatar from './ProfileAvatar.jsx';
 import { useAuthRequest } from './useAuthRequest.js';
 
 function AccountDetails({ user, text }) {
@@ -36,6 +37,7 @@ export default function ProfilePage({ user, text, onProfileChange, onSignedOut }
           {text.logout}
         </AuthButton>
       </div>
+      <ProfileAvatar username={user.username} text={text} refreshSession={onProfileChange} />
       <AccountDetails user={user} text={text} />
       <section aria-labelledby="biometrics-heading" className="grid gap-3 border-t border-brand-line pt-6">
         <h2 id="biometrics-heading" className="text-lg font-semibold">{text.biometrics}</h2>

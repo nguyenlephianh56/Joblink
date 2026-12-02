@@ -3,6 +3,7 @@ import { applicationMessages } from './applicationMessages.js';
 import { cvMessages } from './cvMessages.js';
 import { homeMessages } from './homeMessages.js';
 import { jobMessages } from './jobMessages.js';
+import { portraitMessages } from './portraitMessages.js';
 
 export const languageNames = {
   vi: 'Tiếng Việt',
@@ -22,6 +23,7 @@ export const messages = {
     favorites: 'Tin đã lưu',
     cv: 'Tạo CV',
     cvBuilder: cvMessages.vi,
+    portrait: portraitMessages.vi,
     messages: 'Tin nhắn',
     'my-jobs': 'Tin đã đăng',
     'post-job': 'Đăng tin',
@@ -57,6 +59,7 @@ export const messages = {
     favorites: 'Saved jobs',
     cv: 'CV Builder',
     cvBuilder: cvMessages.en,
+    portrait: portraitMessages.en,
     messages: 'Messages',
     'my-jobs': 'My postings',
     'post-job': 'Post a job',
@@ -92,6 +95,7 @@ export const messages = {
     favorites: '保存済みの求人',
     cv: '履歴書を作成',
     cvBuilder: cvMessages.ja,
+    portrait: portraitMessages.ja,
     messages: 'メッセージ',
     'my-jobs': '掲載した求人',
     'post-job': '求人を掲載',
@@ -127,6 +131,7 @@ export const messages = {
     favorites: '저장한 공고',
     cv: '이력서 만들기',
     cvBuilder: cvMessages.ko,
+    portrait: portraitMessages.ko,
     messages: '메시지',
     'my-jobs': '등록한 공고',
     'post-job': '공고 등록',
