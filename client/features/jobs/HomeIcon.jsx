@@ -5,6 +5,8 @@ const paths = {
   briefcase: <><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18" /></>,
   arrow: <path d="M5 12h14M13 6l6 6-6 6" />,
   chevron: <path d="m7 10 5 5 5-5" />,
+  clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
+  chat: <><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4Z" /><path d="M8 10h.01M12 10h.01M16 10h.01" /></>,
   trend: <path d="m3 17 6-6 4 4 7-8m-5 0h5v5" />,
   code: <path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18" />,
   chart: <path d="M3 3v18h18M8 16v-4m5 4V9m5 7V5" />,

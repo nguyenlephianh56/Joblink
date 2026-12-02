@@ -5,6 +5,19 @@ const fields = {
   'Mức lương': 'salary',
   'Mức lương minh họa': 'salary',
   'Kinh nghiệm': 'experience',
+  'Số lượng tuyển': 'vacancies',
+  'Hạn nộp': 'deadline',
+};
+
+const sectionHeadings = {
+  'công việc': 'description',
+  'mô tả công việc': 'description',
+  'yêu cầu': 'requirements',
+  'yêu cầu ứng viên': 'requirements',
+  'quyền lợi': 'benefits',
+  'phúc lợi': 'benefits',
+  'hồ sơ cần nộp kèm': 'documents',
+  'hồ sơ ứng tuyển': 'documents',
 };
 
 export const initialJobSearch = { keyword: '', location: '', sector: '', payPeriod: '', schedule: '', experience: '', visible: 6 };
@@ -13,21 +26,17 @@ function searchText(value) {
   return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').trim().toLowerCase();
 }
 
-function readFacts(description) {
-  const facts = {};
-  for (const line of description.split('\n')) {
-    const separator = line.indexOf(':');
-    const label = line.slice(0, separator).trim();
-    if (separator < 0 || !Object.hasOwn(fields, label)) continue;
-    const value = line.slice(separator + 1).trim();
-    if (value) facts[fields[label]] = value;
-  }
-  return facts;
+function readFact(line) {
+  const separator = line.indexOf(':');
+  if (separator < 0) return null;
+  const label = line.slice(0, separator).trim();
+  const value = line.slice(separator + 1).trim();
+  return value && Object.hasOwn(fields, label) ? [fields[label], value] : null;
 }
 
 export function describeJob(job) {
   const description = job.description ?? '';
-  const facts = readFacts(description);
+  const facts = Object.fromEntries(description.split('\n').map(readFact).filter(Boolean));
   const salary = facts.salary ?? '';
   const payPeriod = salary.includes('/tháng') ? 'monthly' : salary.includes('/giờ') ? 'hourly' : '';
   return {
@@ -37,6 +46,25 @@ export function describeJob(job) {
     keywords: searchText(`${job.title} ${job.company} ${description}`),
     locationSearch: searchText(facts.location ?? description),
   };
+}
+
+export function readJobSections(description) {
+  const sections = { description: [], requirements: [], benefits: [], documents: [] };
+  let section = 'description';
+  let readingFacts = true;
+  for (const line of (description ?? '').split('\n')) {
+    const separator = line.indexOf(':');
+    const label = (separator < 0 ? line : line.slice(0, separator)).trim().toLowerCase();
+    if (Object.hasOwn(sectionHeadings, label)) {
+      section = sectionHeadings[label];
+      readingFacts = false;
+      if (separator >= 0) sections[section].push(line.slice(separator + 1).trimStart());
+    } else if (!readingFacts || !readFact(line)) {
+      if (line.trim()) readingFacts = false;
+      sections[section].push(line);
+    }
+  }
+  return Object.fromEntries(Object.entries(sections).map(([key, lines]) => [key, lines.join('\n').trim()]));
 }
 
 export function getJobOptions(jobs, field, language) {

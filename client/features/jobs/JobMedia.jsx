@@ -2,12 +2,13 @@ export function companyInitials(company) {
   return company.trim().split(/\s+/).slice(0, 2).map((word) => word.charAt(0)).join('').toUpperCase();
 }
 
-export function JobCover({ file, eager = false, className = '' }) {
-  if (typeof file !== 'string' || !/^[a-z0-9-]+\.jpg$/.test(file)) return null;
+export function JobCover({ file, eager = false, className = '', fallback }) {
+  const source = typeof file === 'string' && /^[a-z0-9-]+\.jpg$/.test(file) ? `job-covers/${file}` : fallback;
+  if (!source) return null;
 
   return (
     <img
-      src={`${import.meta.env.BASE_URL}job-covers/${file}`}
+      src={`${import.meta.env.BASE_URL}${source}`}
       alt=""
       width="900"
       height="506"
@@ -18,7 +19,8 @@ export function JobCover({ file, eager = false, className = '' }) {
   );
 }
 
-export function DemoJobLabel({ job, text }) {
+export function DemoJobLabel({ job, text, gold }) {
   if (Number(job.is_demo) !== 1) return null;
-  return <span className="w-fit rounded-full bg-brand-tint px-3 py-1 text-xs font-semibold text-brand-navy">{text.demoJob}</span>;
+  const color = gold ? 'bg-[#f4e8cb] text-[#6d511f]' : 'bg-brand-tint text-brand-navy';
+  return <span className={`w-fit rounded-full px-3 py-1 text-xs font-semibold ${color}`}>{text.demoJob}</span>;
 }

@@ -96,12 +96,13 @@ function App() {
   const isHome = page === 'jobs';
   const isCvBuilder = page === 'cv' && pages.includes('cv');
   const navigationPage = jobId ? 'jobs' : (applicantJobId ? 'my-jobs' : page);
+  const pageSpacing = jobId ? 'pt-5 pb-16 sm:pt-7 sm:pb-[90px]' : 'py-10 sm:py-14';
   const { language, changeLanguage, text } = useLanguage(user?.lang);
 
   return (
     <>
       <AppHeader page={navigationPage} pages={pages} user={user} language={language} changeLanguage={changeLanguage} text={text} />
-      <main className={isHome || isCvBuilder ? undefined : 'mx-auto grid max-w-326 gap-6 px-4 py-10 sm:px-6 sm:py-14'}>
+      <main className={isHome || isCvBuilder ? undefined : `mx-auto grid max-w-326 gap-6 px-4 sm:px-6 ${pageSpacing}`}>
         {sessionStatus === 'error' && (
           <div className={isHome ? 'job-home-shell py-3' : undefined}>
             <RetryNotice message={text.sessionError} onRetry={session.retry} retryLabel={text.retry} />

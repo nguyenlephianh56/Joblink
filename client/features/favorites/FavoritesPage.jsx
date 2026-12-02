@@ -18,7 +18,7 @@ export function FavoriteError({ error, text }) {
   return <p role="alert" className="text-sm text-rose-800">{error.status === 404 ? text.jobUnavailable : text.saveError}</p>;
 }
 
-export function FavoriteJobButton({ jobId, refreshSession, text }) {
+export function FavoriteJobButton({ jobId, refreshSession, text, icon }) {
   const { query, mutation } = useFavorites(refreshSession);
 
   return (
@@ -28,7 +28,7 @@ export function FavoriteJobButton({ jobId, refreshSession, text }) {
           const saved = jobs.some((job) => String(job.id) === String(jobId));
           return (
             <Button secondary aria-pressed={saved} disabled={mutation.pending} onClick={() => mutation.submit({ job_id: jobId, saved: !saved })}>
-              {saved ? text.unsaveJob : text.saveJob}
+              {icon}{saved ? text.unsaveJob : text.saveJob}
             </Button>
           );
         }}
