@@ -5,7 +5,7 @@ declare(strict_types=1);
 function list_favorite_jobs(int $user_id): void
 {
     $query = db()->prepare(
-        "SELECT j.id, j.recruiter_id, j.title, j.company, j.description, j.status, j.created
+        "SELECT j.id, j.recruiter_id, j.title, j.company, j.description, j.cover_image, j.is_demo, j.status, j.created
          FROM favorites f JOIN jobs j ON j.id = f.job_id
          WHERE f.user_id = ? AND j.status = 'approved' ORDER BY j.id DESC"
     );

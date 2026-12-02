@@ -10,7 +10,7 @@ function admin_list_jobs(): void
 
     $query = db()->prepare(
         'SELECT j.id, j.recruiter_id, u.username AS recruiter_username, j.title, j.company,
-                j.description, j.status, j.created
+                j.description, j.cover_image, j.is_demo, j.status, j.created
          FROM jobs j JOIN users u ON u.id = j.recruiter_id ORDER BY j.id DESC'
     );
     $query->execute();

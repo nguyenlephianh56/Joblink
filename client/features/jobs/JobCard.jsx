@@ -1,4 +1,5 @@
 import ServerTime from '../../shared/ServerTime.jsx';
+import { DemoJobLabel, JobCover } from './JobMedia.jsx';
 
 const statusStyles = {
   pending: 'bg-amber-50 text-amber-900',
@@ -9,6 +10,7 @@ const statusStyles = {
 export default function JobCard({ job, text, language, publicLink, children }) {
   return (
     <article className="grid gap-3 rounded-2xl border border-brand-line bg-white p-5 shadow-xs sm:p-6">
+      <JobCover file={job.cover_image} />
       <div className="flex min-w-0 flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 className="text-lg font-semibold wrap-anywhere">{job.title}</h2>
@@ -17,6 +19,7 @@ export default function JobCard({ job, text, language, publicLink, children }) {
         {!publicLink && <span className={`rounded-full px-3 py-1 text-xs font-semibold ${statusStyles[job.status]}`}>{text[job.status]}</span>}
       </div>
       <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-brand-muted">
+        <DemoJobLabel job={job} text={text} />
         <ServerTime value={job.created} language={language} />
         {job.recruiter_username && <span className="wrap-anywhere">{text.postedBy} {job.recruiter_username}</span>}
       </div>
@@ -37,7 +40,7 @@ export default function JobCard({ job, text, language, publicLink, children }) {
 
 export function JobGrid({ jobs, language, text, publicLinks, renderActions }) {
   return (
-    <ul className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
+    <ul className={`grid grid-cols-1 items-start gap-4 sm:grid-cols-2 ${publicLinks ? 'xl:grid-cols-3' : ''}`}>
       {jobs.map((job) => (
         <li key={job.id} className="min-w-0">
           <JobCard job={job} text={text} language={language} publicLink={publicLinks}>{renderActions?.(job)}</JobCard>

@@ -73,7 +73,7 @@ Chữ ký được tạo trên **nội dung gốc**. Bản dịch của AI chỉ
 | Bảng | Nội dung |
 |---|---|
 | `users` | id, username, email, phone, pass (bcrypt), role, lang, face (JSON 128 số), pubkey, cv, fails, locked_until, locked |
-| `jobs` | id, recruiter_id, title, company, description, status (pending/approved/rejected) |
+| `jobs` | id, recruiter_id, title, company, description, cover_image (tên ảnh tùy chọn), is_demo, status (pending/approved/rejected) |
 | `favorites` | user_id, job_id |
 | `applications` | job_id, user_id |
 | `messages` | from_id, to_id, text, ts, sig |
@@ -103,6 +103,7 @@ joblink/
 │   ├── app.jsx                 điểm vào React
 │   ├── package.json            phụ thuộc và lệnh npm
 │   ├── vite.config.js          cấu hình Vite, Tailwind và proxy API
+│   ├── public/job-covers/       ảnh minh họa cho tin mẫu
 │   ├── shared/
 │   │   ├── api.js              gọi API PHP
 │   │   ├── AppHeader.jsx       menu theo vai trò và chọn ngôn ngữ
@@ -123,6 +124,7 @@ joblink/
     ├── config.php              cấu hình dùng chung
     ├── database.sql            lược đồ và tài khoản admin
     ├── migrations/             cập nhật lược đồ cho cơ sở dữ liệu cũ trên XAMPP
+    ├── seeds/                  script thêm tin mẫu và nguồn ảnh
     ├── uploads/                lưu tệp CV
     ├── shared/http.php          xử lý JSON và phương thức HTTP dùng chung
     └── features/
@@ -188,6 +190,8 @@ API cần đăng nhập trả HTTP 401 khi phiên thiếu hoặc hết hiệu l�
 
 Trang **Việc làm** tìm theo chức danh hoặc công ty trong danh sách tin đã duyệt. Tuyến `#/jobs/<id>` mở chi tiết của một tin trong danh sách đó. Nhà tuyển dụng gửi tin từ **Đăng tin** và theo dõi kết quả trong **Tin đã đăng**. Quản trị viên dùng ba trang **Duyệt tin**, **Tài khoản** và **Nhật ký** để cập nhật trạng thái tin, khóa hoặc mở khóa tài khoản và xem kết quả đăng nhập.
 
+Danh sách do `jobs`, `my_jobs`, `admin_jobs` và `fav` trả về có thêm `cover_image` và `is_demo`. Giao diện dùng hai trường này để hiển thị ảnh minh họa và nhãn **Tin mẫu**.
+
 Ứng viên lưu tin và nộp đơn từ trang chi tiết. Trang **Tin đã lưu** hiển thị các tin đã lưu còn được duyệt và cho phép bỏ lưu. Nếu server trả HTTP 409 khi nộp đơn, giao diện báo ứng viên đã ứng tuyển trước đó. Nhà tuyển dụng mở **Xem ứng viên** trong **Tin đã đăng** để xem ngày ứng tuyển, ngôn ngữ tài khoản và trạng thái CV của từng ứng viên.
 
 ### 7.4 API tải CV
@@ -233,11 +237,13 @@ API trả HTTP 400 khi tham số sai, 401 khi thiếu phiên, 403 khi sai vai tr
 ## 8. Cách chạy
 
 1. Chép thư mục `joblink` vào `C:\xampp\htdocs\`, bật Apache và MySQL.
-2. Mở phpMyAdmin và chọn cơ sở dữ liệu `joblink`. Nếu chưa có cơ sở dữ liệu này, import `server/database.sql`. Với cơ sở dữ liệu đã có từ trước, chạy `server/migrations/001_add_account_contacts.sql` để bổ sung hai cột liên hệ.
+2. Mở phpMyAdmin và chọn cơ sở dữ liệu `joblink`. Nếu chưa có cơ sở dữ liệu này, import `server/database.sql`. Với cơ sở dữ liệu đã có từ trước, chạy các tệp trong `server/migrations/` theo thứ tự số.
 3. Đặt cùng giá trị `JOBLINK_SOCKET_SECRET` (tối thiểu 32 byte) trong môi trường của Apache/PHP và của terminal chạy Node.js. Khởi động lại Apache để nạp cấu hình mới.
 4. Vào `server/features/chat/socket-server/`, chạy `npm.cmd ci` rồi `npm.cmd start` trên PowerShell. Nếu trang chạy ở cổng Apache khác, đặt `JOBLINK_WEB_ORIGINS` cho tiến trình Node.js theo origin của trang.
 5. Dùng Node.js 20.19+ (nhánh 20) hoặc 22.12 trở lên. Trong `client/`, chạy `npm.cmd ci`, sau đó `npm.cmd run dev` và mở địa chỉ Vite in ra (mặc định `http://localhost:5173`).
 6. Để chạy frontend qua Apache, chạy `npm.cmd run build` trong `client/`, rồi mở `http://localhost/joblink/client/dist/`. Apache chuyển địa chỉ `http://localhost/joblink/client/index.html` đến bản build.
+
+Để thêm dữ liệu thử nghiệm, chạy `C:\xampp\php\php.exe server/seeds/demo_jobs.php` từ thư mục dự án. Script đăng 30 tin đã duyệt dưới tài khoản nhà tuyển dụng `joblink_demo_recruiter`, tạo mật khẩu ngẫu nhiên khi tài khoản mới được tạo. Tên doanh nghiệp và mức lương trong bộ mẫu là giả định. Mô tả công việc tham khảo [Occupational Outlook Handbook](https://www.bls.gov/ooh/). Từng ảnh minh họa tuân theo [giấy phép Pexels](https://www.pexels.com/license/) và có trang nguồn trong `server/seeds/demo_jobs.json`.
 
 Để chạy AI, đặt `JOBLINK_GEMINI_KEY` trong môi trường của Apache/PHP rồi khởi động lại Apache. `server/config.php` đọc khóa và dùng model `gemini-3.8-flash` mặc định. Có thể đặt `JOBLINK_GEMINI_MODEL` để chọn model khác hỗ trợ PDF và đầu ra JSON có cấu trúc. [Tài liệu Gemini Interactions](https://aistudio.google.com/docs/interactions-overview)
 

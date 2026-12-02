@@ -1,5 +1,6 @@
 export const jobMessages = {
   vi: {
+    demoJob: 'Tin mẫu',
     searchJobs: 'Tìm theo chức danh hoặc công ty',
     jobsNoMatch: 'Không tìm thấy tin phù hợp.',
     viewJob: 'Xem chi tiết',
@@ -40,6 +41,7 @@ export const jobMessages = {
     noLogs: 'Hiện chưa có nhật ký đăng nhập.',
   },
   en: {
+    demoJob: 'Sample posting',
     searchJobs: 'Search by job title or company',
     jobsNoMatch: 'No matching job postings found.',
     viewJob: 'View details',
@@ -80,6 +82,7 @@ export const jobMessages = {
     noLogs: 'There are no sign-in logs yet.',
   },
   ja: {
+    demoJob: 'サンプル求人',
     searchJobs: '職種名または企業名で検索',
     jobsNoMatch: '条件に一致する求人が見つかりません。',
     viewJob: '詳しく見る',
@@ -120,6 +123,7 @@ export const jobMessages = {
     noLogs: 'ログイン履歴はまだありません。',
   },
   ko: {
+    demoJob: '예시 공고',
     searchJobs: '직무 또는 회사명으로 검색',
     jobsNoMatch: '조건에 맞는 채용 공고가 없습니다.',
     viewJob: '상세 보기',

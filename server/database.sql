@@ -31,6 +31,8 @@ CREATE TABLE IF NOT EXISTS `jobs` (
     `title` VARCHAR(255) NOT NULL,
     `company` VARCHAR(255) NOT NULL,
     `description` TEXT NOT NULL,
+    `cover_image` VARCHAR(100) DEFAULT NULL,
+    `is_demo` TINYINT UNSIGNED NOT NULL DEFAULT 0,
     `status` ENUM('pending', 'approved', 'rejected') NOT NULL DEFAULT 'pending',
     `created` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (`id`),

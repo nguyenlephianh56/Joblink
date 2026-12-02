@@ -1,0 +1,5 @@
+USE `joblink`;
+
+ALTER TABLE `jobs`
+    ADD COLUMN IF NOT EXISTS `cover_image` VARCHAR(100) DEFAULT NULL AFTER `description`,
+    ADD COLUMN IF NOT EXISTS `is_demo` TINYINT UNSIGNED NOT NULL DEFAULT 0 AFTER `cover_image`;

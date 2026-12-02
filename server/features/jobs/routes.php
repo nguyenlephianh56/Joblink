@@ -9,7 +9,7 @@ function list_approved_jobs(): void
     }
 
     $query = db()->prepare(
-        "SELECT id, recruiter_id, title, company, description, status, created
+        "SELECT id, recruiter_id, title, company, description, cover_image, is_demo, status, created
          FROM jobs WHERE status = 'approved' ORDER BY id DESC"
     );
     $query->execute();
@@ -23,7 +23,7 @@ function list_recruiter_jobs(): void
     }
 
     $query = db()->prepare(
-        'SELECT id, recruiter_id, title, company, description, status, created
+        'SELECT id, recruiter_id, title, company, description, cover_image, is_demo, status, created
          FROM jobs WHERE recruiter_id = ? ORDER BY id DESC'
     );
     $query->execute([$recruiter['id']]);

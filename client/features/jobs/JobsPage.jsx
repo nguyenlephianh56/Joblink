@@ -7,6 +7,7 @@ import { useApiQuery } from '../../shared/useApiQuery.js';
 import ApplyButton from '../applications/ApplyButton.jsx';
 import { FavoriteJobButton } from '../favorites/FavoritesPage.jsx';
 import { JobGrid } from './JobCard.jsx';
+import { DemoJobLabel, JobCover } from './JobMedia.jsx';
 
 const readJobs = selectList('jobs');
 
@@ -17,9 +18,11 @@ function JobDetail({ job, text, language, candidateId, refreshSession }) {
       {job ? (
         <article className="grid gap-5">
           <header className="grid gap-2 rounded-2xl border border-brand-line bg-brand-tint p-6 sm:p-9">
+            <JobCover file={job.cover_image} eager className="mb-4 max-h-80" />
             <p className="font-semibold wrap-anywhere text-brand-link">{job.company}</p>
             <h1 className="font-serif text-3xl font-bold wrap-anywhere sm:text-4xl">{job.title}</h1>
             <p className="text-sm text-brand-muted"><ServerTime value={job.created} language={language} /></p>
+            <DemoJobLabel job={job} text={text} />
             {candidateId !== null && (
               <div key={`${candidateId}:${job.id}`} className="mt-3 flex flex-wrap items-start gap-3">
                 <ApplyButton jobId={job.id} refreshSession={refreshSession} text={text} />
