@@ -2,18 +2,19 @@ import { useMemo, useRef } from 'react';
 import QueryResult from '../../shared/QueryResult.jsx';
 import HomeIcon from './HomeIcon.jsx';
 import HomeJobResults from './HomeJobGrid.jsx';
+import { CompanyStrip, JobCategories, JobSearchSteps, RecruiterCallout } from './HomeSections.jsx';
 import { describeJob, filterJobs, getJobOptions, initialJobSearch } from './jobDiscovery.js';
 import './jobs-home.css';
 
 function SearchField({ name, icon, label, placeholder, value, onChange }) {
   return (
-    <label className="flex min-w-0 items-center gap-3 px-3 py-2 text-brand-link sm:px-4">
+    <label className="flex min-w-0 items-center gap-3 px-3 py-2 text-brand-link sm:px-4 lg:px-2.5 xl:px-4">
       <HomeIcon name={icon} size={21} />
       <span className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="text-[0.65rem] font-bold tracking-[0.1em] text-brand-muted uppercase">{label}</span>
         <input
           type="search" name={name} value={value} placeholder={placeholder} onChange={(event) => onChange(name, event.target.value)}
-          className="w-full min-w-0 rounded-sm py-1 text-sm text-brand-navy placeholder:text-brand-muted sm:text-base"
+          className="w-full min-w-0 rounded-sm py-1 text-sm text-brand-navy placeholder:text-brand-muted"
         />
       </span>
     </label>
@@ -47,13 +48,18 @@ function SearchFilters({ filters, options, text, onChange, onClear }) {
   );
 }
 
-function JobSearch({ filters, options, text, onChange, onClear, onSubmit }) {
+function JobSearch({ filters, options, text, onChange, onClear, onFind }) {
+  function submitSearch(event) {
+    event.preventDefault();
+    onFind();
+  }
+
   return (
-    <form role="search" onSubmit={onSubmit} className="mt-8 max-w-250 sm:mt-9">
-      <div className="grid divide-y divide-brand-line rounded-[1.125rem] border border-brand-line bg-white p-2.5 shadow-[0_24px_64px_rgba(11,37,64,0.14)] md:grid-cols-[1.35fr_1fr_auto] md:divide-x md:divide-y-0">
+    <form role="search" onSubmit={submitSearch} className="job-home-search min-w-0">
+      <div className="job-home-search-panel grid divide-y divide-brand-line rounded-[1.25rem] border border-white bg-white p-2 ring-1 ring-brand-line shadow-[0_20px_45px_rgba(11,37,64,0.12)]">
         <SearchField name="keyword" icon="search" label={text.jobSearchLabel} placeholder={text.jobSearchPlaceholder} value={filters.keyword} onChange={onChange} />
         <SearchField name="location" icon="pin" label={text.jobLocationLabel} placeholder={text.jobLocationPlaceholder} value={filters.location} onChange={onChange} />
-        <button type="submit" className="mt-2 flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl bg-brand-blue px-6 font-bold text-brand-navy transition hover:bg-brand-blue-hover md:mt-0 md:ml-2 md:min-h-15">
+        <button type="submit" className="job-home-search-button flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl bg-brand-blue px-4 text-sm font-bold text-brand-navy transition hover:bg-brand-blue-hover">
           {text.findJobs}<HomeIcon name="arrow" size={18} />
         </button>
       </div>
@@ -62,52 +68,82 @@ function JobSearch({ filters, options, text, onChange, onClear, onSubmit }) {
   );
 }
 
-function JobStats({ stats, language, text }) {
-  if (!stats) return null;
-  const format = new Intl.NumberFormat(language);
-  const items = [['openJobsCount', stats.jobs], ['companiesCount', stats.companies], ['locationsCount', stats.locations]];
-
+function HeroMetric({ variant, icon, count, label }) {
   return (
-    <dl className="mt-9 flex flex-wrap gap-y-4 sm:mt-11">
-      {items.map(([key, count]) => (
-        <div key={key} className="flex flex-col-reverse gap-1 border-r border-brand-line px-4 first:pl-0 last:border-r-0 sm:px-10">
-          <dt className="text-xs text-brand-muted">{text[key]}</dt>
-          <dd className="font-serif text-2xl leading-none font-semibold sm:text-3xl">{format.format(count)}</dd>
+    <div className={`job-home-metric job-home-metric-${variant} flex items-center gap-2.5 rounded-2xl border border-white bg-white/90 p-2.5 shadow-[0_12px_30px_rgba(11,37,64,0.13)] backdrop-blur-md sm:px-3.5`}>
+      <span className="job-home-metric-icon grid size-9 shrink-0 place-items-center rounded-full sm:size-10"><HomeIcon name={icon} size={18} /></span>
+      <div className="min-w-0">
+        <p className="font-serif text-xl leading-none font-semibold sm:text-2xl">{count}</p>
+        <p className="mt-1 text-xs leading-snug wrap-anywhere text-brand-muted">{label}</p>
+      </div>
+    </div>
+  );
+}
+
+function HeroVisual({ stats, format, text }) {
+  return (
+    <div className="job-home-visual min-w-0">
+      <div className="job-home-art relative">
+        <div className="job-home-frame">
+          <div className="job-home-photo relative overflow-hidden bg-brand-tint">
+            <img src={`${import.meta.env.BASE_URL}joblink-portrait.jpg`} alt="" width="800" height="1200" fetchPriority="high" className="absolute inset-0 size-full object-cover" />
+          </div>
         </div>
-      ))}
-    </dl>
+        <FrontendPreview text={text} />
+      </div>
+      <span className="job-home-sparkle" aria-hidden="true" />
+      <svg aria-hidden="true" className="job-home-curve" viewBox="0 0 145 85" fill="none">
+        <path d="M3 82C35 33 77 75 142 4" stroke="currentColor" strokeWidth="2" strokeDasharray="2 8" strokeLinecap="round" />
+      </svg>
+      {stats && (
+        <>
+          <HeroMetric variant="open" icon="trend" count={format.format(stats.jobs)} label={text.openJobsCount} />
+          {stats.locations > 0 && <HeroMetric variant="locations" icon="pin" count={format.format(stats.locations)} label={text.locationsCount} />}
+        </>
+      )}
+    </div>
   );
 }
 
-function HomeHero({ filters, options, stats, language, text, onChange, onClear, onSubmit }) {
+function FrontendPreview({ text }) {
   return (
-    <section className="job-home-hero relative isolate overflow-hidden border-b border-brand-line">
-      <div className="job-home-orbs" aria-hidden="true" />
-      <div className="job-home-shell relative z-1 pt-14 pb-14 sm:pt-20 sm:pb-20 lg:min-h-[650px] lg:pt-24">
-        <h1 className="max-w-195 font-serif text-[clamp(2.6rem,5.25vw,4.75rem)] leading-[1.08] font-semibold tracking-[-0.035em]">
-          {text.homeTitle}<br /><em className="text-brand-link">{text.homeTitleAccent}</em>
-        </h1>
-        <p className="mt-5 max-w-152 text-base leading-relaxed text-brand-muted sm:mt-6 sm:text-[1.05rem]">{text.homeIntro}</p>
-        <JobSearch filters={filters} options={options} text={text} onChange={onChange} onClear={onClear} onSubmit={onSubmit} />
-        <JobStats stats={stats} language={language} text={text} />
+    <div aria-hidden="true" className="job-home-preview pointer-events-none z-2 grid min-h-32 grid-cols-[auto_minmax(0,1fr)] items-start gap-2.5 rounded-[1.15rem] border border-white/80 bg-white/90 p-3.5 shadow-[0_18px_45px_rgba(11,37,64,0.14)] backdrop-blur-md sm:min-h-36 sm:p-4 xl:p-5">
+      <span className="grid size-10 place-items-center rounded-xl bg-brand-navy font-serif text-sm font-semibold text-white xl:size-11">JL</span>
+      <div className="grid min-w-0 gap-1">
+        <p className="flex min-h-5 items-center justify-between gap-2 text-[0.62rem] font-semibold tracking-widest text-brand-link">
+          NOVATECH <HomeIcon name="heart" size={21} />
+        </p>
+        <p className="font-serif text-lg leading-snug font-semibold wrap-anywhere">{text.homePreviewTitle}</p>
+        <p className="text-sm leading-snug font-bold text-brand-link">{text.homePreviewSalary}</p>
+        <p className="mt-1 w-fit rounded-full bg-brand-tint px-2.5 py-1.5 text-xs font-semibold text-brand-link">{text.homePreviewSchedule}</p>
       </div>
-    </section>
+    </div>
   );
 }
 
-function CvCallout({ viewerRole, text }) {
-  if (viewerRole !== 'candidate' && viewerRole !== 'guest') return null;
-
+function HomeHero({ filters, options, stats, language, text, onChange, onClear, onFind }) {
+  const format = new Intl.NumberFormat(language);
   return (
-    <section className="job-home-shell relative mb-16 flex min-h-72 items-center justify-between gap-6 overflow-hidden rounded-3xl bg-brand-navy px-6 py-10 text-white sm:mb-24 sm:min-h-[360px] sm:px-11 lg:px-[4.5rem]">
-      <div className="relative z-1 max-w-120">
-        <h2 className="font-serif text-3xl leading-tight font-semibold sm:text-5xl">{text.homeCvHeading}</h2>
-        <p className="mt-4 max-w-104 text-sm leading-relaxed text-[#c0d2e0] sm:text-base">{text.homeCvIntro}</p>
-        <a href={viewerRole === 'candidate' ? '#/cv' : '#/login'} className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-xl bg-brand-blue px-5 font-bold text-brand-navy transition hover:bg-brand-blue-hover">
-          {viewerRole === 'candidate' ? text.uploadCv : text.loginToUploadCv}<HomeIcon name="arrow" size={18} />
-        </a>
+    <section className="job-home-wide job-home-hero relative isolate border border-white">
+      <div className="job-home-hero-layout">
+        <div className="grid min-w-0 gap-5">
+          <div>
+            <p className="mb-3 flex items-center gap-2.5 text-xs font-bold tracking-widest text-brand-link uppercase"><span className="h-px w-6 shrink-0 bg-[#c9a55c]" aria-hidden="true" />{text.homeEyebrow}</p>
+            <h1 className="font-serif text-[clamp(2.25rem,5vw,4.5rem)] leading-[1.08] font-semibold tracking-[-0.04em]">
+              {text.homeTitle}<br /><em className="text-brand-link">{text.homeTitleAccent}</em>
+            </h1>
+            <p className="mt-4 max-w-126 text-sm leading-relaxed text-brand-muted sm:text-base">{text.homeIntro}</p>
+          </div>
+          <JobSearch filters={filters} options={options} text={text} onChange={onChange} onClear={onClear} onFind={onFind} />
+          {stats && stats.companies > 0 && (
+            <p className="flex items-center gap-2.5 text-sm text-brand-muted">
+              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-tint text-brand-link"><HomeIcon name="briefcase" size={16} /></span>
+              <span><strong className="text-brand-navy">{format.format(stats.companies)}</strong> {text.companiesCount}</span>
+            </p>
+          )}
+        </div>
+        <HeroVisual stats={stats} format={format} text={text} />
       </div>
-      <div aria-hidden="true" className="job-home-papers hidden sm:block"><div /><div /><div><i /><i /><i /><i /></div></div>
     </section>
   );
 }
@@ -115,9 +151,9 @@ function CvCallout({ viewerRole, text }) {
 function ResultsHeader({ ready, count, language, text }) {
   const format = new Intl.NumberFormat(language);
   return (
-    <div className="mb-7 flex flex-wrap items-end justify-between gap-3 sm:mb-9">
-      <h2 id="job-results-heading" className="font-serif text-[clamp(2rem,3.2vw,2.5rem)] leading-tight font-semibold tracking-tight">{text.latestJobs}</h2>
-      {ready && <p role="status" className="text-sm text-brand-muted">{text.jobResultsCount.replace('{count}', format.format(count))}</p>}
+    <div className="mb-7 flex flex-wrap items-end justify-between gap-3 border-b border-brand-line pb-5 sm:mb-8">
+      <h2 id="job-results-heading" className="font-serif text-[clamp(2rem,3.2vw,2.7rem)] leading-tight font-semibold tracking-tight">{text.latestJobs}</h2>
+      {ready && <p role="status" className="rounded-full border border-brand-line bg-white px-3.5 py-1.5 text-xs font-semibold text-brand-link">{text.jobResultsCount.replace('{count}', format.format(count))}</p>}
     </div>
   );
 }
@@ -130,9 +166,15 @@ export default function JobsHome({ query, search, setSearch, language, text, vie
     ['sector', text.jobSector], ['payPeriod', text.jobPay], ['schedule', text.jobSchedule], ['experience', text.jobExperience],
   ].map(([name, label]) => ({ name, label, values: getJobOptions(jobs, name, language) }));
   const ready = query.status === 'ready';
+  const companies = [...new Set(jobs.map(({ job }) => job.company))];
+  const sectors = new Map();
+  for (const { sector } of jobs) {
+    if (sector) sectors.set(sector, (sectors.get(sector) ?? 0) + 1);
+  }
+  const categories = [...sectors].sort((first, second) => second[1] - first[1]).slice(0, 8);
   const stats = ready ? {
     jobs: jobs.length,
-    companies: new Set(jobs.map(({ job }) => job.company)).size,
+    companies: companies.length,
     locations: getJobOptions(jobs, 'location', language).length,
   } : null;
 
@@ -140,16 +182,22 @@ export default function JobsHome({ query, search, setSearch, language, text, vie
     setSearch((current) => ({ ...current, [name]: value, visible: initialJobSearch.visible }));
   }
 
-  function jumpToResults(event) {
-    event.preventDefault();
+  function jumpToResults() {
     results.current?.focus({ preventScroll: true });
     results.current?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
   }
 
+  function selectCategory(sector) {
+    changeFilter('sector', search.sector === sector ? '' : sector);
+    requestAnimationFrame(jumpToResults);
+  }
+
   return (
     <>
-      <HomeHero filters={search} options={options} stats={stats} language={language} text={text} onChange={changeFilter} onSubmit={jumpToResults} onClear={() => setSearch(initialJobSearch)} />
-      <section ref={results} tabIndex={-1} aria-labelledby="job-results-heading" className="job-home-shell scroll-mt-24 py-14 sm:py-20 lg:py-24">
+      <HomeHero filters={search} options={options} stats={stats} language={language} text={text} onChange={changeFilter} onFind={jumpToResults} onClear={() => setSearch(initialJobSearch)} />
+      {ready && companies.length > 0 && <CompanyStrip companies={companies.slice(0, 6)} text={text} />}
+      {ready && categories.length > 0 && <JobCategories categories={categories} active={search.sector} language={language} text={text} onSelect={selectCategory} />}
+      <section ref={results} tabIndex={-1} aria-labelledby="job-results-heading" className="job-home-shell scroll-mt-24 py-12 sm:py-16 lg:py-18">
         <ResultsHeader ready={ready} count={matching.length} language={language} text={text} />
         <QueryResult query={query} text={text} errorMessage={text.jobsError} loadingMessage={text.jobsLoading}>
           {() => matching.length ? (
@@ -166,7 +214,8 @@ export default function JobsHome({ query, search, setSearch, language, text, vie
           ) : <p role="status" className="rounded-2xl border border-brand-line bg-white p-6 text-brand-muted">{jobs.length ? text.jobsNoMatch : text.jobsEmpty}</p>}
         </QueryResult>
       </section>
-      <CvCallout viewerRole={viewerRole} text={text} />
+      <JobSearchSteps viewerRole={viewerRole} text={text} />
+      <RecruiterCallout viewerRole={viewerRole} text={text} />
     </>
   );
 }

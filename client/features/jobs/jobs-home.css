@@ -3,48 +3,192 @@
   margin-inline: auto;
 }
 
+.job-home-wide {
+  width: min(1360px, calc(100% - 48px));
+  margin-inline: auto;
+}
+
 .job-home-hero {
-  background: linear-gradient(120deg, #eef8ff 0%, #fff 68%);
+  margin-top: clamp(0.75rem, 2vw, 1.5rem);
+  border-radius: clamp(1.5rem, 3vw, 2rem);
+  background:
+    radial-gradient(ellipse at 80% 15%, #b7dfff 0, transparent 32%),
+    radial-gradient(ellipse at 13% 95%, #d8edfb 0, transparent 35%),
+    linear-gradient(125deg, #ebf6ff 0%, #f8fcff 55%, #ffffff 100%);
+  box-shadow: 0 24px 62px #266ea011;
 }
 
-.job-home-hero::after {
+.job-home-hero::before {
   position: absolute;
-  inset: 0 0 0 auto;
-  width: 38%;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(#266ea028 1px, transparent 1px) 0 0 / 18px 18px;
+  mask-image: linear-gradient(115deg, #000, transparent 45%, #000);
   content: '';
   pointer-events: none;
-  background-image: linear-gradient(#6cb8f015 1px, transparent 1px), linear-gradient(90deg, #6cb8f015 1px, transparent 1px);
-  background-size: 42px 42px;
-  mask-image: linear-gradient(90deg, transparent, #000);
 }
 
-.job-home-orbs::before,
-.job-home-orbs::after {
+.job-home-hero-layout {
+  display: grid;
+  align-items: center;
+  row-gap: 1.75rem;
+  padding: clamp(2rem, 4vw, 3.5rem) clamp(1rem, 4.25vw, 3.625rem);
+}
+
+.job-home-search { container-type: inline-size; }
+.job-home-search-button { margin-top: 0.375rem; }
+
+.job-home-visual {
+  position: relative;
+  justify-self: center;
+  width: min(100%, 37rem);
+  padding: 2.75rem clamp(1rem, 4vw, 2.75rem) 0.8rem;
+}
+
+.job-home-art {
+  width: min(100%, 25.25rem);
+  margin-inline: auto;
+}
+
+.job-home-frame {
+  position: relative;
+  isolation: isolate;
+  border-radius: 50% 50% 7% 7% / 37% 37% 6% 6%;
+}
+
+.job-home-frame::before,
+.job-home-frame::after {
   position: absolute;
-  aspect-ratio: 1;
-  border-radius: 50%;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
   content: '';
-  pointer-events: none;
-  filter: blur(2px);
 }
 
-.job-home-orbs::before { width: min(420px, 55vw); top: 65px; right: 8%; border: 1px solid #6cb8f05c; }
-.job-home-orbs::after { width: min(270px, 35vw); top: 140px; right: 13%; background: #e4f2fc80; }
+.job-home-frame::before {
+  border: 1px solid #c9a55c;
+  transform: translate(-5%, -4%);
+}
+
+.job-home-frame::after {
+  background: linear-gradient(160deg, #69b8ef, #8dc6ea);
+  transform: translate(6%, -3%);
+}
+
+.job-home-photo {
+  aspect-ratio: 0.74;
+  border-radius: inherit;
+  box-shadow: 0 24px 48px #0b254026;
+}
+
+.job-home-photo img { object-position: 50% 12%; }
+
+.job-home-metric {
+  position: absolute;
+  z-index: 1;
+  max-width: min(13rem, 64%);
+  right: 0;
+}
+
+.job-home-metric-open { top: 0; }
+.job-home-metric-open .job-home-metric-icon { color: #237249; background: #e4f4ec; }
+.job-home-metric-locations { display: none; bottom: 2.9rem; }
+.job-home-metric-locations .job-home-metric-icon { color: var(--color-brand-link); background: var(--color-brand-tint); }
+
+.job-home-sparkle {
+  position: absolute;
+  top: 1.9rem;
+  left: 0.65rem;
+  width: 1rem;
+  height: 1rem;
+  transform: rotate(45deg);
+  background: linear-gradient(#c9a55c, #c9a55c) center / 2px 100% no-repeat,
+    linear-gradient(#c9a55c, #c9a55c) center / 100% 2px no-repeat;
+}
+
+.job-home-curve {
+  position: absolute;
+  top: 43%;
+  right: 0;
+  width: 23%;
+  color: #3e90cb;
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.job-home-preview { margin-top: 1.25rem; }
+
 .job-home-cover > img { border-radius: 0; }
 .job-home-cover-mark { background: radial-gradient(circle at 84% 12%, #ffffff59 0 24%, transparent 24.3% 34%, #ffffff53 34.3% 34.8%, transparent 35.1%); }
 
-.job-home-papers { position: relative; flex: 0 0 clamp(170px, 26vw, 340px); height: 280px; }
-.job-home-papers > div { position: absolute; width: min(190px, 90%); height: 250px; top: 15px; right: 12%; border-radius: 7px; background: white; box-shadow: 0 15px 40px #0003; }
-.job-home-papers > div:first-child { transform: rotate(13deg); opacity: .55; }
-.job-home-papers > div:nth-child(2) { transform: rotate(6deg); opacity: .8; }
-.job-home-papers > div:last-child { padding: 43px 22px; }
-.job-home-papers i { display: block; height: 4px; margin-bottom: 14px; background: #dce6ee; }
-.job-home-papers i:first-child { width: 75%; height: 6px; margin-bottom: 24px; background: var(--color-brand-blue); }
-.job-home-papers i:last-child { width: 60%; }
+.job-home-steps {
+  background-image: radial-gradient(ellipse at 80% 0, #255276, transparent 57%);
+}
+
+.job-home-steps::before {
+  position: absolute;
+  top: 0;
+  left: clamp(1.5rem, 5vw, 4rem);
+  width: 5rem;
+  height: 1px;
+  background: #c9a55c;
+  content: '';
+}
+
+.job-home-recruiter {
+  background-image: radial-gradient(circle at 89% 60%, #ffffff40 0 8%, transparent 8.2% 13%, #ffffff4a 13.2% 13.4%, transparent 13.6% 20%, #ffffff35 20.2% 20.4%, transparent 20.6%),
+    linear-gradient(120deg, #75baf0, #9ad2f9);
+}
+
+.job-home-recruiter-mark {
+  inset: 0 10% 0 auto;
+  width: 5rem;
+  height: 5rem;
+  margin-block: auto;
+}
+
+@media (min-width: 640px) {
+  .job-home-visual { padding-inline: 0 1.9rem; }
+  .job-home-art { width: min(71%, 25.25rem); margin-inline: auto 0; }
+  .job-home-preview {
+    position: absolute;
+    top: 24%;
+    right: 68%;
+    width: min(80%, 20rem);
+    margin-top: 0;
+    transform: rotate(-2deg);
+  }
+
+  .job-home-sparkle { left: 6%; }
+  .job-home-metric-locations { display: flex; }
+}
+
+@container (min-width: 28.5rem) {
+  .job-home-search-panel {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) auto;
+    @apply divide-x divide-y-0;
+  }
+  .job-home-search-button { margin-top: 0; margin-left: 0.5rem; }
+}
+
+@media (min-width: 1024px) {
+  .job-home-hero-layout {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(1.75rem, 3vw, 3.25rem);
+  }
+
+  .job-home-steps ol { position: relative; }
+  .job-home-steps ol::before {
+    position: absolute;
+    inset: 1.25rem 12% auto;
+    border-top: 1px dashed #95b9d880;
+    content: '';
+  }
+  .job-home-step-number { box-shadow: 0 0 0 0.4rem #173853; }
+}
 
 @media (max-width: 639px) {
   .job-home-shell { width: calc(100% - 32px); }
-  .job-home-hero::after { width: 64%; }
-  .job-home-orbs::before { top: 26px; right: -20%; }
-  .job-home-orbs::after { top: 70px; right: -10%; }
+  .job-home-wide { width: calc(100% - 20px); }
 }

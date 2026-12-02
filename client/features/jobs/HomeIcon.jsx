@@ -2,8 +2,15 @@ const paths = {
   search: <><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></>,
   pin: <><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z" /><circle cx="12" cy="10" r="2.5" /></>,
   heart: <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" />,
+  briefcase: <><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18" /></>,
   arrow: <path d="M5 12h14M13 6l6 6-6 6" />,
   chevron: <path d="m7 10 5 5 5-5" />,
+  trend: <path d="m3 17 6-6 4 4 7-8m-5 0h5v5" />,
+  code: <path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18" />,
+  chart: <path d="M3 3v18h18M8 16v-4m5 4V9m5 7V5" />,
+  design: <><path d="M12 3a9 9 0 1 0 0 18h2a2 2 0 0 0 1.5-3.3 1.8 1.8 0 0 1 1.4-2.9H19c1.2 0 2-1 2-2.2A9 9 0 0 0 12 3Z" /><path d="M7.5 12h.1m1.6-4h.1m4.7-1h.1m3 3h.1" /></>,
+  megaphone: <><path d="m3 10 6-1 10-5v16l-10-5-6-1v-4Zm6 5 2 5H7l-2-6m4-5v6" /><path d="M22 9v6" /></>,
+  people: <><circle cx="9" cy="7" r="3" /><path d="M3 20v-2a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v2M16 4a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v2" /></>,
 };
 
 export default function HomeIcon({ name, size = 20, filled = false }) {
