@@ -10,6 +10,7 @@ return [
     'login' => static fn () => authenticate('password'),
     'face_login' => static fn () => authenticate('face'),
     'me' => 'current_account',
+    'enroll_face' => 'enroll_account_face',
     'logout' => 'logout_account',
     'set_key' => 'set_chat_public_key',
 ];

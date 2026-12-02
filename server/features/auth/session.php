@@ -51,6 +51,9 @@ function account_profile(array $row): array
         'username' => $row['username'],
         'role' => $row['role'],
         'lang' => $row['lang'],
+        'email' => $row['email'],
+        'phone' => $row['phone'],
+        'face_registered' => (bool) ($row['face_registered'] ?? isset($row['face'])),
     ];
 }
 
@@ -62,7 +65,10 @@ function need(string ...$roles): ?array
         return null;
     }
 
-    $query = db()->prepare('SELECT id, username, role, lang, locked FROM users WHERE id = ?');
+    $query = db()->prepare(
+        'SELECT id, username, role, lang, email, phone, face IS NOT NULL AS face_registered, locked
+         FROM users WHERE id = ?'
+    );
     $query->execute([$_SESSION['user_id']]);
     $user = $query->fetch(PDO::FETCH_ASSOC);
     if (!$user || (int) $user['locked'] === 1) {

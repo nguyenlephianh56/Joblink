@@ -1,6 +1,7 @@
 JOBLINK - hướng dẫn chạy
 1. Chép thư mục joblink vào C:\xampp\htdocs\ và bật Apache, MySQL trong XAMPP.
 2. Nếu chưa có cơ sở dữ liệu joblink, import server/database.sql trong phpMyAdmin. Tài khoản quản trị mặc định là admin / admin123.
+   Nếu nâng cấp cơ sở dữ liệu cũ trên XAMPP, chạy server/migrations/001_add_account_contacts.sql trong phpMyAdmin để bổ sung email và số điện thoại.
 3. Dùng Node.js 20.19+ (nhánh 20) hoặc 22.12 trở lên. Từ thư mục joblink, chạy cd client rồi npm.cmd ci.
 4. Khi phát triển, chạy npm.cmd run dev và mở địa chỉ Vite in ra (mặc định http://localhost:5173). Vite chuyển tiếp API đến Apache ở http://127.0.0.1/joblink/.
 5. Để mở qua Apache, chạy npm.cmd run build trong client rồi mở http://localhost/joblink/client/dist/. Địa chỉ cũ http://localhost/joblink/client/index.html cũng chuyển đến bản build.
@@ -12,4 +13,6 @@ API có điểm vào server/api.php?a=<action>. Danh sách action của từng t
 Trong PowerShell, vào server/features/chat/socket-server/ rồi chạy npm.cmd ci và npm.cmd start. Máy chủ Socket.IO mặc định nghe tại http://127.0.0.1:3000.
 Để chạy AI, đặt JOBLINK_GEMINI_KEY (lấy ở aistudio.google.com) trong môi trường Apache/PHP rồi khởi động lại Apache. Xem cách gọi API Gemini trong detal.md.
 
-Khóa riêng ký số nằm trong trình duyệt (localStorage), nên hãy dùng cùng một trình duyệt. Đăng nhập ở máy mới sẽ tạo khóa mới. Quét mặt cần internet để tải face-api.js và chạy ở localhost.
+Đăng ký tài khoản bằng mật khẩu, email và số điện thoại. Sau khi đăng nhập, mở Hồ sơ để đăng ký khuôn mặt cho các lần đăng nhập sau. Camera cần localhost hoặc HTTPS, quyền camera và internet để tải face-api.js cùng mô hình nhận diện.
+
+Khóa riêng ký số nằm trong trình duyệt (localStorage), nên hãy dùng cùng một trình duyệt. Đăng nhập ở máy mới sẽ tạo khóa mới.

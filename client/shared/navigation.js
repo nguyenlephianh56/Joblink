@@ -2,14 +2,14 @@ import { useEffect, useState } from 'react';
 
 export const rolePages = {
   guest: ['jobs', 'login'],
-  candidate: ['jobs', 'favorites', 'cv', 'messages'],
-  recruiter: ['jobs', 'my-jobs', 'post-job', 'messages'],
-  admin: ['jobs', 'admin/jobs', 'admin/users', 'admin/logs'],
+  candidate: ['jobs', 'favorites', 'cv', 'messages', 'profile'],
+  recruiter: ['jobs', 'my-jobs', 'post-job', 'messages', 'profile'],
+  admin: ['jobs', 'admin/jobs', 'admin/users', 'admin/logs', 'profile'],
 };
 
 export const knownPages = new Set(Object.values(rolePages).flat());
 
-function readPage() {
+export function readPage() {
   return window.location.hash.replace(/^#\/?/, '') || 'jobs';
 }
 

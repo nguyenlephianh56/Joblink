@@ -27,18 +27,30 @@ function valid_bcrypt_password(mixed $password): bool
     return is_string($password) && strlen($password) <= 72 && !str_contains($password, "\0");
 }
 
+function registration_contacts(array $body): ?array
+{
+    $email = is_string($body['email'] ?? null) ? trim($body['email']) : '';
+    $phone = is_string($body['phone'] ?? null) ? preg_replace('/[ ().-]/', '', trim($body['phone'])) : '';
+    if (strlen($email) > 254 || !filter_var($email, FILTER_VALIDATE_EMAIL) ||
+        !preg_match('/\A\+?[0-9]{8,15}\z/', $phone)) {
+        return null;
+    }
+
+    return ['email' => $email, 'phone' => $phone];
+}
+
 function registration_details(array $body): ?array
 {
     $username = auth_username($body);
     $password = $body['password'] ?? null;
     $role = $body['role'] ?? null;
     $lang = $body['lang'] ?? 'vi';
-    $face = $body['face'] ?? null;
+    $contacts = registration_contacts($body);
     if ($username === '' || mb_strlen($username, 'UTF-8') > 50 ||
         !valid_bcrypt_password($password) || mb_strlen($password, 'UTF-8') < 6 ||
         !in_array($role, ['candidate', 'recruiter'], true) ||
         !in_array($lang, ['vi', 'en', 'ja', 'ko'], true) ||
-        ($face !== null && !valid_face_vector($face))) {
+        $contacts === null || array_key_exists('face', $body)) {
         return null;
     }
 
@@ -47,28 +59,25 @@ function registration_details(array $body): ?array
         'password' => $password,
         'role' => $role,
         'lang' => $lang,
-        'face' => $face,
+        'email' => $contacts['email'],
+        'phone' => $contacts['phone'],
     ];
 }
 
 function insert_account(array $details): array
 {
     $db = db();
-    $insert = $db->prepare('INSERT INTO users (username, pass, role, lang, face) VALUES (?, ?, ?, ?, ?)');
+    $insert = $db->prepare('INSERT INTO users (username, pass, role, lang, email, phone) VALUES (?, ?, ?, ?, ?, ?)');
     $insert->execute([
         $details['username'],
         password_hash($details['password'], PASSWORD_BCRYPT),
         $details['role'],
         $details['lang'],
-        $details['face'] === null ? null : json_encode($details['face'], JSON_THROW_ON_ERROR),
+        $details['email'],
+        $details['phone'],
     ]);
 
-    return account_profile([
-        'id' => $db->lastInsertId(),
-        'username' => $details['username'],
-        'role' => $details['role'],
-        'lang' => $details['lang'],
-    ]);
+    return account_profile(['id' => $db->lastInsertId()] + $details);
 }
 
 function register_account(): void
@@ -79,7 +88,7 @@ function register_account(): void
 
     $details = registration_details($body);
     if ($details === null) {
-        respond(400, ['error' => 'Thông tin đăng ký không hợp lệ.']);
+        respond(400, ['error' => 'Kiểm tra tên đăng nhập, mật khẩu, email, số điện thoại và vai trò. Đăng ký khuôn mặt trong Hồ sơ sau khi đăng nhập.']);
         return;
     }
 
@@ -149,7 +158,7 @@ function record_failed_login(PDO $db, array $user): bool
 function verify_login_attempt(PDO $db, string $username, string $method, string|array $credential): array
 {
     $query = $db->prepare(
-        'SELECT id, username, pass, role, lang, face, fails, locked_until, locked,
+        'SELECT id, username, pass, role, lang, email, phone, face, fails, locked_until, locked,
                 locked_until > CURRENT_TIMESTAMP AS temporarily_locked
          FROM users WHERE username = ? FOR UPDATE'
     );
@@ -229,6 +238,28 @@ function current_account(): void
     if ($user !== null) {
         respond(200, ['user' => $user]);
     }
+}
+
+function enroll_account_face(): void
+{
+    if (!require_method('POST') || ($user = need()) === null || ($body = json_body()) === null) {
+        return;
+    }
+
+    $face = $body['face'] ?? null;
+    if (!valid_face_vector($face)) {
+        respond(400, ['error' => 'Mẫu khuôn mặt phải gồm 128 số hữu hạn.']);
+        return;
+    }
+
+    $update = db()->prepare('UPDATE users SET face = ? WHERE id = ? AND face IS NULL AND locked = 0');
+    $update->execute([json_encode($face, JSON_THROW_ON_ERROR), $user['id']]);
+    if ($update->rowCount() === 0) {
+        respond(409, ['error' => 'Không thể đăng ký khuôn mặt cho tài khoản này.']);
+        return;
+    }
+
+    respond(200, ['face_registered' => true]);
 }
 
 function logout_account(): void

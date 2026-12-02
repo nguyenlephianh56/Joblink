@@ -1,3 +1,5 @@
+import { accountMessages } from './accountMessages.js';
+
 export const languageNames = {
   vi: 'Tiếng Việt',
   en: 'English',
@@ -7,6 +9,7 @@ export const languageNames = {
 
 export const messages = {
   vi: {
+    ...accountMessages.vi,
     jobs: 'Việc làm',
     login: 'Đăng nhập',
     favorites: 'Tin đã lưu',
@@ -37,6 +40,7 @@ export const messages = {
     jobsError: 'Không thể tải việc làm. Hãy kiểm tra kết nối rồi thử lại.',
   },
   en: {
+    ...accountMessages.en,
     jobs: 'Jobs',
     login: 'Sign in',
     favorites: 'Saved jobs',
@@ -67,6 +71,7 @@ export const messages = {
     jobsError: 'Could not load jobs. Check your connection and try again.',
   },
   ja: {
+    ...accountMessages.ja,
     jobs: '求人',
     login: 'ログイン',
     favorites: '保存済みの求人',
@@ -97,6 +102,7 @@ export const messages = {
     jobsError: '求人を読み込めませんでした。接続を確認して再試行してください。',
   },
   ko: {
+    ...accountMessages.ko,
     jobs: '채용 공고',
     login: '로그인',
     favorites: '저장한 공고',

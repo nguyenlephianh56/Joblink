@@ -1,10 +1,12 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import AuthPage from './features/auth/AuthPage.jsx';
+import ProfilePage from './features/auth/ProfilePage.jsx';
 import JobsPage from './features/jobs/JobsPage.jsx';
 import { ApiError } from './shared/api.js';
 import AppHeader from './shared/AppHeader.jsx';
 import { useLanguage } from './shared/i18n/useLanguage.js';
-import { knownPages, rolePages, usePage } from './shared/navigation.js';
+import { knownPages, readPage, rolePages, usePage } from './shared/navigation.js';
 import RetryNotice from './shared/RetryNotice.jsx';
 import { useApiQuery } from './shared/useApiQuery.js';
 import './shared/style.css';
@@ -30,7 +32,7 @@ function PageLink({ page, children }) {
   return <a className="font-semibold text-brand-link underline underline-offset-4" href={`#/${page}`}>{children}</a>;
 }
 
-function AppPage({ page, pages, user, sessionStatus, text }) {
+function AppPage({ page, pages, user, sessionStatus, refreshSession, language, text }) {
   if (page === 'jobs') return <JobsPage text={text} />;
   if (!knownPages.has(page)) {
     return <PageMessage title={text.pageNotFound}><PageLink page="jobs">{text.backToJobs}</PageLink></PageMessage>;
@@ -41,6 +43,15 @@ function AppPage({ page, pages, user, sessionStatus, text }) {
     return user
       ? <PageMessage title={text.accessDenied}><PageLink page="jobs">{text.backToJobs}</PageLink></PageMessage>
       : <PageMessage title={text.loginRequired}><PageLink page="login">{text.login}</PageLink></PageMessage>;
+  }
+  function returnToJobs() {
+    if (readPage() === page) window.location.hash = '/jobs';
+    refreshSession();
+  }
+
+  if (page === 'login') return <AuthPage text={text} language={language} onSignedIn={returnToJobs} />;
+  if (page === 'profile') {
+    return <ProfilePage key={user.id} user={user} text={text} onProfileChange={refreshSession} onSignedOut={returnToJobs} />;
   }
 
   return <PageMessage title={text[page]}><p>{text.pagePending}</p></PageMessage>;
@@ -60,7 +71,7 @@ function App() {
       <AppHeader page={page} pages={pages} user={user} language={language} changeLanguage={changeLanguage} text={text} />
       <main className="mx-auto grid max-w-326 gap-6 px-4 py-10 sm:px-6 sm:py-14">
         {sessionStatus === 'error' && <RetryNotice message={text.sessionError} onRetry={session.retry} retryLabel={text.retry} />}
-        <AppPage page={page} pages={pages} user={user} sessionStatus={sessionStatus} text={text} />
+        <AppPage page={page} pages={pages} user={user} sessionStatus={sessionStatus} refreshSession={session.retry} language={language} text={text} />
       </main>
     </>
   );

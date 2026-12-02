@@ -20,7 +20,7 @@ Kiểm thử tích hợp dùng Gemini giả lập. Cần có `JOBLINK_GEMINI_KEY
 Đã kiểm tra khung React và Tailwind CSS trên Vite và Apache/XAMPP. API `jobs` tải tin đã duyệt, API `me` xác định điều hướng theo phiên. Đã thử truy cập sai vai trò, đổi và lưu ngôn ngữ, cùng thao tác thử lại khi API lỗi. Xem `README.txt` để chạy frontend.
 
 1. [x] **Khung ứng dụng** — nối API, xây điều hướng theo vai trò và thiết lập bản dịch Việt, Anh, Nhật, Hàn.
-2. [ ] **Tài khoản** — làm form đăng ký, đăng nhập, phiên, đăng xuất và quét khuôn mặt qua webcam.
+2. [x] **Tài khoản** — đăng ký bằng mật khẩu, email và số điện thoại, chọn vai trò ứng viên hoặc nhà tuyển dụng. Đã kiểm tra phiên, đăng xuất và luồng đăng ký khuôn mặt trong Hồ sơ rồi đăng nhập bằng khuôn mặt với camera ảo trên Chrome.
 3. [ ] **Việc làm và quản trị** — làm giao diện xem, đăng, duyệt tin, quản lý tài khoản và nhật ký.
 4. [ ] **Yêu thích, ứng tuyển và CV** — nối luồng lưu tin, nộp đơn, xem ứng viên và tải CV.
 5. [ ] **Chat** — nối Socket.IO, lưu khóa riêng, ký và xác minh chữ ký trên trình duyệt.

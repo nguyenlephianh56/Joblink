@@ -44,9 +44,9 @@ Admin được tạo sẵn trong `database.sql` (`admin` / `admin123`), không �
 ## 4. Chức năng chính
 
 ### 4.1 Đăng ký và đăng nhập
-- Đăng ký: tên đăng nhập, mật khẩu (tối thiểu 6 ký tự), vai trò, ngôn ngữ, tùy chọn đăng ký khuôn mặt.
-- Đăng nhập bằng **mật khẩu** hoặc **khuôn mặt** (chọn một trong hai).
-- Khuôn mặt: trình duyệt trích vector 128 số, PHP so khoảng cách Euclid với vector đã lưu, nhỏ hơn 0.5 thì cho vào.
+- Đăng ký bằng tên đăng nhập, mật khẩu tối thiểu 6 ký tự, email và số điện thoại. Người dùng chọn vai trò ứng viên hoặc nhà tuyển dụng. Giao diện lấy ngôn ngữ tài khoản từ lựa chọn ngôn ngữ hiện tại.
+- Đăng nhập bằng tên đăng nhập và **mật khẩu**. Hệ thống lấy vai trò từ tài khoản đã lưu.
+- Sau khi đăng nhập, mở **Hồ sơ → Đăng ký khuôn mặt** để bật phương thức **khuôn mặt** cho các lần đăng nhập sau. Camera chạy trên localhost hoặc HTTPS. Trình duyệt gửi vector 128 số và PHP xác minh khoảng cách Euclid nhỏ hơn 0,5 với mẫu đã lưu.
 - Nhập sai 5 lần thì khóa 5 phút. Mọi lần đăng nhập đều ghi vào `login_logs`.
 
 ### 4.2 Chat 1-1 có ký số
@@ -72,7 +72,7 @@ Chữ ký được tạo trên **nội dung gốc**. Bản dịch của AI chỉ
 
 | Bảng | Nội dung |
 |---|---|
-| `users` | id, username, pass (bcrypt), role, lang, face (JSON 128 số), pubkey, cv, fails, locked_until, locked |
+| `users` | id, username, email, phone, pass (bcrypt), role, lang, face (JSON 128 số), pubkey, cv, fails, locked_until, locked |
 | `jobs` | id, recruiter_id, title, company, description, status (pending/approved/rejected) |
 | `favorites` | user_id, job_id |
 | `applications` | job_id, user_id |
@@ -83,7 +83,7 @@ Chữ ký được tạo trên **nội dung gốc**. Bản dịch của AI chỉ
 
 | Nhóm | Action |
 |---|---|
-| Tài khoản (`auth`) | `register`, `login`, `face_login`, `me`, `logout`, `set_key` |
+| Tài khoản (`auth`) | `register`, `login`, `face_login`, `me`, `enroll_face`, `logout`, `set_key` |
 | Việc làm (`jobs`) | `jobs`, `my_jobs`, `job_add` |
 | Tin yêu thích (`favorites`) | `fav` |
 | Ứng tuyển (`applications`) | `apply`, `applicants` |
@@ -122,6 +122,7 @@ joblink/
     ├── api.php                 điểm vào HTTP
     ├── config.php              cấu hình dùng chung
     ├── database.sql            lược đồ và tài khoản admin
+    ├── migrations/             cập nhật lược đồ cho cơ sở dữ liệu cũ trên XAMPP
     ├── uploads/                lưu tệp CV
     ├── shared/http.php          xử lý JSON và phương thức HTTP dùng chung
     └── features/
@@ -153,13 +154,14 @@ Khi mở frontend, API `me` xác định menu theo vai trò. HTTP 401 hiển th�
 
 | Action | Phương thức | Dữ liệu gửi |
 |---|---|---|
-| `register` | POST | `username`, `password`, `role`, `lang` (mặc định `vi`), `face` (tùy chọn, 128 số) |
+| `register` | POST | `username`, `password`, `email`, `phone`, `role` (`candidate` hoặc `recruiter`), `lang` (mặc định `vi`) |
 | `login` | POST | `username`, `password` |
 | `face_login` | POST | `username`, `face` |
 | `me` | GET | Cookie phiên nhận được khi đăng nhập |
+| `enroll_face` | POST | Cookie phiên và `face` (128 số hữu hạn). Trả `{ "face_registered": true }` khi lưu thành công và HTTP 409 nếu đã có mẫu |
 | `logout` | POST | Cookie phiên và đối tượng JSON rỗng `{}` |
 
-Các yêu cầu POST dùng `Content-Type: application/json`. Đăng ký thành công trả HTTP 201 và thông tin tài khoản, sau đó gọi API đăng nhập để tạo phiên. Đăng nhập thành công trả HTTP 200 và cookie phiên. Thông tin tài khoản trả về gồm `id`, `username`, `role` và `lang`.
+Các yêu cầu POST dùng `Content-Type: application/json`. Đăng ký thành công trả HTTP 201 và thông tin tài khoản. Đăng nhập sau đó trả HTTP 200 và cookie phiên. Thông tin tài khoản trả về gồm `id`, `username`, `role`, `lang`, `email`, `phone` và `face_registered`. Email và số điện thoại có thể là `null` ở tài khoản cũ. Số điện thoại được lưu với 8–15 chữ số và dấu `+` nếu có. `register` trả HTTP 400 khi gửi kèm `face`. `enroll_face` chỉ lưu mẫu cho chính tài khoản có phiên hợp lệ.
 
 ### 7.3 Cách gọi API việc làm, quản trị, yêu thích và ứng tuyển
 
@@ -227,7 +229,7 @@ API trả HTTP 400 khi tham số sai, 401 khi thiếu phiên, 403 khi sai vai tr
 ## 8. Cách chạy
 
 1. Chép thư mục `joblink` vào `C:\xampp\htdocs\`, bật Apache và MySQL.
-2. Mở phpMyAdmin và chọn cơ sở dữ liệu `joblink`. Nếu chưa có cơ sở dữ liệu này, import `server/database.sql`.
+2. Mở phpMyAdmin và chọn cơ sở dữ liệu `joblink`. Nếu chưa có cơ sở dữ liệu này, import `server/database.sql`. Với cơ sở dữ liệu đã có từ trước, chạy `server/migrations/001_add_account_contacts.sql` để bổ sung hai cột liên hệ.
 3. Đặt cùng giá trị `JOBLINK_SOCKET_SECRET` (tối thiểu 32 byte) trong môi trường của Apache/PHP và của terminal chạy Node.js. Khởi động lại Apache để nạp cấu hình mới.
 4. Vào `server/features/chat/socket-server/`, chạy `npm.cmd ci` rồi `npm.cmd start` trên PowerShell. Nếu trang chạy ở cổng Apache khác, đặt `JOBLINK_WEB_ORIGINS` cho tiến trình Node.js theo origin của trang.
 5. Dùng Node.js 20.19+ (nhánh 20) hoặc 22.12 trở lên. Trong `client/`, chạy `npm.cmd ci`, sau đó `npm.cmd run dev` và mở địa chỉ Vite in ra (mặc định `http://localhost:5173`).

@@ -5,6 +5,8 @@ USE `joblink`;
 CREATE TABLE IF NOT EXISTS `users` (
     `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
     `username` VARCHAR(50) NOT NULL,
+    `email` VARCHAR(254) DEFAULT NULL,
+    `phone` VARCHAR(16) DEFAULT NULL,
     `pass` VARCHAR(255) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
     `role` ENUM('candidate', 'recruiter', 'admin') NOT NULL,
     `lang` ENUM('vi', 'en', 'ja', 'ko') NOT NULL DEFAULT 'vi',
