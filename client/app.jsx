@@ -5,6 +5,7 @@ import AuthPage from './features/auth/AuthPage.jsx';
 import ProfilePage from './features/auth/ProfilePage.jsx';
 import CvPage from './features/cv/CvPage.jsx';
 import FavoritesPage from './features/favorites/FavoritesPage.jsx';
+import JobsHomeFooter from './features/jobs/JobsHomeFooter.jsx';
 import JobsPage from './features/jobs/JobsPage.jsx';
 import PostJobPage from './features/jobs/PostJobPage.jsx';
 import RecruiterJobsPage from './features/jobs/RecruiterJobsPage.jsx';
@@ -49,7 +50,8 @@ function PageLink({ page, children }) {
 function AppPage({ page, jobId, applicantJobId, pages, user, sessionStatus, refreshSession, language, text }) {
   if (page === 'jobs' || jobId) {
     const candidateId = user?.role === 'candidate' ? user.id : null;
-    return <JobsPage text={text} language={language} jobId={jobId} candidateId={candidateId} refreshSession={refreshSession} />;
+    const viewerRole = sessionStatus === 'ready' ? user?.role ?? 'guest' : null;
+    return <JobsPage text={text} language={language} jobId={jobId} candidateId={candidateId} viewerRole={viewerRole} refreshSession={refreshSession} />;
   }
   const route = applicantJobId ? 'my-jobs' : page;
   if (!knownPages.has(route)) {
@@ -89,16 +91,22 @@ function App() {
   const page = usePage();
   const jobId = getPublicJobId(page);
   const applicantJobId = getApplicantJobId(page);
+  const isHome = page === 'jobs';
   const navigationPage = jobId ? 'jobs' : (applicantJobId ? 'my-jobs' : page);
   const { language, changeLanguage, text } = useLanguage(user?.lang);
 
   return (
     <>
       <AppHeader page={navigationPage} pages={pages} user={user} language={language} changeLanguage={changeLanguage} text={text} />
-      <main className="mx-auto grid max-w-326 gap-6 px-4 py-10 sm:px-6 sm:py-14">
-        {sessionStatus === 'error' && <RetryNotice message={text.sessionError} onRetry={session.retry} retryLabel={text.retry} />}
+      <main className={isHome ? undefined : 'mx-auto grid max-w-326 gap-6 px-4 py-10 sm:px-6 sm:py-14'}>
+        {sessionStatus === 'error' && (
+          <div className={isHome ? 'job-home-shell py-3' : undefined}>
+            <RetryNotice message={text.sessionError} onRetry={session.retry} retryLabel={text.retry} />
+          </div>
+        )}
         <AppPage page={page} jobId={jobId} applicantJobId={applicantJobId} pages={pages} user={user} sessionStatus={sessionStatus} refreshSession={session.retry} language={language} text={text} />
       </main>
+      {isHome && <JobsHomeFooter pages={pages} text={text} />}
     </>
   );
 }

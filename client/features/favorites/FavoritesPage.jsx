@@ -7,13 +7,13 @@ import { JobGrid } from '../jobs/JobCard.jsx';
 
 const readFavorites = selectList('jobs');
 
-function useFavorites(refreshSession) {
+export function useFavorites(refreshSession) {
   const query = useApiQuery('fav', readFavorites);
   const mutation = useApiMutation('fav', query.retry, refreshSession);
   return { query, mutation };
 }
 
-function FavoriteError({ error, text }) {
+export function FavoriteError({ error, text }) {
   if (!error) return null;
   return <p role="alert" className="text-sm text-rose-800">{error.status === 404 ? text.jobUnavailable : text.saveError}</p>;
 }

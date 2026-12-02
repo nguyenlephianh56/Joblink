@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { selectList } from '../../shared/api.js';
-import { Field } from '../../shared/FormControls.jsx';
 import QueryResult from '../../shared/QueryResult.jsx';
 import ServerTime from '../../shared/ServerTime.jsx';
 import { useApiQuery } from '../../shared/useApiQuery.js';
 import ApplyButton from '../applications/ApplyButton.jsx';
 import { FavoriteJobButton } from '../favorites/FavoritesPage.jsx';
-import { JobGrid } from './JobCard.jsx';
 import { DemoJobLabel, JobCover } from './JobMedia.jsx';
+import { initialJobSearch } from './jobDiscovery.js';
+import JobsHome from './JobsHome.jsx';
 
 const readJobs = selectList('jobs');
 
@@ -40,36 +40,18 @@ function JobDetail({ job, text, language, candidateId, refreshSession }) {
   );
 }
 
-function PublicJobList({ jobs, keyword, changeKeyword, language, text }) {
-  const term = keyword.trim().toLocaleLowerCase(language);
-  const matching = jobs.filter((job) => `${job.title} ${job.company}`.toLocaleLowerCase(language).includes(term));
-
-  return (
-    <>
-      <div className="rounded-2xl border border-brand-line bg-brand-tint p-5 sm:p-7">
-        <h1 className="mb-4 font-serif text-3xl font-bold tracking-tight sm:text-4xl">{text.jobs}</h1>
-        <div className="max-w-lg">
-          <Field type="search" label={text.searchJobs} value={keyword} onChange={(event) => changeKeyword(event.target.value)} />
-        </div>
-      </div>
-      {matching.length > 0
-        ? <JobGrid jobs={matching} text={text} language={language} publicLinks />
-        : <p role="status" className="text-brand-muted">{jobs.length ? text.jobsNoMatch : text.jobsEmpty}</p>}
-    </>
-  );
-}
-
-export default function JobsPage({ text, language, jobId, candidateId, refreshSession }) {
+export default function JobsPage({ text, language, jobId, candidateId, viewerRole, refreshSession }) {
   const query = useApiQuery('jobs', readJobs);
-  const [keyword, setKeyword] = useState('');
+  const [search, setSearch] = useState(initialJobSearch);
+
+  if (!jobId) {
+    return <JobsHome query={query} search={search} setSearch={setSearch} text={text} language={language} viewerRole={viewerRole} refreshSession={refreshSession} />;
+  }
 
   return (
     <section className="grid gap-5" aria-label={text.jobs}>
-      {query.status !== 'ready' && !jobId && <h1 className="font-serif text-3xl font-bold sm:text-4xl">{text.jobs}</h1>}
       <QueryResult query={query} text={text} errorMessage={text.jobsError} loadingMessage={text.jobsLoading}>
-        {(jobs) => jobId
-          ? <JobDetail job={jobs.find((job) => String(job.id) === jobId)} text={text} language={language} candidateId={candidateId} refreshSession={refreshSession} />
-          : <PublicJobList jobs={jobs} keyword={keyword} changeKeyword={setKeyword} text={text} language={language} />}
+        {(jobs) => <JobDetail job={jobs.find((job) => String(job.id) === jobId)} text={text} language={language} candidateId={candidateId} refreshSession={refreshSession} />}
       </QueryResult>
     </section>
   );

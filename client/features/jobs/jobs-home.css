@@ -1,0 +1,50 @@
+.job-home-shell {
+  width: min(1240px, calc(100% - 48px));
+  margin-inline: auto;
+}
+
+.job-home-hero {
+  background: linear-gradient(120deg, #eef8ff 0%, #fff 68%);
+}
+
+.job-home-hero::after {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 38%;
+  content: '';
+  pointer-events: none;
+  background-image: linear-gradient(#6cb8f015 1px, transparent 1px), linear-gradient(90deg, #6cb8f015 1px, transparent 1px);
+  background-size: 42px 42px;
+  mask-image: linear-gradient(90deg, transparent, #000);
+}
+
+.job-home-orbs::before,
+.job-home-orbs::after {
+  position: absolute;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  content: '';
+  pointer-events: none;
+  filter: blur(2px);
+}
+
+.job-home-orbs::before { width: min(420px, 55vw); top: 65px; right: 8%; border: 1px solid #6cb8f05c; }
+.job-home-orbs::after { width: min(270px, 35vw); top: 140px; right: 13%; background: #e4f2fc80; }
+.job-home-cover > img { border-radius: 0; }
+.job-home-cover-mark { background: radial-gradient(circle at 84% 12%, #ffffff59 0 24%, transparent 24.3% 34%, #ffffff53 34.3% 34.8%, transparent 35.1%); }
+
+.job-home-papers { position: relative; flex: 0 0 clamp(170px, 26vw, 340px); height: 280px; }
+.job-home-papers > div { position: absolute; width: min(190px, 90%); height: 250px; top: 15px; right: 12%; border-radius: 7px; background: white; box-shadow: 0 15px 40px #0003; }
+.job-home-papers > div:first-child { transform: rotate(13deg); opacity: .55; }
+.job-home-papers > div:nth-child(2) { transform: rotate(6deg); opacity: .8; }
+.job-home-papers > div:last-child { padding: 43px 22px; }
+.job-home-papers i { display: block; height: 4px; margin-bottom: 14px; background: #dce6ee; }
+.job-home-papers i:first-child { width: 75%; height: 6px; margin-bottom: 24px; background: var(--color-brand-blue); }
+.job-home-papers i:last-child { width: 60%; }
+
+@media (max-width: 639px) {
+  .job-home-shell { width: calc(100% - 32px); }
+  .job-home-hero::after { width: 64%; }
+  .job-home-orbs::before { top: 26px; right: -20%; }
+  .job-home-orbs::after { top: 70px; right: -10%; }
+}

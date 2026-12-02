@@ -188,7 +188,7 @@ Các action vẫn dùng `server/api.php?a=<action>`. API theo vai trò dùng coo
 
 API cần đăng nhập trả HTTP 401 khi phiên thiếu hoặc hết hiệu lực và HTTP 403 khi sai vai trò. `applicants` trả HTTP 404 nếu tin không tồn tại hoặc thuộc nhà tuyển dụng khác. `apply` và thao tác lưu mới qua `fav` trả HTTP 404 nếu tin không còn được duyệt.
 
-Trang **Việc làm** tìm theo chức danh hoặc công ty trong danh sách tin đã duyệt. Tuyến `#/jobs/<id>` mở chi tiết của một tin trong danh sách đó. Nhà tuyển dụng gửi tin từ **Đăng tin** và theo dõi kết quả trong **Tin đã đăng**. Quản trị viên dùng ba trang **Duyệt tin**, **Tài khoản** và **Nhật ký** để cập nhật trạng thái tin, khóa hoặc mở khóa tài khoản và xem kết quả đăng nhập.
+Trang **Việc làm** tìm theo từ khóa và địa điểm trong danh sách tin đã duyệt. Bộ lọc và thông tin trên thẻ dùng các trường có trong mô tả tin. Trang hiện sáu kết quả đầu tiên và cho phép xem thêm. Tuyến `#/jobs/<id>` mở chi tiết của một tin trong danh sách đó. Nhà tuyển dụng gửi tin từ **Đăng tin** và theo dõi kết quả trong **Tin đã đăng**. Quản trị viên dùng ba trang **Duyệt tin**, **Tài khoản** và **Nhật ký** để cập nhật trạng thái tin, khóa hoặc mở khóa tài khoản và xem kết quả đăng nhập.
 
 Danh sách do `jobs`, `my_jobs`, `admin_jobs` và `fav` trả về có thêm `cover_image` và `is_demo`. Giao diện dùng hai trường này để hiển thị ảnh minh họa và nhãn **Tin mẫu**.
 

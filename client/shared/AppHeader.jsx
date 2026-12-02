@@ -50,7 +50,7 @@ export default function AppHeader({ page, pages, user, language, changeLanguage,
 
   return (
     <header className="sticky top-0 z-10 border-b border-brand-line bg-white/95 backdrop-blur-md">
-      <div className="mx-auto flex min-h-19 max-w-326 flex-wrap items-center gap-x-4 px-4 text-sm sm:px-6 lg:gap-x-10">
+      <div className="mx-auto flex min-h-19 max-w-[1288px] flex-wrap items-center gap-x-4 px-4 text-sm sm:px-6 lg:gap-x-10">
         <a href="#/jobs" className="flex min-h-11 items-center font-serif text-3xl font-bold tracking-tight" onClick={() => setOpen(false)}>
           JobLink<span className="text-brand-blue" aria-hidden="true">.</span>
         </a>

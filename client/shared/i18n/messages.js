@@ -1,5 +1,6 @@
 import { accountMessages } from './accountMessages.js';
 import { applicationMessages } from './applicationMessages.js';
+import { homeMessages } from './homeMessages.js';
 import { jobMessages } from './jobMessages.js';
 
 export const languageNames = {
@@ -13,6 +14,7 @@ export const messages = {
   vi: {
     ...accountMessages.vi,
     ...applicationMessages.vi,
+    ...homeMessages.vi,
     ...jobMessages.vi,
     jobs: 'Việc làm',
     login: 'Đăng nhập',
@@ -46,6 +48,7 @@ export const messages = {
   en: {
     ...accountMessages.en,
     ...applicationMessages.en,
+    ...homeMessages.en,
     ...jobMessages.en,
     jobs: 'Jobs',
     login: 'Sign in',
@@ -79,6 +82,7 @@ export const messages = {
   ja: {
     ...accountMessages.ja,
     ...applicationMessages.ja,
+    ...homeMessages.ja,
     ...jobMessages.ja,
     jobs: '求人',
     login: 'ログイン',
@@ -112,6 +116,7 @@ export const messages = {
   ko: {
     ...accountMessages.ko,
     ...applicationMessages.ko,
+    ...homeMessages.ko,
     ...jobMessages.ko,
     jobs: '채용 공고',
     login: '로그인',
