@@ -13,7 +13,7 @@ Website tìm việc làm trực tuyến. Ứng viên và nhà tuyển dụng cha
 
 ## 2. Công nghệ
 
-- **Frontend:** HTML, CSS và JavaScript thuần, tổ chức theo tính năng trong `client/features/`
+- **Frontend:** React và Tailwind CSS, dùng Vite để phát triển và build, tổ chức theo tính năng trong `client/features/`
 - **Backend:** PHP chạy trên XAMPP, với `server/api.php` điều phối đến từng tính năng
 - **Database:** MySQL
 - **Server socket:** Node.js + socket.io + mysql2
@@ -99,10 +99,15 @@ Action yêu cầu đăng nhập hoặc vai trò gọi `need(...)` trước khi x
 ```
 joblink/
 ├── client/
-│   ├── index.html              trang chính
-│   ├── app.js                  điểm vào JavaScript
+│   ├── index.html              trang chính của Vite
+│   ├── app.jsx                 điểm vào React
+│   ├── package.json            phụ thuộc và lệnh npm
+│   ├── vite.config.js          cấu hình Vite, Tailwind và proxy API
 │   ├── shared/
-│   │   ├── style.css           CSS dùng chung
+│   │   ├── api.js              gọi API PHP
+│   │   ├── AppHeader.jsx       menu theo vai trò và chọn ngôn ngữ
+│   │   ├── navigation.js       tuyến hash và danh sách quyền giao diện
+│   │   ├── style.css           Tailwind CSS và kiểu dùng chung
 │   │   └── i18n/               bản dịch giao diện
 │   └── features/
 │       ├── auth/
@@ -132,14 +137,16 @@ joblink/
         └── admin/routes.php
 ```
 
-Mã giao diện, sự kiện và CSS riêng của mỗi tính năng nằm trong `client/features/<tính-năng>/`. Phần PHP tương ứng nằm trong `server/features/<tính-năng>/`. Apache chặn truy cập trực tiếp đến `server/features/` và `server/uploads/`.
+Component và logic giao diện của mỗi tính năng nằm trong `client/features/<tính-năng>/`. Phần PHP tương ứng nằm trong `server/features/<tính-năng>/`. Apache chặn truy cập trực tiếp đến `server/features/` và `server/uploads/`.
 
-Trình duyệt gọi `../server/api.php?a=<action>`. `api.php` đọc `routes.php` của từng tính năng để tìm hàm xử lý. Action đang chờ triển khai trả HTTP 501. Bộ điều phối trả HTTP 400 nếu thiếu tên action và HTTP 404 nếu tên action không tồn tại. Phần chat thời gian thực kết nối đến Socket.IO ở cổng 3000.
+Frontend gọi `server/api.php?a=<action>` qua `client/shared/api.js`. Vite chuyển tiếp yêu cầu tới Apache khi phát triển. Bản build trong `client/dist/` gọi PHP trực tiếp qua cùng origin. `api.php` đọc `routes.php` của từng tính năng để tìm hàm xử lý. Action đang chờ triển khai trả HTTP 501. Bộ điều phối trả HTTP 400 nếu thiếu tên action và HTTP 404 nếu tên action không tồn tại. Phần chat thời gian thực kết nối đến Socket.IO ở cổng 3000.
+
+Khi mở frontend, API `me` xác định menu theo vai trò. HTTP 401 hiển thị menu dành cho khách. Các tuyến dùng URL hash như `#/jobs` và `#/admin/jobs` để mở trực tiếp hoặc dùng lịch sử trình duyệt. PHP tiếp tục kiểm tra quyền cho từng API. Ngôn ngữ giao diện ưu tiên lựa chọn đã lưu trong trình duyệt, sau đó dùng ngôn ngữ tài khoản nếu đã đăng nhập, mặc định là tiếng Việt.
 
 ### 7.1 Cách triển khai một tính năng
 
 1. Viết và kiểm thử toàn bộ các tính năng phía server theo [works.md](works.md). Đặt hàm xử lý trong `server/features/` và đăng ký hàm trong `routes.php` của tính năng.
-2. Khi server hoàn tất, đặt JavaScript và CSS của từng tính năng vào thư mục cùng tên dưới `client/features/`, rồi nối vào `client/app.js`.
+2. Khi server hoàn tất, đặt component React của từng tính năng vào thư mục cùng tên dưới `client/features/`, dùng utility Tailwind CSS rồi nối vào `client/app.jsx`.
 3. Chạy thử luồng từ giao diện qua API đến cơ sở dữ liệu trên XAMPP, gồm cả trường hợp được phép và bị từ chối.
 
 ### 7.2 Cách gọi API tài khoản
@@ -223,7 +230,8 @@ API trả HTTP 400 khi tham số sai, 401 khi thiếu phiên, 403 khi sai vai tr
 2. Mở phpMyAdmin và chọn cơ sở dữ liệu `joblink`. Nếu chưa có cơ sở dữ liệu này, import `server/database.sql`.
 3. Đặt cùng giá trị `JOBLINK_SOCKET_SECRET` (tối thiểu 32 byte) trong môi trường của Apache/PHP và của terminal chạy Node.js. Khởi động lại Apache để nạp cấu hình mới.
 4. Vào `server/features/chat/socket-server/`, chạy `npm.cmd ci` rồi `npm.cmd start` trên PowerShell. Nếu trang chạy ở cổng Apache khác, đặt `JOBLINK_WEB_ORIGINS` cho tiến trình Node.js theo origin của trang.
-5. Mở `http://localhost/joblink/client/index.html`.
+5. Dùng Node.js 20.19+ (nhánh 20) hoặc 22.12 trở lên. Trong `client/`, chạy `npm.cmd ci`, sau đó `npm.cmd run dev` và mở địa chỉ Vite in ra (mặc định `http://localhost:5173`).
+6. Để chạy frontend qua Apache, chạy `npm.cmd run build` trong `client/`, rồi mở `http://localhost/joblink/client/dist/`. Apache chuyển địa chỉ `http://localhost/joblink/client/index.html` đến bản build.
 
 Để chạy AI, đặt `JOBLINK_GEMINI_KEY` trong môi trường của Apache/PHP rồi khởi động lại Apache. `server/config.php` đọc khóa và dùng model `gemini-3.8-flash` mặc định. Có thể đặt `JOBLINK_GEMINI_MODEL` để chọn model khác hỗ trợ PDF và đầu ra JSON có cấu trúc. [Tài liệu Gemini Interactions](https://aistudio.google.com/docs/interactions-overview)
 

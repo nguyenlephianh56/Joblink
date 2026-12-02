@@ -1,0 +1,73 @@
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import JobsPage from './features/jobs/JobsPage.jsx';
+import { ApiError } from './shared/api.js';
+import AppHeader from './shared/AppHeader.jsx';
+import { useLanguage } from './shared/i18n/useLanguage.js';
+import { knownPages, rolePages, usePage } from './shared/navigation.js';
+import RetryNotice from './shared/RetryNotice.jsx';
+import { useApiQuery } from './shared/useApiQuery.js';
+import './shared/style.css';
+
+function readUser(data) {
+  const user = data?.user;
+  if (typeof user?.username !== 'string' || user.role === 'guest' || !Object.hasOwn(rolePages, user.role)) {
+    throw new Error('Phản hồi phiên đăng nhập không hợp lệ.');
+  }
+  return user;
+}
+
+function PageMessage({ title, children }) {
+  return (
+    <section className="rounded-2xl border border-brand-line bg-white p-6 sm:p-8">
+      <h1 className="font-serif text-3xl font-bold sm:text-4xl">{title}</h1>
+      <div className="mt-4 text-brand-muted">{children}</div>
+    </section>
+  );
+}
+
+function PageLink({ page, children }) {
+  return <a className="font-semibold text-brand-link underline underline-offset-4" href={`#/${page}`}>{children}</a>;
+}
+
+function AppPage({ page, pages, user, sessionStatus, text }) {
+  if (page === 'jobs') return <JobsPage text={text} />;
+  if (!knownPages.has(page)) {
+    return <PageMessage title={text.pageNotFound}><PageLink page="jobs">{text.backToJobs}</PageLink></PageMessage>;
+  }
+  if (sessionStatus === 'loading') return <p role="status">{text.checkingSession}</p>;
+  if (sessionStatus === 'error') return null;
+  if (!pages.includes(page)) {
+    return user
+      ? <PageMessage title={text.accessDenied}><PageLink page="jobs">{text.backToJobs}</PageLink></PageMessage>
+      : <PageMessage title={text.loginRequired}><PageLink page="login">{text.login}</PageLink></PageMessage>;
+  }
+
+  return <PageMessage title={text[page]}><p>{text.pagePending}</p></PageMessage>;
+}
+
+function App() {
+  const session = useApiQuery('me', readUser);
+  const guest = session.error instanceof ApiError && session.error.status === 401;
+  const sessionStatus = guest ? 'ready' : session.status;
+  const user = session.data ?? null;
+  const pages = sessionStatus === 'ready' ? rolePages[user?.role ?? 'guest'] : ['jobs'];
+  const page = usePage();
+  const { language, changeLanguage, text } = useLanguage(user?.lang);
+
+  return (
+    <>
+      <AppHeader page={page} pages={pages} user={user} language={language} changeLanguage={changeLanguage} text={text} />
+      <main className="mx-auto grid max-w-326 gap-6 px-4 py-10 sm:px-6 sm:py-14">
+        {sessionStatus === 'error' && <RetryNotice message={text.sessionError} onRetry={session.retry} retryLabel={text.retry} />}
+        <AppPage page={page} pages={pages} user={user} sessionStatus={sessionStatus} text={text} />
+      </main>
+    </>
+  );
+}
+
+createRoot(document.getElementById('app')).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+);

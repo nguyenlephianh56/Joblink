@@ -38,7 +38,7 @@
 
 - Mọi truy vấn SQL dùng prepared statement. Có thể gọi trực tiếp `PDO::prepare()` và truyền dữ liệu qua tham số. **Không** nối chuỗi để chèn giá trị vào SQL.
 - Mật khẩu luôn qua `password_hash` / `password_verify`. Không bao giờ lưu hay log mật khẩu gốc.
-- Dữ liệu người dùng đưa ra HTML phải qua `esc()`. Không dùng `innerHTML` với dữ liệu chưa escape.
+- Hiển thị dữ liệu người dùng bằng nội suy JSX để React tự escape. Không đưa dữ liệu chưa escape vào `dangerouslySetInnerHTML` hoặc `innerHTML`.
 - API yêu cầu đăng nhập hoặc vai trò phải gọi `need(...)` trước khi xử lý. Đăng ký, đăng nhập và xem tin đã duyệt là các API công khai.
 - Khóa riêng ký số **không bao giờ** gửi lên server.
 - Khóa API (Gemini) và `SOCKET_SECRET` chỉ nằm ở `config.php` và `server.js`, không đưa vào thư mục `client/`, không đẩy lên GitHub.
@@ -63,7 +63,7 @@
 
 ## 6. Giao diện
 
-- Dùng lại các class CSS đã có (`.card`, `.row`, `.small`, `.ok`, `.bad`). Không thêm CSS mới nếu class cũ đủ dùng.
+- Dùng utility Tailwind CSS trong component. Dùng lại component khi các màn hình có cùng cấu trúc và cách tương tác.
 - Chữ trên giao diện: tiếng Việt, câu ngắn, nút nói đúng việc sẽ xảy ra ("Gửi", "Ứng tuyển", không phải "Submit").
 - Chạy tốt trên điện thoại, nhìn được bằng bàn phím (không xóa viền focus).
 

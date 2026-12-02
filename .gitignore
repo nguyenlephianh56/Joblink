@@ -1,2 +1,4 @@
+/client/dist/
+/client/node_modules/
 /server/uploads/*.pdf
 /server/features/chat/socket-server/node_modules/

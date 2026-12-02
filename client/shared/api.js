@@ -1,0 +1,23 @@
+export class ApiError extends Error {
+  constructor(status, message) {
+    super(message || `HTTP ${status}`);
+    this.status = status;
+  }
+}
+
+export async function requestApi(action, options) {
+  // Bản build nằm trong client/dist/, cách API PHP hai cấp thư mục.
+  const url = new URL('../../server/api.php', window.location.href);
+  url.searchParams.set('a', action);
+
+  const response = await fetch(url, { credentials: 'same-origin', ...options });
+  const data = await response.json().catch((error) => {
+    if (response.ok || error.name === 'AbortError') throw error;
+    return null;
+  });
+  if (!response.ok) {
+    throw new ApiError(response.status, data?.error);
+  }
+
+  return data;
+}

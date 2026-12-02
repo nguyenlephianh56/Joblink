@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Playfair Display", Georgia, serif;
+  --color-brand-navy: #0b2540;
+  --color-brand-blue: #6cb8f0;
+  --color-brand-blue-hover: #56a9e6;
+  --color-brand-link: #266ea0;
+  --color-brand-tint: #e4f2fc;
+  --color-brand-background: #f5f9fd;
+  --color-brand-muted: #5b6b7c;
+  --color-brand-line: #dbe7f0;
+}
+
+@layer base {
+  body {
+    @apply bg-brand-background text-brand-navy antialiased;
+  }
+
+  :is(a, button, select, summary):focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand-link;
+  }
+}
