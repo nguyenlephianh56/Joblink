@@ -13,6 +13,10 @@ export function getPublicJobId(page) {
   return /^jobs\/([1-9]\d*)$/.exec(page)?.[1] ?? null;
 }
 
+export function getApplicantJobId(page) {
+  return /^my-jobs\/([1-9]\d*)\/applicants$/.exec(page)?.[1] ?? null;
+}
+
 export function readPage() {
   return window.location.hash.replace(/^#\/?/, '') || 'jobs';
 }

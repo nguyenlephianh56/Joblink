@@ -4,11 +4,13 @@ import { Field } from '../../shared/FormControls.jsx';
 import QueryResult from '../../shared/QueryResult.jsx';
 import ServerTime from '../../shared/ServerTime.jsx';
 import { useApiQuery } from '../../shared/useApiQuery.js';
+import ApplyButton from '../applications/ApplyButton.jsx';
+import { FavoriteJobButton } from '../favorites/FavoritesPage.jsx';
 import { JobGrid } from './JobCard.jsx';
 
 const readJobs = selectList('jobs');
 
-function JobDetail({ job, text, language }) {
+function JobDetail({ job, text, language, candidateId, refreshSession }) {
   return (
     <div className="grid gap-5">
       <a href="#/jobs" className="w-fit rounded-sm font-semibold text-brand-link underline underline-offset-4">{text.backToJobs}</a>
@@ -18,6 +20,12 @@ function JobDetail({ job, text, language }) {
             <p className="font-semibold wrap-anywhere text-brand-link">{job.company}</p>
             <h1 className="font-serif text-3xl font-bold wrap-anywhere sm:text-4xl">{job.title}</h1>
             <p className="text-sm text-brand-muted"><ServerTime value={job.created} language={language} /></p>
+            {candidateId !== null && (
+              <div key={`${candidateId}:${job.id}`} className="mt-3 flex flex-wrap items-start gap-3">
+                <ApplyButton jobId={job.id} refreshSession={refreshSession} text={text} />
+                <FavoriteJobButton jobId={job.id} refreshSession={refreshSession} text={text} />
+              </div>
+            )}
           </header>
           <div className="rounded-2xl border border-brand-line bg-white p-6 sm:p-9">
             <h2 className="text-xl font-semibold">{text.jobDetails}</h2>
@@ -48,7 +56,7 @@ function PublicJobList({ jobs, keyword, changeKeyword, language, text }) {
   );
 }
 
-export default function JobsPage({ text, language, jobId }) {
+export default function JobsPage({ text, language, jobId, candidateId, refreshSession }) {
   const query = useApiQuery('jobs', readJobs);
   const [keyword, setKeyword] = useState('');
 
@@ -57,7 +65,7 @@ export default function JobsPage({ text, language, jobId }) {
       {query.status !== 'ready' && !jobId && <h1 className="font-serif text-3xl font-bold sm:text-4xl">{text.jobs}</h1>}
       <QueryResult query={query} text={text} errorMessage={text.jobsError} loadingMessage={text.jobsLoading}>
         {(jobs) => jobId
-          ? <JobDetail job={jobs.find((job) => String(job.id) === jobId)} text={text} language={language} />
+          ? <JobDetail job={jobs.find((job) => String(job.id) === jobId)} text={text} language={language} candidateId={candidateId} refreshSession={refreshSession} />
           : <PublicJobList jobs={jobs} keyword={keyword} changeKeyword={setKeyword} text={text} language={language} />}
       </QueryResult>
     </section>

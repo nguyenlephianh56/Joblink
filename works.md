@@ -22,6 +22,6 @@ Kiểm thử tích hợp dùng Gemini giả lập. Cần có `JOBLINK_GEMINI_KEY
 1. [x] **Khung ứng dụng** — nối API, xây điều hướng theo vai trò và thiết lập bản dịch Việt, Anh, Nhật, Hàn.
 2. [x] **Tài khoản** — đăng ký bằng mật khẩu, email và số điện thoại, chọn vai trò ứng viên hoặc nhà tuyển dụng. Đã kiểm tra phiên, đăng xuất và luồng đăng ký khuôn mặt trong Hồ sơ rồi đăng nhập bằng khuôn mặt với camera ảo trên Chrome.
 3. [x] **Việc làm và quản trị** — tìm và xem chi tiết tin đã duyệt, gửi tin và theo dõi trạng thái, duyệt hoặc từ chối, khóa hoặc mở khóa tài khoản và xem nhật ký. Đã kiểm tra các vai trò và trạng thái trên Chrome với API PHP.
-4. [ ] **Yêu thích, ứng tuyển và CV** — nối luồng lưu tin, nộp đơn, xem ứng viên và tải CV.
+4. [x] **Yêu thích, ứng tuyển và CV** — lưu và bỏ lưu tin, nộp đơn, xem ứng viên của từng tin và tải hoặc thay thế CV PDF. Đã kiểm tra ứng tuyển trùng, quyền theo vai trò và kiểm tra tệp trên Chrome với API PHP.
 5. [ ] **Chat** — nối Socket.IO, lưu khóa riêng, ký và xác minh chữ ký trên trình duyệt.
 6. [ ] **AI và kiểm thử toàn hệ thống** — nối các tác vụ Gemini rồi thử các luồng hoàn chỉnh trên XAMPP.

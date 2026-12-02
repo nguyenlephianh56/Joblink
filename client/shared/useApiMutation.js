@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { postJson } from './api.js';
+import { postJson, requestApi } from './api.js';
 
 export function useApiMutation(action, onSuccess, onPermissionError) {
   const active = useRef(false);
@@ -12,7 +12,8 @@ export function useApiMutation(action, onSuccess, onPermissionError) {
     setPending(true);
     setError(null);
     try {
-      await postJson(action, body);
+      if (body instanceof FormData) await requestApi(action, { method: 'POST', body });
+      else await postJson(action, body);
       onSuccess();
     } catch (requestError) {
       if ([401, 403].includes(requestError.status)) onPermissionError();
@@ -23,5 +24,5 @@ export function useApiMutation(action, onSuccess, onPermissionError) {
     }
   }
 
-  return { submit, pending, error };
+  return { submit, pending, error, clearError: () => setError(null) };
 }

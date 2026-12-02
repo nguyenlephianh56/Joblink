@@ -188,11 +188,13 @@ API cần đăng nhập trả HTTP 401 khi phiên thiếu hoặc hết hiệu l�
 
 Trang **Việc làm** tìm theo chức danh hoặc công ty trong danh sách tin đã duyệt. Tuyến `#/jobs/<id>` mở chi tiết của một tin trong danh sách đó. Nhà tuyển dụng gửi tin từ **Đăng tin** và theo dõi kết quả trong **Tin đã đăng**. Quản trị viên dùng ba trang **Duyệt tin**, **Tài khoản** và **Nhật ký** để cập nhật trạng thái tin, khóa hoặc mở khóa tài khoản và xem kết quả đăng nhập.
 
+Ứng viên lưu tin và nộp đơn từ trang chi tiết. Trang **Tin đã lưu** hiển thị các tin đã lưu còn được duyệt và cho phép bỏ lưu. Nếu server trả HTTP 409 khi nộp đơn, giao diện báo ứng viên đã ứng tuyển trước đó. Nhà tuyển dụng mở **Xem ứng viên** trong **Tin đã đăng** để xem ngày ứng tuyển, ngôn ngữ tài khoản và trạng thái CV của từng ứng viên.
+
 ### 7.4 API tải CV
 
 Ứng viên gửi `POST server/api.php?a=upload_cv` dưới dạng `multipart/form-data` với một tệp trong trường `cv`. Tệp phải có đuôi `.pdf`, MIME `application/pdf` và dung lượng tối đa 5 MiB. API trả `{"has_cv":true}` khi lưu thành công, HTTP 413 khi quá dung lượng và HTTP 415 khi sai loại tệp.
 
-Mỗi ứng viên có một CV hiện hành. Khi tải lại, server ghi tên tệp mới vào `users.cv` rồi dọn tệp cũ. Tên tệp được tạo ngẫu nhiên và lưu trong `server/uploads/`, nơi Apache chặn truy cập trực tiếp.
+Mỗi ứng viên có một CV hiện hành, tải lên từ **CV của tôi**. Khi tải tệp mới, server ghi tên tệp mới vào `users.cv` rồi dọn tệp cũ. Tên tệp được tạo ngẫu nhiên và lưu trong `server/uploads/`, nơi Apache chặn truy cập trực tiếp.
 
 ### 7.5 API và sự kiện chat
 

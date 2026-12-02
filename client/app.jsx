@@ -3,19 +3,22 @@ import { createRoot } from 'react-dom/client';
 import { AdminLogsPage, AdminUsersPage, JobReviewPage } from './features/admin/AdminPages.jsx';
 import AuthPage from './features/auth/AuthPage.jsx';
 import ProfilePage from './features/auth/ProfilePage.jsx';
+import CvPage from './features/cv/CvPage.jsx';
+import FavoritesPage from './features/favorites/FavoritesPage.jsx';
 import JobsPage from './features/jobs/JobsPage.jsx';
 import PostJobPage from './features/jobs/PostJobPage.jsx';
 import RecruiterJobsPage from './features/jobs/RecruiterJobsPage.jsx';
 import { ApiError } from './shared/api.js';
 import AppHeader from './shared/AppHeader.jsx';
 import { useLanguage } from './shared/i18n/useLanguage.js';
-import { getPublicJobId, knownPages, readPage, rolePages, usePage } from './shared/navigation.js';
+import { getApplicantJobId, getPublicJobId, knownPages, readPage, rolePages, usePage } from './shared/navigation.js';
 import RetryNotice from './shared/RetryNotice.jsx';
 import { useApiQuery } from './shared/useApiQuery.js';
 import './shared/style.css';
 
 const protectedPages = {
-  'my-jobs': RecruiterJobsPage,
+  favorites: FavoritesPage,
+  cv: CvPage,
   'post-job': PostJobPage,
   'admin/jobs': JobReviewPage,
   'admin/users': AdminUsersPage,
@@ -43,14 +46,18 @@ function PageLink({ page, children }) {
   return <a className="font-semibold text-brand-link underline underline-offset-4" href={`#/${page}`}>{children}</a>;
 }
 
-function AppPage({ page, jobId, pages, user, sessionStatus, refreshSession, language, text }) {
-  if (page === 'jobs' || jobId) return <JobsPage text={text} language={language} jobId={jobId} />;
-  if (!knownPages.has(page)) {
+function AppPage({ page, jobId, applicantJobId, pages, user, sessionStatus, refreshSession, language, text }) {
+  if (page === 'jobs' || jobId) {
+    const candidateId = user?.role === 'candidate' ? user.id : null;
+    return <JobsPage text={text} language={language} jobId={jobId} candidateId={candidateId} refreshSession={refreshSession} />;
+  }
+  const route = applicantJobId ? 'my-jobs' : page;
+  if (!knownPages.has(route)) {
     return <PageMessage title={text.pageNotFound}><PageLink page="jobs">{text.backToJobs}</PageLink></PageMessage>;
   }
   if (sessionStatus === 'loading') return <p role="status">{text.checkingSession}</p>;
   if (sessionStatus === 'error') return null;
-  if (!pages.includes(page)) {
+  if (!pages.includes(route)) {
     return user
       ? <PageMessage title={text.accessDenied}><PageLink page="jobs">{text.backToJobs}</PageLink></PageMessage>
       : <PageMessage title={text.loginRequired}><PageLink page="login">{text.login}</PageLink></PageMessage>;
@@ -63,6 +70,9 @@ function AppPage({ page, jobId, pages, user, sessionStatus, refreshSession, lang
   if (page === 'login') return <AuthPage text={text} language={language} onSignedIn={returnToJobs} />;
   if (page === 'profile') {
     return <ProfilePage key={user.id} user={user} text={text} onProfileChange={refreshSession} onSignedOut={returnToJobs} />;
+  }
+  if (route === 'my-jobs') {
+    return <RecruiterJobsPage applicantJobId={applicantJobId} text={text} language={language} refreshSession={refreshSession} />;
   }
   const FeaturePage = protectedPages[page];
   if (FeaturePage) return <FeaturePage text={text} language={language} refreshSession={refreshSession} currentUserId={user.id} />;
@@ -78,14 +88,16 @@ function App() {
   const pages = sessionStatus === 'ready' ? rolePages[user?.role ?? 'guest'] : ['jobs'];
   const page = usePage();
   const jobId = getPublicJobId(page);
+  const applicantJobId = getApplicantJobId(page);
+  const navigationPage = jobId ? 'jobs' : (applicantJobId ? 'my-jobs' : page);
   const { language, changeLanguage, text } = useLanguage(user?.lang);
 
   return (
     <>
-      <AppHeader page={jobId ? 'jobs' : page} pages={pages} user={user} language={language} changeLanguage={changeLanguage} text={text} />
+      <AppHeader page={navigationPage} pages={pages} user={user} language={language} changeLanguage={changeLanguage} text={text} />
       <main className="mx-auto grid max-w-326 gap-6 px-4 py-10 sm:px-6 sm:py-14">
         {sessionStatus === 'error' && <RetryNotice message={text.sessionError} onRetry={session.retry} retryLabel={text.retry} />}
-        <AppPage page={page} jobId={jobId} pages={pages} user={user} sessionStatus={sessionStatus} refreshSession={session.retry} language={language} text={text} />
+        <AppPage page={page} jobId={jobId} applicantJobId={applicantJobId} pages={pages} user={user} sessionStatus={sessionStatus} refreshSession={session.retry} language={language} text={text} />
       </main>
     </>
   );

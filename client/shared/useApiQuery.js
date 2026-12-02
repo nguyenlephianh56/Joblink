@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import { requestApi } from './api.js';
 
-export function useApiQuery(action, select) {
+export function useApiQuery(action, select, query) {
   const [result, setResult] = useState({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
-    requestApi(action, { signal: controller.signal })
+    requestApi(action, { signal: controller.signal, query })
       .then(select)
       .then((data) => {
         if (!controller.signal.aborted) setResult({ status: 'ready', data });
@@ -16,7 +16,7 @@ export function useApiQuery(action, select) {
         if (!controller.signal.aborted) setResult({ status: 'error', error });
       });
     return () => controller.abort();
-  }, [action, attempt, select]);
+  }, [action, attempt, select, query]);
 
   function retry() {
     setResult({ status: 'loading' });
