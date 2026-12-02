@@ -1,0 +1,23 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "joblink-figma",
+  "version": "0.1.0",
+  "description": "Review Figma frames and implement them in the JobLink React frontend.",
+  "extensions": {
+    "com.openai": {
+      "apps": "./.app.json",
+      "interface": {
+        "displayName": "JobLink for Figma",
+        "shortDescription": "Figma designs for JobLink",
+        "longDescription": "Compare Figma frames with JobLink and turn approved designs into React components that work with the existing PHP API.",
+        "category": "Developer Tools",
+        "logo": "./assets/icon.svg",
+        "composerIcon": "./assets/icon.svg",
+        "defaultPrompt": [
+          "Review this Figma frame against the JobLink jobs page.",
+          "Implement this Figma frame in the JobLink frontend."
+        ]
+      }
+    }
+  }
+}
