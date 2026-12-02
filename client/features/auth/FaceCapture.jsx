@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { loadFaceModels, readFace } from './faceCamera.js';
-import { AuthButton } from './AuthControls.jsx';
+import { Button as AuthButton } from '../../shared/FormControls.jsx';
 
 function stopStream(stream) {
   stream?.getTracks().forEach((track) => track.stop());

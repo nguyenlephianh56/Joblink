@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { AuthButton, AuthNotice, Field, fieldStyle } from './AuthControls.jsx';
+import { Button as AuthButton, Field, fieldStyle } from '../../shared/FormControls.jsx';
+import { AuthNotice } from './AuthControls.jsx';
 import FaceCapture from './FaceCapture.jsx';
 import { useAuthRequest } from './useAuthRequest.js';
 

@@ -186,6 +186,8 @@ Các action vẫn dùng `server/api.php?a=<action>`. API theo vai trò dùng coo
 
 API cần đăng nhập trả HTTP 401 khi phiên thiếu hoặc hết hiệu lực và HTTP 403 khi sai vai trò. `applicants` trả HTTP 404 nếu tin không tồn tại hoặc thuộc nhà tuyển dụng khác. `apply` và thao tác lưu mới qua `fav` trả HTTP 404 nếu tin không còn được duyệt.
 
+Trang **Việc làm** tìm theo chức danh hoặc công ty trong danh sách tin đã duyệt. Tuyến `#/jobs/<id>` mở chi tiết của một tin trong danh sách đó. Nhà tuyển dụng gửi tin từ **Đăng tin** và theo dõi kết quả trong **Tin đã đăng**. Quản trị viên dùng ba trang **Duyệt tin**, **Tài khoản** và **Nhật ký** để cập nhật trạng thái tin, khóa hoặc mở khóa tài khoản và xem kết quả đăng nhập.
+
 ### 7.4 API tải CV
 
 Ứng viên gửi `POST server/api.php?a=upload_cv` dưới dạng `multipart/form-data` với một tệp trong trường `cv`. Tệp phải có đuôi `.pdf`, MIME `application/pdf` và dung lượng tối đa 5 MiB. API trả `{"has_cv":true}` khi lưu thành công, HTTP 413 khi quá dung lượng và HTTP 415 khi sai loại tệp.

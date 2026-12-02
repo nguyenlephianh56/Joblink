@@ -1,5 +1,6 @@
 import { languageNames } from '../../shared/i18n/messages.js';
-import { AuthButton, AuthNotice } from './AuthControls.jsx';
+import { Button as AuthButton } from '../../shared/FormControls.jsx';
+import { AuthNotice } from './AuthControls.jsx';
 import FaceCapture from './FaceCapture.jsx';
 import { useAuthRequest } from './useAuthRequest.js';
 

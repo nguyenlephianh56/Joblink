@@ -9,6 +9,10 @@ export const rolePages = {
 
 export const knownPages = new Set(Object.values(rolePages).flat());
 
+export function getPublicJobId(page) {
+  return /^jobs\/([1-9]\d*)$/.exec(page)?.[1] ?? null;
+}
+
 export function readPage() {
   return window.location.hash.replace(/^#\/?/, '') || 'jobs';
 }
@@ -19,10 +23,11 @@ export function usePage() {
   useEffect(() => {
     function updatePage() {
       setPage(readPage());
+      window.scrollTo(0, 0);
     }
 
     window.addEventListener('hashchange', updatePage);
-    updatePage();
+    setPage(readPage());
     return () => window.removeEventListener('hashchange', updatePage);
   }, []);
 

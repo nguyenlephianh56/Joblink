@@ -21,3 +21,18 @@ export async function requestApi(action, options) {
 
   return data;
 }
+
+export function postJson(action, data) {
+  return requestApi(action, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  });
+}
+
+export function selectList(field) {
+  return (response) => {
+    if (!Array.isArray(response?.[field])) throw new Error('Dữ liệu danh sách không hợp lệ.');
+    return response[field];
+  };
+}

@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { requestApi } from '../../shared/api.js';
+import { postJson } from '../../shared/api.js';
 
 const errorKeys = {
   register: { 400: 'invalidRegistration', 409: 'duplicateUsername' },
@@ -19,11 +19,7 @@ export function useAuthRequest() {
     setPending(true);
     setError('');
     try {
-      await requestApi(action, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
-      });
+      await postJson(action, data);
     } catch (requestError) {
       if (onExpired && requestError.status === 401) onExpired();
       else setError(errorKeys[action]?.[requestError.status] ?? 'accountRequestError');
