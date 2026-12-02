@@ -120,6 +120,21 @@
 }
 
 .cv-avatar svg { width: 50%; height: auto; }
+.cv-avatar-photo {
+  height: auto;
+  flex-shrink: 0;
+  object-fit: cover;
+  break-inside: avoid;
+}
+
+.cv-doc-header-with-photo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+}
+
+.cv-doc-header .cv-avatar-photo { margin: 0; }
 .cv-sample-lines { display: grid; gap: 0.65em; margin-block: 0.7em; }
 .cv-sample-lines i { height: 0.3em; border-radius: 4px; background: currentColor; opacity: 0.17; }
 .cv-sample-lines i:last-child { width: 70%; }
@@ -184,8 +199,8 @@
 
 .cv-document-academic .cv-doc-aside { padding: 0 var(--cv-inset) 1.9em; }
 .cv-document-academic .cv-doc-header { border-bottom: 1px solid var(--cv-rule); margin-bottom: 1.4em; }
-.cv-document-minimal .cv-avatar,
-.cv-document-academic .cv-avatar { display: none; }
+.cv-document-minimal .cv-avatar.cv-preview-only,
+.cv-document-academic .cv-avatar.cv-preview-only { display: none; }
 
 @page joblink-cv {
   size: A4;
@@ -196,7 +211,7 @@
   body:has(.cv-page[data-mode='build']) { background: white; }
   body:has(.cv-page[data-mode='build']) #app > header,
   .cv-page[data-mode='build'] :is(.cv-toolbar, .cv-templates, .cv-editor, .cv-preview-caption, .cv-preview-only),
-  .cv-page[data-mode='build'] .cv-doc-aside:not(:has(.cv-doc-section:not(.cv-preview-only))) {
+  .cv-page[data-mode='build'] .cv-doc-aside:not(:has(.cv-doc-section:not(.cv-preview-only), .cv-avatar-photo)) {
     display: none;
   }
 

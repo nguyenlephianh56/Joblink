@@ -204,6 +204,8 @@ Danh sách do `jobs`, `my_jobs`, `admin_jobs` và `fav` trả về có thêm `co
 
 Trong **Tạo CV**, ứng viên chọn mẫu, điền các mục và xem trước trên khổ A4. **Lưu bản nháp** lưu nội dung theo tài khoản trong trình duyệt. **Xuất PDF** mở cửa sổ in để lưu CV dưới dạng PDF.
 
+Trong **Tạo CV → Cá nhân → Ảnh trên CV**, ứng viên có thể dùng ảnh Hồ sơ hoặc chọn ảnh từ máy. Khung ảnh CV được lưu riêng trong bản nháp. Bản xem trước và PDF dùng phần ảnh đã cắt theo khung này.
+
 Mỗi ứng viên có một CV hiện hành, tải lên qua **Tạo CV → Tải CV có sẵn**. Khi tải tệp mới, server ghi tên tệp mới vào `users.cv` rồi dọn tệp cũ. Tên tệp được tạo ngẫu nhiên và lưu trong `server/uploads/`, nơi Apache chặn truy cập trực tiếp.
 
 ### 7.5 API và sự kiện chat

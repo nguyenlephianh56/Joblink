@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { Button, Field, fieldStyle } from '../../shared/FormControls.jsx';
 import { useApiMutation } from '../../shared/useApiMutation.js';
 import CvEditor from './CvEditor.jsx';
+import CvPortrait from './CvPortrait.jsx';
 import CvPreview, { CvTemplates } from './CvPreview.jsx';
 import { loadCvDraft } from './cvDraft.js';
 import './cv.css';
@@ -106,6 +107,11 @@ export default function CvPage({ currentUserId, refreshSession, text }) {
     setDraft((current) => ({ ...current, sections: { ...current.sections, [section]: entries } }));
   }
 
+  function updatePortrait(portrait) {
+    setStatus('');
+    setDraft((current) => ({ ...current, portrait }));
+  }
+
   function saveDraft() {
     try {
       localStorage.setItem(draftKey, JSON.stringify(draft));
@@ -131,7 +137,9 @@ export default function CvPage({ currentUserId, refreshSession, text }) {
       <div id="cv-build-panel" hidden={mode !== 'build'}>
         <CvTemplates template={draft.template} copy={copy} onSelect={selectTemplate} />
         <div className="cv-builder grid lg:grid-cols-[44%_56%]">
-          <CvEditor step={step} setStep={setStep} sections={draft.sections} copy={copy} onChange={updateSection} />
+          <CvEditor step={step} setStep={setStep} sections={draft.sections} copy={copy} onChange={updateSection}>
+            {step === 'personal' && <CvPortrait portrait={draft.portrait} onChange={updatePortrait} text={text} />}
+          </CvEditor>
           <CvPreview draft={draft} copy={copy} />
         </div>
       </div>

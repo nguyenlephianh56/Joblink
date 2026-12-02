@@ -1,3 +1,5 @@
+import { isPortraitJpeg, readPortrait } from '../../shared/portrait.js';
+
 export const cvTemplates = ['elegant', 'minimal', 'modern', 'professional', 'creative', 'academic'];
 
 export const cvSections = [
@@ -46,8 +48,11 @@ export function loadCvDraft(key) {
     saved = null;
   }
 
+  const portrait = readPortrait(saved?.portrait);
+  const preview = saved?.portrait?.preview;
   return {
     template: cvTemplates.includes(saved?.template) ? saved.template : cvTemplates[0],
     sections: Object.fromEntries(cvSections.map(({ id, fields }) => [id, readDraftSection(saved?.sections?.[id], fields)])),
+    portrait: portrait && isPortraitJpeg(preview) ? { ...portrait, preview } : null,
   };
 }

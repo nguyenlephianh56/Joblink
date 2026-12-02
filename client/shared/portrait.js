@@ -76,6 +76,18 @@ export async function preparePortrait(file) {
   }
 }
 
+export async function renderPortraitCrop(photo) {
+  const image = await loadImage(photo.src);
+  const { left, top, side } = getCropBounds(photo);
+  const size = 480;
+  const { canvas, context } = jpegCanvas(size, size);
+  context.beginPath();
+  context.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
+  context.clip();
+  context.drawImage(image, left, top, side, side, 0, 0, size, size);
+  return canvas.toDataURL('image/jpeg', 0.9);
+}
+
 export function portraitUploadData(photo) {
   const bytes = Uint8Array.from(atob(photo.src.slice(jpegPrefix.length)), (code) => code.charCodeAt(0));
   const data = new FormData();

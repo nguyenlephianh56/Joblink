@@ -15,7 +15,7 @@ function CvField({ field, value, label, onChange }) {
   return <Field label={label} type={type ?? 'text'} autoComplete={autoComplete} maxLength={200} {...props} />;
 }
 
-function CvEditorFields({ section, entries, copy, onChange, stepIndex }) {
+function CvEditorFields({ section, entries, copy, onChange, stepIndex, children }) {
   const { id, fields, repeatable } = section;
 
   function updateEntry(index, key, value) {
@@ -31,6 +31,7 @@ function CvEditorFields({ section, entries, copy, onChange, stepIndex }) {
         </div>
         {repeatable && <Button secondary onClick={() => onChange([...entries, {}])}>+ {copy.addEntry}</Button>}
       </div>
+      {children}
       {entries.map((entry, index) => (
         <fieldset key={index} className="grid min-w-0 gap-4">
           {entries.length > 1 && <legend className="mb-2 text-sm font-semibold text-brand-link">{copy.sections[id]} {index + 1}</legend>}
@@ -44,7 +45,7 @@ function CvEditorFields({ section, entries, copy, onChange, stepIndex }) {
   );
 }
 
-export default function CvEditor({ step, setStep, sections, copy, onChange }) {
+export default function CvEditor({ step, setStep, sections, copy, onChange, children }) {
   const stepIndex = cvSections.findIndex(({ id }) => id === step);
   return (
     <section className="cv-editor min-w-0 bg-white lg:border-r lg:border-brand-line">
@@ -55,7 +56,9 @@ export default function CvEditor({ step, setStep, sections, copy, onChange }) {
           </button>
         ))}
       </div>
-      <CvEditorFields key={step} section={cvSections[stepIndex]} entries={sections[step]} copy={copy} onChange={(entries) => onChange(step, entries)} stepIndex={stepIndex} />
+      <CvEditorFields key={step} section={cvSections[stepIndex]} entries={sections[step]} copy={copy} onChange={(entries) => onChange(step, entries)} stepIndex={stepIndex}>
+        {children}
+      </CvEditorFields>
     </section>
   );
 }
