@@ -23,7 +23,9 @@ function open_auth_session(): void
 function start_account_session(int $user_id): void
 {
     open_auth_session();
-    if (!session_regenerate_id(true)) {
+    $cookie_id = $_COOKIE[session_name()] ?? null;
+    // Phiên mới đã có ID riêng, đổi ID lần nữa sẽ gửi hai cookie trùng tên.
+    if ($cookie_id === session_id() && !session_regenerate_id(true)) {
         throw new RuntimeException('Could not renew JobLink session.');
     }
     $_SESSION = ['user_id' => $user_id];

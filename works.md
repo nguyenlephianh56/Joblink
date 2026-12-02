@@ -13,7 +13,7 @@ Hoàn thành và kiểm thử toàn bộ phần server trước khi bắt đầu
 7. [x] **AI Gemini** — triển khai `translate`, `summarize_cv` và `suggest_jobs`. Đã kiểm tra phân quyền, định dạng kết quả và lỗi upstream bằng Gemini giả lập cục bộ.
 8. [x] **Kiểm thử tích hợp server** — đã chạy các luồng ứng viên, nhà tuyển dụng và admin qua PHP, MariaDB và Socket.IO. Cách gọi API, dữ liệu trả về và lỗi được ghi trong `detal.md`.
 
-Kiểm thử tích hợp dùng Gemini giả lập. Cần có `JOBLINK_GEMINI_KEY` để xác nhận kết quả trên Gemini thật.
+Ngày 02/12/2026, đã kiểm tra 23 action trên Apache/XAMPP với dữ liệu mẫu. Cả ba API AI trả HTTP 200 qua Gemini thật với model `gemini-3.5-flash-lite`. Kiểm thử đăng nhập xác nhận mỗi lần chỉ trả một cookie phiên và ID phiên cũ bị vô hiệu hóa.
 
 ## Giai đoạn 2 · Client
 
