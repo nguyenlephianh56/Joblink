@@ -1,5 +1,6 @@
 import { accountMessages } from './accountMessages.js';
 import { applicationMessages } from './applicationMessages.js';
+import { cvMessages } from './cvMessages.js';
 import { homeMessages } from './homeMessages.js';
 import { jobMessages } from './jobMessages.js';
 
@@ -19,7 +20,8 @@ export const messages = {
     jobs: 'Việc làm',
     login: 'Đăng nhập',
     favorites: 'Tin đã lưu',
-    cv: 'CV của tôi',
+    cv: 'Tạo CV',
+    cvBuilder: cvMessages.vi,
     messages: 'Tin nhắn',
     'my-jobs': 'Tin đã đăng',
     'post-job': 'Đăng tin',
@@ -53,7 +55,8 @@ export const messages = {
     jobs: 'Jobs',
     login: 'Sign in',
     favorites: 'Saved jobs',
-    cv: 'My CV',
+    cv: 'CV Builder',
+    cvBuilder: cvMessages.en,
     messages: 'Messages',
     'my-jobs': 'My postings',
     'post-job': 'Post a job',
@@ -87,7 +90,8 @@ export const messages = {
     jobs: '求人',
     login: 'ログイン',
     favorites: '保存済みの求人',
-    cv: 'マイ履歴書',
+    cv: '履歴書を作成',
+    cvBuilder: cvMessages.ja,
     messages: 'メッセージ',
     'my-jobs': '掲載した求人',
     'post-job': '求人を掲載',
@@ -121,7 +125,8 @@ export const messages = {
     jobs: '채용 공고',
     login: '로그인',
     favorites: '저장한 공고',
-    cv: '내 이력서',
+    cv: '이력서 만들기',
+    cvBuilder: cvMessages.ko,
     messages: '메시지',
     'my-jobs': '등록한 공고',
     'post-job': '공고 등록',

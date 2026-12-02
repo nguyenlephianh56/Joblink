@@ -198,7 +198,9 @@ Danh sách do `jobs`, `my_jobs`, `admin_jobs` và `fav` trả về có thêm `co
 
 Ứng viên gửi `POST server/api.php?a=upload_cv` dưới dạng `multipart/form-data` với một tệp trong trường `cv`. Tệp phải có đuôi `.pdf`, MIME `application/pdf` và dung lượng tối đa 5 MiB. API trả `{"has_cv":true}` khi lưu thành công, HTTP 413 khi quá dung lượng và HTTP 415 khi sai loại tệp.
 
-Mỗi ứng viên có một CV hiện hành, tải lên từ **CV của tôi**. Khi tải tệp mới, server ghi tên tệp mới vào `users.cv` rồi dọn tệp cũ. Tên tệp được tạo ngẫu nhiên và lưu trong `server/uploads/`, nơi Apache chặn truy cập trực tiếp.
+Trong **Tạo CV**, ứng viên chọn mẫu, điền các mục và xem trước trên khổ A4. **Lưu bản nháp** lưu nội dung theo tài khoản trong trình duyệt. **Xuất PDF** mở cửa sổ in để lưu CV dưới dạng PDF.
+
+Mỗi ứng viên có một CV hiện hành, tải lên qua **Tạo CV → Tải CV có sẵn**. Khi tải tệp mới, server ghi tên tệp mới vào `users.cv` rồi dọn tệp cũ. Tên tệp được tạo ngẫu nhiên và lưu trong `server/uploads/`, nơi Apache chặn truy cập trực tiếp.
 
 ### 7.5 API và sự kiện chat
 

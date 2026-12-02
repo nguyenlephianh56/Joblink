@@ -19,7 +19,6 @@ import './shared/style.css';
 
 const protectedPages = {
   favorites: FavoritesPage,
-  cv: CvPage,
   'post-job': PostJobPage,
   'admin/jobs': JobReviewPage,
   'admin/users': AdminUsersPage,
@@ -73,6 +72,9 @@ function AppPage({ page, jobId, applicantJobId, pages, user, sessionStatus, refr
   if (page === 'profile') {
     return <ProfilePage key={user.id} user={user} text={text} onProfileChange={refreshSession} onSignedOut={returnToJobs} />;
   }
+  if (page === 'cv') {
+    return <CvPage key={user.id} currentUserId={user.id} refreshSession={refreshSession} text={text} />;
+  }
   if (route === 'my-jobs') {
     return <RecruiterJobsPage applicantJobId={applicantJobId} text={text} language={language} refreshSession={refreshSession} />;
   }
@@ -92,13 +94,14 @@ function App() {
   const jobId = getPublicJobId(page);
   const applicantJobId = getApplicantJobId(page);
   const isHome = page === 'jobs';
+  const isCvBuilder = page === 'cv' && pages.includes('cv');
   const navigationPage = jobId ? 'jobs' : (applicantJobId ? 'my-jobs' : page);
   const { language, changeLanguage, text } = useLanguage(user?.lang);
 
   return (
     <>
       <AppHeader page={navigationPage} pages={pages} user={user} language={language} changeLanguage={changeLanguage} text={text} />
-      <main className={isHome ? undefined : 'mx-auto grid max-w-326 gap-6 px-4 py-10 sm:px-6 sm:py-14'}>
+      <main className={isHome || isCvBuilder ? undefined : 'mx-auto grid max-w-326 gap-6 px-4 py-10 sm:px-6 sm:py-14'}>
         {sessionStatus === 'error' && (
           <div className={isHome ? 'job-home-shell py-3' : undefined}>
             <RetryNotice message={text.sessionError} onRetry={session.retry} retryLabel={text.retry} />
