@@ -23,13 +23,14 @@ export function useChat() {
   return useContext(ChatContext);
 }
 
-export function ChatProvider({ userId, isFullPage, peerId, refreshSession, children }) {
+export function ChatProvider({ userId, role, isFullPage, peerId, refreshSession, children }) {
   const [widget, setWidget] = useState(closedWidget);
   const [peers, setPeers] = useState(null);
   const [online, setOnline] = useState(new Set());
   const [typing, setTyping] = useState({});
   const [messages, setMessages] = useState({});
   const [unread, setUnread] = useState({});
+  const [cvSummaries, setCvSummaries] = useState({});
   const [status, setStatus] = useState('starting');
   const [connectionCount, setConnectionCount] = useState(0);
   const [attempt, setAttempt] = useState(0);
@@ -140,7 +141,8 @@ export function ChatProvider({ userId, isFullPage, peerId, refreshSession, child
   }
 
   const value = userId ? {
-    userId, widget, peers, online, typing, messages, unread, status, publicKey,
+    userId, role, widget, peers, online, typing, messages, unread, status, publicKey, cvSummaries,
+    updateCvSummary: (id, summary) => setCvSummaries((current) => ({ ...current, [id]: summary })),
     openWidget: (id = null) => setWidget({ open: true, peerId: id }),
     closeWidget: () => setWidget(closedWidget),
     addMessages, connectionCount, refreshPeers, refreshSession, sendMessage, sendTyping, retry,

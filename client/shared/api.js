@@ -23,8 +23,9 @@ export async function requestApi(action, { query, ...options } = {}) {
   return data;
 }
 
-export function postJson(action, data) {
+export function postJson(action, data, { signal } = {}) {
   return requestApi(action, {
+    signal,
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data),

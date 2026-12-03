@@ -113,7 +113,7 @@ function App() {
   }
 
   return (
-    <ChatProvider key={chatUserId ?? 'no-chat'} userId={chatUserId} isFullPage={isMessagesPage} peerId={peerId} refreshSession={session.retry}>
+    <ChatProvider key={chatUserId ?? 'no-chat'} userId={chatUserId} role={user?.role} isFullPage={isMessagesPage} peerId={peerId} refreshSession={session.retry}>
       <AppHeader page={navigationPage} pages={pages} user={user} avatar={avatar.data} language={language} changeLanguage={changeLanguage} text={text} onSignedOut={returnToJobs} />
       <main className={isHome || isCvBuilder ? undefined : `mx-auto grid max-w-326 gap-6 px-4 sm:px-6 ${pageSpacing}`}>
         {sessionStatus === 'error' && (

@@ -148,6 +148,29 @@ function translate_chat_message(): void
     }
 }
 
+function translate_chat_draft(): void
+{
+    if (!require_method('POST') || need('candidate', 'recruiter') === null || ($body = json_body()) === null) {
+        return;
+    }
+    $text = $body['text'] ?? null;
+    $language = is_string($body['language'] ?? null) ? trim($body['language']) : '';
+    if (!ai_nonempty_text($text) || strlen($text) > 8192 || !preg_match("/\\A\\p{L}[\\p{L}\\p{M}\\p{N} .'-]{0,47}\\z/u", $language)) {
+        respond(400, ['error' => 'Nhập ngôn ngữ muốn dịch và nội dung tối đa 8 KiB.']);
+        return;
+    }
+
+    $input = json_encode(['language' => $language, 'message' => $text], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+    $result = gemini_json('Dịch tự nhiên nội dung trường message sang ngôn ngữ được đặt tên ở trường language. '
+        . 'Chỉ trả bản dịch, giữ nguyên nếu đã đúng ngôn ngữ. Nếu tên ngôn ngữ không hợp lệ, trả chuỗi rỗng.',
+        [['type' => 'text', 'text' => $input]], ['translation' => ['type' => 'string']]);
+    if ($result !== null && !ai_nonempty_text($result->translation ?? null)) {
+        gemini_bad_output();
+    } elseif ($result !== null) {
+        respond(200, ['translation' => $result->translation]);
+    }
+}
+
 function ai_nonempty_text(mixed $value): bool
 {
     return is_string($value) && trim($value) !== '';
@@ -166,13 +189,15 @@ function ai_cv_document(mixed $name): ?array
     return ['type' => 'document', 'mime_type' => 'application/pdf', 'data' => base64_encode($pdf)];
 }
 
-function ai_applicant_cv(int $job_id, int $candidate_id, int $recruiter_id): ?array
+function ai_applicant_cv(?int $job_id, int $candidate_id, int $recruiter_id): ?array
 {
     $query = db()->prepare(
-        "SELECT u.cv FROM applications a JOIN jobs j ON j.id = a.job_id JOIN users u ON u.id = a.user_id
-         WHERE a.job_id = ? AND a.user_id = ? AND j.recruiter_id = ? AND u.role = 'candidate'"
+        "SELECT u.cv FROM users u WHERE u.id = ? AND u.role = 'candidate' AND EXISTS (
+            SELECT 1 FROM applications a JOIN jobs j ON j.id = a.job_id
+            WHERE a.user_id = u.id AND j.recruiter_id = ? AND (? IS NULL OR j.id = ?)
+         )"
     );
-    $query->execute([$job_id, $candidate_id, $recruiter_id]);
+    $query->execute([$candidate_id, $recruiter_id, $job_id, $job_id]);
     return ai_cv_document($query->fetchColumn());
 }
 
@@ -202,8 +227,11 @@ function summarize_applicant_cv(): void
     if (!require_method('POST') || ($recruiter = need('recruiter')) === null || ($body = json_body()) === null) {
         return;
     }
-    $job_id = request_id($body['job_id'] ?? null, 'job_id');
-    if ($job_id === null || ($candidate_id = request_id($body['user_id'] ?? null, 'user_id')) === null) {
+    $job_id = null;
+    if (array_key_exists('job_id', $body) && ($job_id = request_id($body['job_id'], 'job_id')) === null) {
+        return;
+    }
+    if (($candidate_id = request_id($body['user_id'] ?? null, 'user_id')) === null) {
         return;
     }
     $document = ai_applicant_cv($job_id, $candidate_id, $recruiter['id']);
@@ -297,4 +325,5 @@ return [
     'summarize_cv' => 'summarize_applicant_cv',
     'suggest_jobs' => 'suggest_candidate_jobs',
     'translate' => 'translate_chat_message',
+    'translate_draft' => 'translate_chat_draft',
 ];

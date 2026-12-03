@@ -58,11 +58,11 @@ Admin được tạo sẵn trong `database.sql` (`admin` / `admin123`), không �
 4. Người nhận lấy khóa công khai của người gửi để kiểm tra chữ ký, hiện ✔ hợp lệ hoặc ✖ không hợp lệ.
 5. Ứng viên và nhà tuyển dụng xem lịch sử, trạng thái trực tuyến và đang gõ trong trang **Tin nhắn** hoặc ô chat nổi. Ứng viên có thể mở chat với nhà tuyển dụng từ chi tiết việc làm.
 
-Chữ ký được tạo trên **nội dung gốc**. Bản dịch của AI chỉ hiển thị thêm bên dưới.
+Chữ ký xác thực chính nội dung hiển thị trong bong bóng chat. Khi dùng lệnh `@dịch`, client lấy bản dịch trước, rồi ký và gửi bản dịch.
 
 ### 4.3 AI Gemini
-- **Dịch tin nhắn** sang ngôn ngữ của người đọc (Việt, Anh, Nhật, Hàn). Tin đến tự dịch nếu khác ngôn ngữ.
-- **Tóm tắt CV:** nhà tuyển dụng bấm nút, PHP gửi file PDF cho Gemini, trả về học vấn, kỹ năng, kinh nghiệm.
+- **Dịch tin nhắn:** gõ `@` và chọn **Dịch tin nhắn**, hoặc nhập `@dịch-tiếng anh xin chào bạn`. Với tên ngôn ngữ tùy chọn, dùng dấu hai chấm trước nội dung, ví dụ `@dịch-Tiếng Ý: Xin chào bạn`. Cả hai bên thấy bản dịch đã ký.
+- **Phân tích CV trong chat:** nhà tuyển dụng chọn **Phân tích CV ứng viên** từ menu `@`. PHP kiểm tra ứng viên đã nộp đơn vào tin của nhà tuyển dụng, rồi trả học vấn, kỹ năng và kinh nghiệm. Kết quả hiển thị riêng trong phiên chat của nhà tuyển dụng. Lệnh và kết quả không được lưu vào lịch sử tin nhắn.
 - **Gợi ý việc làm:** AI đọc CV của ứng viên, chọn tối đa 3 tin phù hợp và nêu lý do.
 
 ### 4.4 Chức năng nhỏ
@@ -91,7 +91,7 @@ Chữ ký được tạo trên **nội dung gốc**. Bản dịch của AI chỉ
 | Tin yêu thích (`favorites`) | `fav` |
 | Ứng tuyển (`applications`) | `apply`, `applicants`, `my_applications` |
 | CV (`cv`) | `upload_cv`, `my_cv` |
-| AI (`ai`) | `summarize_cv`, `suggest_jobs`, `translate` |
+| AI (`ai`) | `summarize_cv`, `suggest_jobs`, `translate`, `translate_draft` |
 | Chat (`chat`) | `users`, `history` |
 | Quản trị (`admin`) | `admin_jobs`, `job_status`, `admin_users`, `admin_lock`, `admin_logs` |
 
@@ -235,12 +235,13 @@ Ký SHA-256 với ECDSA P-256 trên UTF-8 của chuỗi `from|to|ts|text`. `sig`
 
 ### 7.6 API Gemini
 
-Gửi POST với `Content-Type: application/json` và cookie phiên. Kết quả dùng ngôn ngữ tài khoản của người gọi (`vi`, `en`, `ja` hoặc `ko`).
+Gửi POST với `Content-Type: application/json` và cookie phiên. `translate_draft` dùng ngôn ngữ chỉ định trong yêu cầu. Các action còn lại dùng ngôn ngữ tài khoản của người gọi (`vi`, `en`, `ja` hoặc `ko`).
 
 | Action | Quyền | Dữ liệu gửi | Kết quả HTTP 200 |
 |---|---|---|---|
 | `translate` | Người gửi hoặc người nhận của tin nhắn | `message_id` là ID từ chat hoặc lịch sử | `message_id`, `lang` và `translation` |
-| `summarize_cv` | Nhà tuyển dụng sở hữu tin có đơn ứng tuyển | `job_id` và `user_id` của ứng viên | `summary` gồm các mảng chuỗi `education`, `skills` và `experience` |
+| `translate_draft` | Ứng viên hoặc nhà tuyển dụng | `language` là tên hoặc mã ngôn ngữ, `text` là nội dung tối đa 8 KiB | `translation` |
+| `summarize_cv` | Nhà tuyển dụng sở hữu tin có đơn ứng tuyển | `user_id` của ứng viên, có thể kèm `job_id` để giới hạn vào một tin cụ thể | `summary` gồm các mảng chuỗi `education`, `skills` và `experience` |
 | `suggest_jobs` | Ứng viên đã tải CV | Đối tượng JSON rỗng `{}` | `suggestions` gồm tối đa 3 mục với `job_id`, `title`, `company` và `reason` |
 
 API dịch đọc tin gốc từ MySQL và trả bản dịch riêng. Hai tác vụ CV gửi PDF đến Gemini theo quyền truy cập của người gọi. Gợi ý việc làm xét tối đa 50 tin đã duyệt mới nhất, dùng tối đa 1.000 ký tự mô tả mỗi tin và kiểm tra lại trạng thái duyệt trước khi trả kết quả.

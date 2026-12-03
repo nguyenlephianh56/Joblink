@@ -63,10 +63,37 @@ function ChatBubble({ message, own, pubkey, text, language }) {
   );
 }
 
+function CvAnalysis({ summary, text, onClose }) {
+  return (
+    <article className="mt-4 rounded-xl border border-brand-line bg-white p-4" aria-label={text.analyzeCv} aria-live="polite">
+      <div className="mb-3 flex items-start justify-between gap-3">
+        <div>
+          <h3 className="text-sm font-semibold">{text.analyzeCv}</h3>
+          <p className="mt-1 text-xs font-medium text-brand-link">{text.privateAnalysis}</p>
+        </div>
+        <button type="button" onClick={onClose} aria-label={text.closeAnalysis} className={chatIconButton}><HomeIcon name="close" size={16} /></button>
+      </div>
+      <dl className="grid gap-3 text-sm">
+        {['education', 'skills', 'experience'].map((field) => (
+          <div key={field}>
+            <dt className="font-medium">{text[field]}</dt>
+            <dd className="mt-1 text-brand-muted">
+              {summary[field].length > 0 ? (
+                <ul className="list-disc space-y-1 pl-5 wrap-anywhere">{summary[field].map((item, index) => <li key={index}>{item}</li>)}</ul>
+              ) : text.noCvInformation}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </article>
+  );
+}
+
 function ConversationHistory({ peer, text, language }) {
-  const { userId, messages, typing, publicKey } = useChat();
+  const { userId, role, messages, typing, publicKey, cvSummaries, updateCvSummary } = useChat();
   const history = useChatHistory(peer.id);
   const items = messages[peer.id] ?? noMessages;
+  const summary = role === 'recruiter' ? cvSummaries[peer.id] : null;
   const isTyping = Boolean(typing[peer.id]);
   const scrollArea = useRef(null);
   const followMessages = useRef(true);
@@ -74,7 +101,7 @@ function ConversationHistory({ peer, text, language }) {
   useLayoutEffect(() => {
     const area = scrollArea.current;
     if (followMessages.current) area.scrollTop = area.scrollHeight;
-  }, [items, isTyping]);
+  }, [items, isTyping, summary]);
 
   return (
     <div ref={scrollArea} onScroll={(event) => {
@@ -82,7 +109,7 @@ function ConversationHistory({ peer, text, language }) {
       followMessages.current = scrollHeight - scrollTop - clientHeight < 80;
     }} className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-[#fbfdff] p-4 sm:p-6">
       {history.status === 'error' && <RetryNotice message={text.chatPage.historyError} onRetry={history.retry} retryLabel={text.retry} />}
-      {!items.length && history.status !== 'error' && (
+      {!items.length && !summary && history.status !== 'error' && (
         <p role="status" className="py-8 text-center text-sm text-brand-muted">{text.chatPage[history.status === 'loading' ? 'historyLoading' : 'noMessages']}</p>
       )}
       <ol role="log" aria-label={text.messages} className="flex flex-col gap-3">
@@ -91,6 +118,7 @@ function ConversationHistory({ peer, text, language }) {
           return <ChatBubble key={message.id} message={message} own={own} pubkey={own ? publicKey : peer.pubkey} text={text} language={language} />;
         })}
       </ol>
+      {summary && <CvAnalysis summary={summary} text={text.chatPage} onClose={() => updateCvSummary(peer.id, null)} />}
       {isTyping && (
         <p role="status" className="mt-3 flex items-center gap-2 text-xs text-brand-muted">
           <span className="flex items-center gap-1" aria-hidden="true"><i className="size-1.5 rounded-full bg-brand-muted/70" /><i className="size-1.5 rounded-full bg-brand-muted/50" /><i className="size-1.5 rounded-full bg-brand-muted/30" /></span>{text.chatPage.typing}
@@ -118,7 +146,7 @@ export default function ChatConversation({ peer, text, language, back, close }) 
       </header>
       {status !== 'ready' && <div className="border-b border-brand-line p-3"><ChatConnectionNotice text={text} /></div>}
       <ConversationHistory peer={peer} text={text} language={language} />
-      <MessageComposer peerId={peer.id} text={text} />
+      <MessageComposer peerId={peer.id} text={text} language={language} />
     </section>
   );
 }
