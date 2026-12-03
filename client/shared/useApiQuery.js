@@ -27,5 +27,9 @@ export function useApiQuery(action, select, query) {
     setAttempt((current) => current + 1);
   }
 
-  return { ...result, retry };
+  function updateData(update) {
+    setResult((current) => current.status === 'ready' ? { ...current, data: update(current.data) } : current);
+  }
+
+  return { ...result, retry, updateData };
 }

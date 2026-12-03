@@ -46,11 +46,31 @@ function clear_auth_session(): void
     session_destroy();
 }
 
+function account_birth_details(mixed $value): ?array
+{
+    if (!is_string($value) || !preg_match('/\A[1-9][0-9]{3}-[0-9]{2}-[0-9]{2}\z/', $value)) {
+        return null;
+    }
+
+    $timezone = new DateTimeZone('Asia/Ho_Chi_Minh');
+    $today = new DateTimeImmutable('today', $timezone);
+    $birth = DateTimeImmutable::createFromFormat('!Y-m-d', $value, $timezone);
+    if ($birth === false || $birth->format('Y-m-d') !== $value || $birth > $today) {
+        return null;
+    }
+
+    return ['birth_date' => $value, 'age' => $birth->diff($today)->y];
+}
+
 function account_profile(array $row): array
 {
+    $birth = account_birth_details($row['birth_date'] ?? null);
     return [
         'id' => (int) $row['id'],
         'username' => $row['username'],
+        'full_name' => $row['full_name'] ?? null,
+        'birth_date' => $birth['birth_date'] ?? null,
+        'age' => $birth['age'] ?? null,
         'role' => $row['role'],
         'lang' => $row['lang'],
         'email' => $row['email'],
@@ -68,7 +88,7 @@ function need(string ...$roles): ?array
     }
 
     $query = db()->prepare(
-        'SELECT id, username, role, lang, email, phone, face IS NOT NULL AS face_registered, locked
+        'SELECT id, username, full_name, birth_date, role, lang, email, phone, face IS NOT NULL AS face_registered, locked
          FROM users WHERE id = ?'
     );
     $query->execute([$_SESSION['user_id']]);

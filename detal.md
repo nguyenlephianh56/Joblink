@@ -44,10 +44,11 @@ Admin được tạo sẵn trong `database.sql` (`admin` / `admin123`), không �
 ## 4. Chức năng chính
 
 ### 4.1 Đăng ký và đăng nhập
-- Đăng ký bằng tên đăng nhập, mật khẩu tối thiểu 6 ký tự, email và số điện thoại. Người dùng chọn vai trò ứng viên hoặc nhà tuyển dụng. Giao diện lấy ngôn ngữ tài khoản từ lựa chọn ngôn ngữ hiện tại.
+- Đăng ký bằng họ và tên, ngày sinh, tên đăng nhập, mật khẩu tối thiểu 6 ký tự, email và số điện thoại. Người dùng chọn vai trò ứng viên hoặc nhà tuyển dụng. Tuổi được tính từ ngày sinh theo ngày hiện tại tại Việt Nam và hiển thị trong Hồ sơ. Giao diện lấy ngôn ngữ tài khoản từ lựa chọn ngôn ngữ hiện tại.
 - Đăng nhập bằng tên đăng nhập và **mật khẩu**. Hệ thống lấy vai trò từ tài khoản đã lưu.
 - Sau khi đăng nhập, mở **Hồ sơ → Đăng ký khuôn mặt** để bật phương thức **khuôn mặt** cho các lần đăng nhập sau. Camera chạy trên localhost hoặc HTTPS. Trình duyệt gửi vector 128 số và PHP xác minh khoảng cách Euclid nhỏ hơn 0,5 với mẫu đã lưu.
 - Trong **Hồ sơ → Ảnh đại diện**, người dùng chọn ảnh JPG, PNG hoặc WebP tối đa 10 MiB và căn khung trước khi lưu vào tài khoản.
+- Trong **Chỉnh sửa hồ sơ**, người dùng có thể cập nhật họ và tên, ngày sinh, email và số điện thoại. Họ và tên đã lưu hiển thị trên thẻ tài khoản.
 - Nhập sai 5 lần thì khóa 5 phút. Mọi lần đăng nhập đều ghi vào `login_logs`.
 
 ### 4.2 Chat 1-1 có ký số
@@ -73,7 +74,7 @@ Chữ ký được tạo trên **nội dung gốc**. Bản dịch của AI chỉ
 
 | Bảng | Nội dung |
 |---|---|
-| `users` | id, username, email, phone, pass (bcrypt), role, lang, face (JSON 128 số), pubkey, cv, fails, locked_until, locked |
+| `users` | id, username, full_name, birth_date, email, phone, pass (bcrypt), role, lang, face (JSON 128 số), pubkey, cv, fails, locked_until, locked |
 | `user_avatars` | user_id, image (JPEG), crop (JSON gồm x, y và zoom) |
 | `jobs` | id, recruiter_id, title, company, description, cover_image (tên ảnh tùy chọn), is_demo, status (pending/approved/rejected) |
 | `favorites` | user_id, job_id |
@@ -85,7 +86,7 @@ Chữ ký được tạo trên **nội dung gốc**. Bản dịch của AI chỉ
 
 | Nhóm | Action |
 |---|---|
-| Tài khoản (`auth`) | `register`, `login`, `face_login`, `me`, `avatar`, `enroll_face`, `logout`, `set_key` |
+| Tài khoản (`auth`) | `register`, `login`, `face_login`, `me`, `update_profile`, `avatar`, `enroll_face`, `logout`, `set_key` |
 | Việc làm (`jobs`) | `jobs`, `my_jobs`, `job_add` |
 | Tin yêu thích (`favorites`) | `fav` |
 | Ứng tuyển (`applications`) | `apply`, `applicants`, `my_applications` |
@@ -158,16 +159,17 @@ Khi mở frontend, API `me` xác định menu theo vai trò. HTTP 401 hiển th�
 
 | Action | Phương thức | Dữ liệu gửi |
 |---|---|---|
-| `register` | POST | `username`, `password`, `email`, `phone`, `role` (`candidate` hoặc `recruiter`), `lang` (mặc định `vi`) |
+| `register` | POST | `full_name` (tối đa 100 ký tự), `birth_date` (YYYY-MM-DD, không sau ngày hiện tại), `username`, `password`, `email`, `phone`, `role` (`candidate` hoặc `recruiter`), `lang` (mặc định `vi`) |
 | `login` | POST | `username`, `password` |
 | `face_login` | POST | `username`, `face` |
 | `me` | GET | Cookie phiên nhận được khi đăng nhập |
+| `update_profile` | POST | Cookie phiên và các trường cần sửa trong `full_name`, `birth_date`, `email`, `phone`. Áp dụng quy tắc kiểm tra dữ liệu của đăng ký và trả `user` đã cập nhật của phiên hiện tại. |
 | `avatar` | GET | Cookie phiên. Trả `avatar: null` hoặc ảnh JPEG dạng data URL, kích thước và khung của tài khoản đang đăng nhập. |
 | `avatar` | POST | Cookie phiên và `multipart/form-data` gồm `image` (JPEG tối đa 1 MiB, mỗi chiều tối đa 1024 px) và `crop` (JSON, `x` và `y` từ 0 đến 100, `zoom` từ 1 đến 3). Trả `ok: true`. |
 | `enroll_face` | POST | Cookie phiên và `face` (128 số hữu hạn). Trả `{ "face_registered": true }` khi lưu thành công và HTTP 409 nếu đã có mẫu |
 | `logout` | POST | Cookie phiên và đối tượng JSON rỗng `{}` |
 
-Các yêu cầu POST tài khoản ngoài `avatar` dùng `Content-Type: application/json`. Đăng ký thành công trả HTTP 201 và thông tin tài khoản. Đăng nhập sau đó trả HTTP 200 và cookie phiên. Thông tin tài khoản trả về gồm `id`, `username`, `role`, `lang`, `email`, `phone` và `face_registered`. Email và số điện thoại có thể là `null` ở tài khoản cũ. Số điện thoại được lưu với 8–15 chữ số và dấu `+` nếu có. `register` trả HTTP 400 khi gửi kèm `face`. `enroll_face` chỉ lưu mẫu cho chính tài khoản có phiên hợp lệ.
+Các yêu cầu POST tài khoản ngoài `avatar` dùng `Content-Type: application/json`. Đăng ký thành công trả HTTP 201 và thông tin tài khoản. Đăng nhập sau đó trả HTTP 200 và cookie phiên. Thông tin tài khoản trả về gồm `id`, `username`, `full_name`, `birth_date`, `age`, `role`, `lang`, `email`, `phone` và `face_registered`. Họ tên, ngày sinh, tuổi, email và số điện thoại có thể là `null` ở tài khoản cũ. API tính `age` từ `birth_date` khi trả thông tin. Số điện thoại được lưu với 8–15 chữ số và dấu `+` nếu có. `register` trả HTTP 400 khi gửi kèm `face`. `enroll_face` chỉ lưu mẫu cho chính tài khoản có phiên hợp lệ.
 
 ### 7.3 Cách gọi API việc làm, quản trị, yêu thích và ứng tuyển
 

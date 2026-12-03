@@ -7,14 +7,25 @@ import { AuthNotice } from './AuthControls.jsx';
 import CandidateProfile from './CandidateProfile.jsx';
 import FaceCapture from './FaceCapture.jsx';
 import ProfileAvatar from './ProfileAvatar.jsx';
+import ProfileDetailsForm from './ProfileDetailsForm.jsx';
 import { useAuthRequest } from './useAuthRequest.js';
+
+function profileBirthDetails(user, text, language) {
+  const birthDate = user.birth_date
+    ? new Intl.DateTimeFormat(language, { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'UTC' })
+        .format(new Date(`${user.birth_date}T00:00:00Z`))
+    : null;
+  const age = Number.isInteger(user.age) ? new Intl.NumberFormat(language).format(user.age) : text.contactMissing;
+  return [
+    [text.birthDate, birthDate ? <time dateTime={user.birth_date}>{birthDate}</time> : text.contactMissing],
+    [text.age, age],
+  ];
+}
 
 function AccountDetails({ user, text }) {
   const details = [
     [text.username, user.username],
     [text.role, text[user.role]],
-    [text.email, user.email ?? text.contactMissing],
-    [text.phone, user.phone ?? text.contactMissing],
     [text.accountLanguage, languageNames[user.lang]],
   ];
 
@@ -30,7 +41,7 @@ function AccountDetails({ user, text }) {
   );
 }
 
-function ProfileHeader({ user, displayName, candidate, settings, avatar, text }) {
+function ProfileHeader({ user, displayName, candidate, settings, avatar, text, language }) {
   const copy = text.profilePage;
   return (
     <header className="flex min-w-0 flex-wrap items-center gap-4 rounded-[1.125rem] border border-brand-line bg-white p-5 sm:gap-6 sm:p-7">
@@ -43,6 +54,16 @@ function ProfileHeader({ user, displayName, candidate, settings, avatar, text })
         <p className="mb-1.5 text-xs font-bold tracking-widest text-brand-link uppercase">{candidate ? copy.candidateHeading : text.profile}</p>
         <h1 className="font-serif text-3xl leading-tight font-semibold tracking-tight wrap-anywhere sm:text-[2.125rem]">{displayName}</h1>
         <p className="mt-1.5 text-sm wrap-anywhere text-brand-muted">{text[user.role]}{user.email && ` · ${user.email}`}</p>
+        {!settings && (
+          <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+            {profileBirthDetails(user, text, language).map(([label, value]) => (
+              <div key={label} className="flex flex-wrap items-baseline gap-x-2">
+                <dt className="text-brand-muted">{label}</dt>
+                <dd className="font-semibold">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
       </div>
       {candidate && (
         <a href={settings ? '#/profile' : '#/profile/settings'} className="inline-flex min-h-11 items-center rounded-xl border border-brand-line bg-white px-4 py-2 text-sm font-semibold text-brand-link hover:bg-brand-tint">
@@ -53,7 +74,7 @@ function ProfileHeader({ user, displayName, candidate, settings, avatar, text })
   );
 }
 
-function ProfileSettings({ user, displayName, text, avatar, onProfileChange, onSignedOut }) {
+function ProfileSettings({ user, displayName, text, language, avatar, onProfileChange, onProfileSaved, onSignedOut }) {
   const request = useAuthRequest();
 
   return (
@@ -64,6 +85,7 @@ function ProfileSettings({ user, displayName, text, avatar, onProfileChange, onS
           {text.logout}
         </AuthButton>
       </div>
+      <ProfileDetailsForm user={user} text={text} language={language} onProfileSaved={onProfileSaved} refreshSession={onProfileChange} />
       <ProfileAvatar name={displayName} text={text} refreshSession={onProfileChange} query={avatar} />
       <AccountDetails user={user} text={text} />
       <section aria-labelledby="biometrics-heading" className="grid gap-3 border-t border-brand-line pt-6">
@@ -87,16 +109,16 @@ function ProfileSettings({ user, displayName, text, avatar, onProfileChange, onS
   );
 }
 
-export default function ProfilePage({ user, avatar, text, language, settings, onProfileChange, onSignedOut }) {
+export default function ProfilePage({ user, avatar, text, language, settings, onProfileChange, onProfileSaved, onSignedOut }) {
   const candidate = user.role === 'candidate';
   const showSettings = settings || !candidate;
-  const displayName = user.username;
+  const displayName = user.full_name?.trim() || text.accountLinks;
 
   return (
     <div className="mx-auto grid w-full max-w-[1240px] min-w-0 gap-4 pb-6 sm:gap-6 sm:pb-8">
-      <ProfileHeader user={user} displayName={displayName} candidate={candidate} settings={showSettings} avatar={avatar.data} text={text} />
+      <ProfileHeader user={user} displayName={displayName} candidate={candidate} settings={showSettings} avatar={avatar.data} text={text} language={language} />
       {showSettings ? (
-        <ProfileSettings user={user} displayName={displayName} text={text} avatar={avatar} onProfileChange={onProfileChange} onSignedOut={onSignedOut} />
+        <ProfileSettings user={user} displayName={displayName} text={text} language={language} avatar={avatar} onProfileChange={onProfileChange} onProfileSaved={onProfileSaved} onSignedOut={onSignedOut} />
       ) : (
         <>
           {avatar.status === 'error' && <RetryNotice message={text.portrait.loadError} retryLabel={text.retry} onRetry={avatar.retry} />}

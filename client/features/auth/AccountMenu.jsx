@@ -21,7 +21,8 @@ export default function AccountMenu({ user, pages, page, avatar, text, open, set
   const menu = useRef(null);
   const trigger = useRef(null);
   const request = useAuthRequest();
-  const displayName = user.username;
+  const fullName = user.full_name?.trim();
+  const displayName = fullName || text.accountLinks;
   const role = text[user.role];
   const close = () => setOpen(false);
 
@@ -54,7 +55,7 @@ export default function AccountMenu({ user, pages, page, avatar, text, open, set
   return (
     <div ref={menu} className="relative min-w-0 shrink-0" onKeyDown={handleEscape}
       onBlur={(event) => { if (open && !event.currentTarget.contains(event.relatedTarget)) close(); }}>
-      <button type="button" ref={trigger} aria-label={text.accountLinks + " · " + displayName} aria-expanded={open} aria-controls="account-dropdown"
+      <button type="button" ref={trigger} aria-label={fullName ? `${text.accountLinks} · ${fullName}` : text.accountLinks} aria-expanded={open} aria-controls="account-dropdown"
         onClick={() => setOpen(!open)}
         className="group flex min-h-11 min-w-0 cursor-pointer items-center gap-1.5 rounded-2xl border border-brand-line bg-white px-1.5 py-1.5 text-brand-navy shadow-[0_3px_12px_rgba(11,37,64,0.09)] transition-[background-color,border-color,box-shadow] duration-200 hover:border-brand-blue/70 hover:bg-brand-tint/45 hover:shadow-[0_6px_18px_rgba(11,37,64,0.13)] aria-expanded:border-brand-blue aria-expanded:bg-brand-tint/45 min-[448px]:gap-2.5 min-[448px]:px-2.5 sm:pr-3">
         {avatar ? <PortraitFrame photo={avatar} className="size-8 sm:size-9" /> : (

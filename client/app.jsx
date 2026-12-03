@@ -47,7 +47,7 @@ function PageLink({ page, children }) {
   return <a className="font-semibold text-brand-link underline underline-offset-4" href={`#/${page}`}>{children}</a>;
 }
 
-function AppPage({ page, route, jobId, applicantJobId, pages, user, avatar, sessionStatus, refreshSession, returnToJobs, language, text }) {
+function AppPage({ page, route, jobId, applicantJobId, pages, user, avatar, sessionStatus, refreshSession, onProfileSaved, returnToJobs, language, text }) {
   if (page === 'jobs' || jobId) {
     const candidateId = user?.role === 'candidate' ? user.id : null;
     const viewerRole = sessionStatus === 'ready' ? user?.role ?? 'guest' : null;
@@ -65,7 +65,7 @@ function AppPage({ page, route, jobId, applicantJobId, pages, user, avatar, sess
   }
   if (page === 'login') return <AuthPage text={text} language={language} onSignedIn={returnToJobs} />;
   if (route === 'profile') {
-    return <ProfilePage key={user.id} user={user} avatar={avatar} text={text} language={language} settings={page === 'profile/settings'} onProfileChange={refreshSession} onSignedOut={returnToJobs} />;
+    return <ProfilePage key={user.id} user={user} avatar={avatar} text={text} language={language} settings={page === 'profile/settings'} onProfileChange={refreshSession} onProfileSaved={onProfileSaved} onSignedOut={returnToJobs} />;
   }
   if (page === 'cv') {
     return <CvPage key={user.id} currentUserId={user.id} refreshSession={refreshSession} text={text} />;
@@ -101,6 +101,11 @@ function App() {
     session.retry();
   }
 
+  function updateProfile(response) {
+    const updated = readUser(response);
+    session.updateData((current) => current.id === updated.id ? updated : current);
+  }
+
   return (
     <>
       <AppHeader page={navigationPage} pages={pages} user={user} avatar={avatar.data} language={language} changeLanguage={changeLanguage} text={text} onSignedOut={returnToJobs} />
@@ -110,7 +115,7 @@ function App() {
             <RetryNotice message={text.sessionError} onRetry={session.retry} retryLabel={text.retry} />
           </div>
         )}
-        <AppPage page={page} route={navigationPage} jobId={jobId} applicantJobId={applicantJobId} pages={pages} user={user} avatar={avatar} sessionStatus={sessionStatus} refreshSession={session.retry} returnToJobs={returnToJobs} language={language} text={text} />
+        <AppPage page={page} route={navigationPage} jobId={jobId} applicantJobId={applicantJobId} pages={pages} user={user} avatar={avatar} sessionStatus={sessionStatus} refreshSession={session.retry} onProfileSaved={updateProfile} returnToJobs={returnToJobs} language={language} text={text} />
       </main>
       {isHome && <JobsHomeFooter pages={pages} text={text} />}
     </>

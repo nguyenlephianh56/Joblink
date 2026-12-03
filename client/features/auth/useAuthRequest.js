@@ -6,6 +6,7 @@ const errorKeys = {
   login: { 400: 'invalidSignIn', 401: 'invalidSignIn', 423: 'accountLocked' },
   face_login: { 400: 'faceSignInFailed', 401: 'faceSignInFailed', 423: 'accountLocked' },
   enroll_face: { 400: 'faceScanError', 409: 'faceEnrollConflict' },
+  update_profile: { 400: 'invalidProfile' },
 };
 
 export function useAuthRequest() {
@@ -19,7 +20,8 @@ export function useAuthRequest() {
     setPending(true);
     setError('');
     try {
-      await postJson(action, data);
+      const result = await postJson(action, data);
+      onSuccess(result);
     } catch (requestError) {
       if (onExpired && requestError.status === 401) onExpired();
       else setError(errorKeys[action]?.[requestError.status] ?? 'accountRequestError');
@@ -28,7 +30,6 @@ export function useAuthRequest() {
       sending.current = false;
       setPending(false);
     }
-    onSuccess();
   }
 
   return { pending, error, setError, submit };

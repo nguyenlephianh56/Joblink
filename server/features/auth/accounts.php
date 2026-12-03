@@ -27,49 +27,80 @@ function valid_bcrypt_password(mixed $password): bool
     return is_string($password) && strlen($password) <= 72 && !str_contains($password, "\0");
 }
 
-function registration_contacts(array $body): ?array
+function account_full_name(mixed $value): ?string
 {
-    $email = is_string($body['email'] ?? null) ? trim($body['email']) : '';
-    $phone = is_string($body['phone'] ?? null) ? preg_replace('/[ ().-]/', '', trim($body['phone'])) : '';
-    if (strlen($email) > 254 || !filter_var($email, FILTER_VALIDATE_EMAIL) ||
-        !preg_match('/\A\+?[0-9]{8,15}\z/', $phone)) {
-        return null;
+    $name = is_string($value) ? trim($value) : '';
+    return $name !== '' && mb_strlen($name, 'UTF-8') <= 100 ? $name : null;
+}
+
+function account_email(mixed $value): ?string
+{
+    $email = is_string($value) ? trim($value) : '';
+    return strlen($email) <= 254 && filter_var($email, FILTER_VALIDATE_EMAIL) ? $email : null;
+}
+
+function account_phone(mixed $value): ?string
+{
+    $phone = is_string($value) ? preg_replace('/[ ().-]/', '', trim($value)) : '';
+    return preg_match('/\A\+?[0-9]{8,15}\z/', $phone) ? $phone : null;
+}
+
+function editable_profile_fields(array $body): ?array
+{
+    $validators = [
+        'full_name' => 'account_full_name',
+        'birth_date' => static fn (mixed $value): ?string => account_birth_details($value)['birth_date'] ?? null,
+        'email' => 'account_email',
+        'phone' => 'account_phone',
+    ];
+    $fields = [];
+    foreach ($validators as $name => $validate) {
+        if (!array_key_exists($name, $body)) {
+            continue;
+        }
+        $value = $validate($body[$name]);
+        if ($value === null) {
+            return null;
+        }
+        $fields[$name] = $value;
     }
 
-    return ['email' => $email, 'phone' => $phone];
+    return $fields;
 }
 
 function registration_details(array $body): ?array
 {
     $username = auth_username($body);
+    $profile = editable_profile_fields($body);
     $password = $body['password'] ?? null;
     $role = $body['role'] ?? null;
     $lang = $body['lang'] ?? 'vi';
-    $contacts = registration_contacts($body);
     if ($username === '' || mb_strlen($username, 'UTF-8') > 50 ||
+        $profile === null || count($profile) !== 4 ||
         !valid_bcrypt_password($password) || mb_strlen($password, 'UTF-8') < 6 ||
         !in_array($role, ['candidate', 'recruiter'], true) ||
-        !in_array($lang, ['vi', 'en', 'ja', 'ko'], true) ||
-        $contacts === null || array_key_exists('face', $body)) {
+        !in_array($lang, ['vi', 'en', 'ja', 'ko'], true) || array_key_exists('face', $body)) {
         return null;
     }
 
-    return [
+    return $profile + [
         'username' => $username,
         'password' => $password,
         'role' => $role,
         'lang' => $lang,
-        'email' => $contacts['email'],
-        'phone' => $contacts['phone'],
     ];
 }
 
 function insert_account(array $details): array
 {
     $db = db();
-    $insert = $db->prepare('INSERT INTO users (username, pass, role, lang, email, phone) VALUES (?, ?, ?, ?, ?, ?)');
+    $insert = $db->prepare(
+        'INSERT INTO users (username, full_name, birth_date, pass, role, lang, email, phone) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+    );
     $insert->execute([
         $details['username'],
+        $details['full_name'],
+        $details['birth_date'],
         password_hash($details['password'], PASSWORD_BCRYPT),
         $details['role'],
         $details['lang'],
@@ -88,7 +119,7 @@ function register_account(): void
 
     $details = registration_details($body);
     if ($details === null) {
-        respond(400, ['error' => 'Kiểm tra tên đăng nhập, mật khẩu, email, số điện thoại và vai trò. Đăng ký khuôn mặt trong Hồ sơ sau khi đăng nhập.']);
+        respond(400, ['error' => 'Kiểm tra họ tên, ngày sinh, tên đăng nhập, mật khẩu, email, số điện thoại và vai trò. Đăng ký khuôn mặt trong Hồ sơ sau khi đăng nhập.']);
         return;
     }
 
@@ -158,7 +189,7 @@ function record_failed_login(PDO $db, array $user): bool
 function verify_login_attempt(PDO $db, string $username, string $method, string|array $credential): array
 {
     $query = $db->prepare(
-        'SELECT id, username, pass, role, lang, email, phone, face, fails, locked_until, locked,
+        'SELECT id, username, full_name, birth_date, pass, role, lang, email, phone, face, fails, locked_until, locked,
                 locked_until > CURRENT_TIMESTAMP AS temporarily_locked
          FROM users WHERE username = ? FOR UPDATE'
     );
@@ -237,6 +268,30 @@ function current_account(): void
     $user = need();
     if ($user !== null) {
         respond(200, ['user' => $user]);
+    }
+}
+
+function update_account_profile(): void
+{
+    if (!require_method('POST') || ($user = need()) === null || ($body = json_body()) === null) {
+        return;
+    }
+    $fields = editable_profile_fields($body);
+    if (!$fields) {
+        respond(400, ['error' => 'Kiểm tra họ và tên, ngày sinh, email và số điện thoại.']);
+        return;
+    }
+    $update = db()->prepare(
+        'UPDATE users SET full_name = COALESCE(?, full_name), birth_date = COALESCE(?, birth_date),
+         email = COALESCE(?, email), phone = COALESCE(?, phone) WHERE id = ? AND locked = 0'
+    );
+    $update->execute([
+        $fields['full_name'] ?? null, $fields['birth_date'] ?? null,
+        $fields['email'] ?? null, $fields['phone'] ?? null, $user['id'],
+    ]);
+    $updated = need();
+    if ($updated !== null) {
+        respond(200, ['user' => $updated]);
     }
 }
 

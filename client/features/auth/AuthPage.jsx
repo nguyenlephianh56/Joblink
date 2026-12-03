@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Button as AuthButton, Field, fieldStyle } from '../../shared/FormControls.jsx';
 import { AuthNotice } from './AuthControls.jsx';
+import BirthFields from './BirthFields.jsx';
 import FaceCapture from './FaceCapture.jsx';
 import { useAuthRequest } from './useAuthRequest.js';
 
@@ -24,20 +25,25 @@ function FormSwitch({ options, value, onChange, disabled, text }) {
 }
 
 function RegisterForm({ language, text, request, onRegistered }) {
+  const [birthDate, setBirthDate] = useState('');
+
   function register(event) {
     event.preventDefault();
     const values = Object.fromEntries(new FormData(event.currentTarget));
     const username = values.username.trim();
+    const fullName = values.full_name.trim();
     const phone = values.phone.trim().replace(/[ ().-]/g, '');
-    if (!username) return request.setError('invalidRegistration');
+    if (!username || !fullName) return request.setError('invalidRegistration');
     if (!/^\+?[0-9]{8,15}$/.test(phone)) return request.setError('invalidPhone');
     if (new TextEncoder().encode(values.password).length > 72) return request.setError('invalidPassword');
 
-    request.submit('register', { ...values, username, phone, lang: language }, () => onRegistered(username));
+    request.submit('register', { ...values, username, full_name: fullName, phone, lang: language }, () => onRegistered(username));
   }
 
   return (
     <form onSubmit={register} className="grid gap-4">
+      <Field name="full_name" label={text.fullName} autoComplete="name" maxLength={100} required />
+      <BirthFields birthDate={birthDate} onChange={setBirthDate} required text={text} language={language} />
       <Field name="username" label={text.username} autoComplete="username" maxLength={50} required />
       <Field name="email" label={text.email} type="email" autoComplete="email" maxLength={254} required />
       <Field name="phone" label={text.phone} type="tel" autoComplete="tel" maxLength={28} required />

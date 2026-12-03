@@ -11,6 +11,7 @@ return [
     'login' => static fn () => authenticate('password'),
     'face_login' => static fn () => authenticate('face'),
     'me' => 'current_account',
+    'update_profile' => 'update_account_profile',
     'avatar' => 'account_avatar',
     'enroll_face' => 'enroll_account_face',
     'logout' => 'logout_account',
