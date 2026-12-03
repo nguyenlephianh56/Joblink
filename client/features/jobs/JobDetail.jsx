@@ -1,5 +1,6 @@
 import ServerTime from '../../shared/ServerTime.jsx';
 import ApplyButton from '../applications/ApplyButton.jsx';
+import { useChat } from '../chat/ChatProvider.jsx';
 import { FavoriteJobButton } from '../favorites/FavoritesPage.jsx';
 import HomeIcon from './HomeIcon.jsx';
 import { companyInitials, DemoJobLabel, JobCover } from './JobMedia.jsx';
@@ -99,10 +100,12 @@ function JobDocuments({ value, text }) {
   );
 }
 
-function JobActions({ jobId, candidateId, viewerRole, text, refreshSession }) {
+function JobActions({ jobId, recruiterId, candidateId, viewerRole, text, refreshSession }) {
+  const chat = useChat();
   const canApply = candidateId !== null;
   if (!canApply && viewerRole !== 'guest') return null;
   const loginStyle = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2 text-center font-semibold';
+  const chatStyle = `${loginStyle} border border-brand-line bg-white text-sm text-brand-link hover:border-brand-blue hover:bg-brand-tint`;
 
   return (
     <div className="mt-5 grid gap-2.5 border-t border-brand-line pt-5 [&_button]:inline-flex [&_button]:w-full [&_button]:items-center [&_button]:justify-center [&_button]:gap-2">
@@ -111,9 +114,13 @@ function JobActions({ jobId, candidateId, viewerRole, text, refreshSession }) {
       ) : (
         <a href="#/login" className={`${loginStyle} bg-brand-blue text-brand-navy hover:bg-brand-blue-hover`}>{text.loginToApply}<HomeIcon name="arrow" size={18} /></a>
       )}
-      <button type="button" disabled title={text.pagePending} className="min-h-11 cursor-not-allowed rounded-xl border border-brand-line bg-brand-background px-3 py-2 text-sm font-semibold text-brand-muted">
-        <HomeIcon name="chat" size={18} />{text.chatWithRecruiter}
-      </button>
+      {recruiterId && (chat ? (
+        <button type="button" onClick={() => chat.openWidget(Number(recruiterId))} className={`${chatStyle} cursor-pointer`}>
+          <HomeIcon name="chat" size={18} />{text.chatWithRecruiter}
+        </button>
+      ) : (
+        <a href="#/login" className={chatStyle}><HomeIcon name="chat" size={18} />{text.chatWithRecruiter}</a>
+      ))}
       {canApply ? (
         <FavoriteJobButton jobId={jobId} refreshSession={refreshSession} text={text} icon={<HomeIcon name="heart" size={18} />} />
       ) : (
@@ -134,7 +141,7 @@ function JobSidebar({ entry, sections, language, text, candidateId, viewerRole, 
         </dl>
         <JobFacts entry={entry} text={text} language={language} />
         <JobDocuments value={sections.documents} text={text} />
-        <JobActions key={`${candidateId}:${job.id}`} jobId={job.id} candidateId={candidateId} viewerRole={viewerRole} text={text} refreshSession={refreshSession} />
+        <JobActions key={`${candidateId}:${job.id}`} jobId={job.id} recruiterId={job.recruiter_id} candidateId={candidateId} viewerRole={viewerRole} text={text} refreshSession={refreshSession} />
       </div>
       <div className={`${cardStyle} flex items-start gap-3 p-5`}>
         <span aria-hidden="true" className="grid size-12 shrink-0 place-items-center rounded-full bg-brand-tint text-sm font-bold text-brand-link">{companyInitials(job.company)}</span>

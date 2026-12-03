@@ -1,5 +1,6 @@
 import { accountMessages } from './accountMessages.js';
 import { applicationMessages } from './applicationMessages.js';
+import { chatMessages } from './chatMessages.js';
 import { cvMessages } from './cvMessages.js';
 import { homeMessages } from './homeMessages.js';
 import { jobMessages } from './jobMessages.js';
@@ -24,6 +25,7 @@ export const messages = {
     favorites: 'Tin đã lưu',
     cv: 'Tạo CV',
     cvBuilder: cvMessages.vi,
+    chatPage: chatMessages.vi,
     portrait: portraitMessages.vi,
     profilePage: profileMessages.vi,
     messages: 'Tin nhắn',
@@ -61,6 +63,7 @@ export const messages = {
     favorites: 'Saved jobs',
     cv: 'CV Builder',
     cvBuilder: cvMessages.en,
+    chatPage: chatMessages.en,
     portrait: portraitMessages.en,
     profilePage: profileMessages.en,
     messages: 'Messages',
@@ -98,6 +101,7 @@ export const messages = {
     favorites: '保存済みの求人',
     cv: '履歴書を作成',
     cvBuilder: cvMessages.ja,
+    chatPage: chatMessages.ja,
     portrait: portraitMessages.ja,
     profilePage: profileMessages.ja,
     messages: 'メッセージ',
@@ -135,6 +139,7 @@ export const messages = {
     favorites: '저장한 공고',
     cv: '이력서 만들기',
     cvBuilder: cvMessages.ko,
+    chatPage: chatMessages.ko,
     portrait: portraitMessages.ko,
     profilePage: profileMessages.ko,
     messages: '메시지',

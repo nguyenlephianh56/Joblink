@@ -3,6 +3,8 @@ import { createRoot } from 'react-dom/client';
 import { AdminLogsPage, AdminUsersPage, JobReviewPage } from './features/admin/AdminPages.jsx';
 import AuthPage from './features/auth/AuthPage.jsx';
 import ProfilePage from './features/auth/ProfilePage.jsx';
+import ChatPage, { ChatWidget } from './features/chat/ChatPage.jsx';
+import { ChatProvider } from './features/chat/ChatProvider.jsx';
 import CvPage from './features/cv/CvPage.jsx';
 import FavoritesPage from './features/favorites/FavoritesPage.jsx';
 import JobsHomeFooter from './features/jobs/JobsHomeFooter.jsx';
@@ -12,7 +14,7 @@ import RecruiterJobsPage from './features/jobs/RecruiterJobsPage.jsx';
 import { ApiError } from './shared/api.js';
 import AppHeader from './shared/AppHeader.jsx';
 import { useLanguage } from './shared/i18n/useLanguage.js';
-import { getApplicantJobId, getPublicJobId, knownPages, readPage, rolePages, usePage } from './shared/navigation.js';
+import { getApplicantJobId, getConversationPeerId, getPublicJobId, knownPages, readPage, rolePages, usePage } from './shared/navigation.js';
 import { selectPortrait } from './shared/portrait.js';
 import RetryNotice from './shared/RetryNotice.jsx';
 import { useApiQuery } from './shared/useApiQuery.js';
@@ -47,7 +49,7 @@ function PageLink({ page, children }) {
   return <a className="font-semibold text-brand-link underline underline-offset-4" href={`#/${page}`}>{children}</a>;
 }
 
-function AppPage({ page, route, jobId, applicantJobId, pages, user, avatar, sessionStatus, refreshSession, onProfileSaved, returnToJobs, language, text }) {
+function AppPage({ page, route, jobId, applicantJobId, peerId, pages, user, avatar, sessionStatus, refreshSession, onProfileSaved, returnToJobs, language, text }) {
   if (page === 'jobs' || jobId) {
     const candidateId = user?.role === 'candidate' ? user.id : null;
     const viewerRole = sessionStatus === 'ready' ? user?.role ?? 'guest' : null;
@@ -70,6 +72,7 @@ function AppPage({ page, route, jobId, applicantJobId, pages, user, avatar, sess
   if (page === 'cv') {
     return <CvPage key={user.id} currentUserId={user.id} refreshSession={refreshSession} text={text} />;
   }
+  if (route === 'messages') return <ChatPage peerId={peerId} text={text} language={language} />;
   if (route === 'my-jobs') {
     return <RecruiterJobsPage applicantJobId={applicantJobId} text={text} language={language} refreshSession={refreshSession} />;
   }
@@ -89,10 +92,13 @@ function App() {
   const page = usePage();
   const jobId = getPublicJobId(page);
   const applicantJobId = getApplicantJobId(page);
+  const peerId = getConversationPeerId(page);
   const isHome = page === 'jobs';
   const isCvBuilder = page === 'cv' && pages.includes('cv');
   const profilePage = page === 'profile/settings' ? 'profile' : page;
-  const navigationPage = jobId ? 'jobs' : (applicantJobId ? 'my-jobs' : profilePage);
+  const navigationPage = peerId ? 'messages' : (jobId ? 'jobs' : (applicantJobId ? 'my-jobs' : profilePage));
+  const chatUserId = pages.includes('messages') ? Number(user.id) : null;
+  const isMessagesPage = navigationPage === 'messages' && chatUserId !== null;
   const pageSpacing = jobId ? 'pt-5 pb-16 sm:pt-7 sm:pb-[90px]' : 'py-10 sm:py-14';
   const { language, changeLanguage, text } = useLanguage(user?.lang);
 
@@ -107,7 +113,7 @@ function App() {
   }
 
   return (
-    <>
+    <ChatProvider key={chatUserId ?? 'no-chat'} userId={chatUserId} isFullPage={isMessagesPage} peerId={peerId} refreshSession={session.retry}>
       <AppHeader page={navigationPage} pages={pages} user={user} avatar={avatar.data} language={language} changeLanguage={changeLanguage} text={text} onSignedOut={returnToJobs} />
       <main className={isHome || isCvBuilder ? undefined : `mx-auto grid max-w-326 gap-6 px-4 sm:px-6 ${pageSpacing}`}>
         {sessionStatus === 'error' && (
@@ -115,10 +121,11 @@ function App() {
             <RetryNotice message={text.sessionError} onRetry={session.retry} retryLabel={text.retry} />
           </div>
         )}
-        <AppPage page={page} route={navigationPage} jobId={jobId} applicantJobId={applicantJobId} pages={pages} user={user} avatar={avatar} sessionStatus={sessionStatus} refreshSession={session.retry} onProfileSaved={updateProfile} returnToJobs={returnToJobs} language={language} text={text} />
+        <AppPage page={page} route={navigationPage} jobId={jobId} applicantJobId={applicantJobId} peerId={peerId} pages={pages} user={user} avatar={avatar} sessionStatus={sessionStatus} refreshSession={session.retry} onProfileSaved={updateProfile} returnToJobs={returnToJobs} language={language} text={text} />
       </main>
       {isHome && <JobsHomeFooter pages={pages} text={text} />}
-    </>
+      {!isMessagesPage && <ChatWidget text={text} language={language} />}
+    </ChatProvider>
   );
 }
 

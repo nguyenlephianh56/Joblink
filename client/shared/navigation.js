@@ -17,6 +17,11 @@ export function getApplicantJobId(page) {
   return /^my-jobs\/([1-9]\d*)\/applicants$/.exec(page)?.[1] ?? null;
 }
 
+export function getConversationPeerId(page) {
+  const id = Number(/^messages\/([1-9]\d{0,9})$/.exec(page)?.[1]);
+  return id > 0 && id <= 4294967295 ? id : null;
+}
+
 export function readPage() {
   return window.location.hash.replace(/^#\/?/, '') || 'jobs';
 }

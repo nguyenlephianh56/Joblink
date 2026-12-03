@@ -52,11 +52,11 @@ Admin được tạo sẵn trong `database.sql` (`admin` / `admin123`), không �
 - Nhập sai 5 lần thì khóa 5 phút. Mọi lần đăng nhập đều ghi vào `login_logs`.
 
 ### 4.2 Chat 1-1 có ký số
-1. Khi đăng ký, trình duyệt tạo cặp khóa ECDSA. **Khóa riêng** lưu trong `localStorage`, **khóa công khai** gửi lên server.
+1. Khi kết nối chat lần đầu sau khi đăng nhập, trình duyệt tạo cặp khóa ECDSA riêng cho tài khoản. **Khóa riêng** lưu trong `localStorage`, **khóa công khai** gửi lên server.
 2. Người gửi ký chuỗi `from|to|ts|text` bằng khóa riêng, rồi gửi qua socket.
 3. Server Node chuyển tin cho người nhận (nếu đang online) và lưu vào MySQL.
 4. Người nhận lấy khóa công khai của người gửi để kiểm tra chữ ký, hiện ✔ hợp lệ hoặc ✖ không hợp lệ.
-5. Có trạng thái online và "đang gõ...".
+5. Ứng viên và nhà tuyển dụng xem lịch sử, trạng thái trực tuyến và đang gõ trong trang **Tin nhắn** hoặc ô chat nổi. Ứng viên có thể mở chat với nhà tuyển dụng từ chi tiết việc làm.
 
 Chữ ký được tạo trên **nội dung gốc**. Bản dịch của AI chỉ hiển thị thêm bên dưới.
 
@@ -252,7 +252,7 @@ API trả HTTP 400 khi tham số sai, 401 khi thiếu phiên, 403 khi sai vai tr
 1. Chép thư mục `joblink` vào `C:\xampp\htdocs\`, bật Apache và MySQL.
 2. Mở phpMyAdmin và chọn cơ sở dữ liệu `joblink`. Nếu chưa có cơ sở dữ liệu này, import `server/database.sql`. Với cơ sở dữ liệu đã có từ trước, chạy các tệp trong `server/migrations/` theo thứ tự số.
 3. Đặt cùng giá trị `JOBLINK_SOCKET_SECRET` (tối thiểu 32 byte) trong môi trường của Apache/PHP và của terminal chạy Node.js. Khởi động lại Apache để nạp cấu hình mới.
-4. Vào `server/features/chat/socket-server/`, chạy `npm.cmd ci` rồi `npm.cmd start` trên PowerShell. Nếu trang chạy ở cổng Apache khác, đặt `JOBLINK_WEB_ORIGINS` cho tiến trình Node.js theo origin của trang.
+4. Vào `server/features/chat/socket-server/`, chạy `npm.cmd ci` rồi `npm.cmd start` trên PowerShell. Thêm origin của client vào `JOBLINK_WEB_ORIGINS` khi dùng Vite hoặc đổi cổng Apache. Có thể đặt `VITE_JOBLINK_SOCKET_URL` khi chạy hoặc build client để đổi địa chỉ Socket.IO.
 5. Dùng Node.js 20.19+ (nhánh 20) hoặc 22.12 trở lên. Trong `client/`, chạy `npm.cmd ci`, sau đó `npm.cmd run dev` và mở địa chỉ Vite in ra (mặc định `http://localhost:5173`).
 6. Để chạy frontend qua Apache, chạy `npm.cmd run build` trong `client/`, rồi mở `http://localhost/joblink/client/dist/`. Apache chuyển địa chỉ `http://localhost/joblink/client/index.html` đến bản build.
 
