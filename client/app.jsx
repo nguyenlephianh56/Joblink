@@ -103,7 +103,7 @@ function App() {
 
   return (
     <>
-      <AppHeader page={navigationPage} pages={pages} user={user} language={language} changeLanguage={changeLanguage} text={text} />
+      <AppHeader page={navigationPage} pages={pages} user={user} avatar={avatar.data} language={language} changeLanguage={changeLanguage} text={text} onSignedOut={returnToJobs} />
       <main className={isHome || isCvBuilder ? undefined : `mx-auto grid max-w-326 gap-6 px-4 sm:px-6 ${pageSpacing}`}>
         {sessionStatus === 'error' && (
           <div className={isHome ? 'job-home-shell py-3' : undefined}>
