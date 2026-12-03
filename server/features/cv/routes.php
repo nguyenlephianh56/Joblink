@@ -92,6 +92,17 @@ function upload_candidate_cv(): void
     respond(200, ['has_cv' => true]);
 }
 
+function current_candidate_cv(): void
+{
+    if (!require_method('GET') || ($candidate = need('candidate')) === null) {
+        return;
+    }
+    $query = db()->prepare("SELECT cv IS NOT NULL AND cv <> '' FROM users WHERE id = ?");
+    $query->execute([$candidate['id']]);
+    respond(200, ['has_cv' => (bool) $query->fetchColumn()]);
+}
+
 return [
     'upload_cv' => 'upload_candidate_cv',
+    'my_cv' => 'current_candidate_cv',
 ];

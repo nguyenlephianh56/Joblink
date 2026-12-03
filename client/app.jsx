@@ -13,6 +13,7 @@ import { ApiError } from './shared/api.js';
 import AppHeader from './shared/AppHeader.jsx';
 import { useLanguage } from './shared/i18n/useLanguage.js';
 import { getApplicantJobId, getPublicJobId, knownPages, readPage, rolePages, usePage } from './shared/navigation.js';
+import { selectPortrait } from './shared/portrait.js';
 import RetryNotice from './shared/RetryNotice.jsx';
 import { useApiQuery } from './shared/useApiQuery.js';
 import './shared/style.css';
@@ -46,13 +47,12 @@ function PageLink({ page, children }) {
   return <a className="font-semibold text-brand-link underline underline-offset-4" href={`#/${page}`}>{children}</a>;
 }
 
-function AppPage({ page, jobId, applicantJobId, pages, user, sessionStatus, refreshSession, language, text }) {
+function AppPage({ page, route, jobId, applicantJobId, pages, user, avatar, sessionStatus, refreshSession, returnToJobs, language, text }) {
   if (page === 'jobs' || jobId) {
     const candidateId = user?.role === 'candidate' ? user.id : null;
     const viewerRole = sessionStatus === 'ready' ? user?.role ?? 'guest' : null;
     return <JobsPage text={text} language={language} jobId={jobId} candidateId={candidateId} viewerRole={viewerRole} refreshSession={refreshSession} />;
   }
-  const route = applicantJobId ? 'my-jobs' : page;
   if (!knownPages.has(route)) {
     return <PageMessage title={text.pageNotFound}><PageLink page="jobs">{text.backToJobs}</PageLink></PageMessage>;
   }
@@ -63,14 +63,9 @@ function AppPage({ page, jobId, applicantJobId, pages, user, sessionStatus, refr
       ? <PageMessage title={text.accessDenied}><PageLink page="jobs">{text.backToJobs}</PageLink></PageMessage>
       : <PageMessage title={text.loginRequired}><PageLink page="login">{text.login}</PageLink></PageMessage>;
   }
-  function returnToJobs() {
-    if (readPage() === page) window.location.hash = '/jobs';
-    refreshSession();
-  }
-
   if (page === 'login') return <AuthPage text={text} language={language} onSignedIn={returnToJobs} />;
-  if (page === 'profile') {
-    return <ProfilePage key={user.id} user={user} text={text} onProfileChange={refreshSession} onSignedOut={returnToJobs} />;
+  if (route === 'profile') {
+    return <ProfilePage key={user.id} user={user} avatar={avatar} text={text} language={language} settings={page === 'profile/settings'} onProfileChange={refreshSession} onSignedOut={returnToJobs} />;
   }
   if (page === 'cv') {
     return <CvPage key={user.id} currentUserId={user.id} refreshSession={refreshSession} text={text} />;
@@ -89,15 +84,22 @@ function App() {
   const guest = session.error instanceof ApiError && session.error.status === 401;
   const sessionStatus = guest ? 'ready' : session.status;
   const user = session.data ?? null;
+  const avatar = useApiQuery(user ? 'avatar' : null, selectPortrait);
   const pages = sessionStatus === 'ready' ? rolePages[user?.role ?? 'guest'] : ['jobs'];
   const page = usePage();
   const jobId = getPublicJobId(page);
   const applicantJobId = getApplicantJobId(page);
   const isHome = page === 'jobs';
   const isCvBuilder = page === 'cv' && pages.includes('cv');
-  const navigationPage = jobId ? 'jobs' : (applicantJobId ? 'my-jobs' : page);
+  const profilePage = page === 'profile/settings' ? 'profile' : page;
+  const navigationPage = jobId ? 'jobs' : (applicantJobId ? 'my-jobs' : profilePage);
   const pageSpacing = jobId ? 'pt-5 pb-16 sm:pt-7 sm:pb-[90px]' : 'py-10 sm:py-14';
   const { language, changeLanguage, text } = useLanguage(user?.lang);
+
+  function returnToJobs() {
+    if (readPage() === page) window.location.hash = '/jobs';
+    session.retry();
+  }
 
   return (
     <>
@@ -108,7 +110,7 @@ function App() {
             <RetryNotice message={text.sessionError} onRetry={session.retry} retryLabel={text.retry} />
           </div>
         )}
-        <AppPage page={page} jobId={jobId} applicantJobId={applicantJobId} pages={pages} user={user} sessionStatus={sessionStatus} refreshSession={session.retry} language={language} text={text} />
+        <AppPage page={page} route={navigationPage} jobId={jobId} applicantJobId={applicantJobId} pages={pages} user={user} avatar={avatar} sessionStatus={sessionStatus} refreshSession={session.retry} returnToJobs={returnToJobs} language={language} text={text} />
       </main>
       {isHome && <JobsHomeFooter pages={pages} text={text} />}
     </>

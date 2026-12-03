@@ -88,8 +88,8 @@ Chữ ký được tạo trên **nội dung gốc**. Bản dịch của AI chỉ
 | Tài khoản (`auth`) | `register`, `login`, `face_login`, `me`, `avatar`, `enroll_face`, `logout`, `set_key` |
 | Việc làm (`jobs`) | `jobs`, `my_jobs`, `job_add` |
 | Tin yêu thích (`favorites`) | `fav` |
-| Ứng tuyển (`applications`) | `apply`, `applicants` |
-| CV (`cv`) | `upload_cv` |
+| Ứng tuyển (`applications`) | `apply`, `applicants`, `my_applications` |
+| CV (`cv`) | `upload_cv`, `my_cv` |
 | AI (`ai`) | `summarize_cv`, `suggest_jobs`, `translate` |
 | Chat (`chat`) | `users`, `history` |
 | Quản trị (`admin`) | `admin_jobs`, `job_status`, `admin_users`, `admin_lock`, `admin_logs` |
@@ -187,6 +187,7 @@ Các action vẫn dùng `server/api.php?a=<action>`. API theo vai trò dùng coo
 | `fav` | POST | Ứng viên | Gửi `job_id` và `saved` (mặc định `true`; gửi `false` để bỏ lưu). Trả `job_id` và `saved` |
 | `apply` | POST | Ứng viên | Gửi `job_id` của tin đã duyệt. Trả HTTP 201 với `job_id` và `applied: true`. Ứng tuyển trùng trả HTTP 409 |
 | `applicants` | GET | Nhà tuyển dụng sở hữu tin | Gửi `job_id` trên URL. `applicants` gồm `user_id`, `username`, `lang`, `created` và `has_cv` (0 hoặc 1) |
+| `my_applications` | GET | Ứng viên | `applications` của tài khoản hiện tại gồm `job_id`, `title`, `company`, `created` và `available` (0 hoặc 1) |
 
 `job_add` giới hạn tiêu đề và tên công ty ở 255 ký tự, mô tả ở 65.535 byte. Lưu lại hoặc bỏ lưu lại cùng một tin giữ trạng thái `saved` đã yêu cầu. Mở khóa thủ công cũng đặt lại số lần đăng nhập sai và thời hạn khóa tạm. Admin đang đăng nhập không thể tự khóa mình.
 
@@ -199,6 +200,8 @@ Danh sách do `jobs`, `my_jobs`, `admin_jobs` và `fav` trả về có thêm `co
 Ứng viên lưu tin và nộp đơn từ trang chi tiết. Trang **Tin đã lưu** hiển thị các tin đã lưu còn được duyệt và cho phép bỏ lưu. Nếu server trả HTTP 409 khi nộp đơn, giao diện báo ứng viên đã ứng tuyển trước đó. Nhà tuyển dụng mở **Xem ứng viên** trong **Tin đã đăng** để xem ngày ứng tuyển, ngôn ngữ tài khoản và trạng thái CV của từng ứng viên.
 
 ### 7.4 API tải CV
+
+`GET server/api.php?a=my_cv` trả `has_cv` cho ứng viên đang đăng nhập. Trong **Hồ sơ**, tab **Tài liệu** hiển thị CV PDF hiện hành và ảnh đại diện đã lưu. Tab này dùng cùng luồng tải và thay thế CV như trang **Tạo CV**.
 
 Ứng viên gửi `POST server/api.php?a=upload_cv` dưới dạng `multipart/form-data` với một tệp trong trường `cv`. Tệp phải có đuôi `.pdf`, MIME `application/pdf` và dung lượng tối đa 5 MiB. API trả `{"has_cv":true}` khi lưu thành công, HTTP 413 khi quá dung lượng và HTTP 415 khi sai loại tệp.
 

@@ -38,12 +38,10 @@ export function FavoriteJobButton({ jobId, refreshSession, text, icon }) {
   );
 }
 
-export default function FavoritesPage({ language, refreshSession, text }) {
-  const { query, mutation } = useFavorites(refreshSession);
-
+export function SavedJobs({ favorites, language, refreshSession, text }) {
+  const { query, mutation } = favorites;
   return (
-    <section className="grid gap-5" aria-labelledby="favorites-heading">
-      <h1 id="favorites-heading" className="font-serif text-3xl font-bold sm:text-4xl">{text.favorites}</h1>
+    <>
       <FavoriteError error={mutation.error} text={text} />
       <QueryResult query={query} text={text} errorMessage={text.recordsError} onPermissionError={refreshSession}>
         {(jobs) => jobs.length ? (
@@ -56,6 +54,16 @@ export default function FavoritesPage({ language, refreshSession, text }) {
           )} />
         ) : <p role="status" className="text-brand-muted">{text.favoritesEmpty}</p>}
       </QueryResult>
+    </>
+  );
+}
+
+export default function FavoritesPage({ language, refreshSession, text }) {
+  const favorites = useFavorites(refreshSession);
+  return (
+    <section className="grid gap-5" aria-labelledby="favorites-heading">
+      <h1 id="favorites-heading" className="font-serif text-3xl font-bold sm:text-4xl">{text.favorites}</h1>
+      <SavedJobs favorites={favorites} language={language} refreshSession={refreshSession} text={text} />
     </section>
   );
 }

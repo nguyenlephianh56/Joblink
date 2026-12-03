@@ -1,6 +1,10 @@
 import { languageNames } from '../../shared/i18n/messages.js';
 import { Button as AuthButton } from '../../shared/FormControls.jsx';
+import { PortraitFrame } from '../../shared/PortraitEditor.jsx';
+import RetryNotice from '../../shared/RetryNotice.jsx';
+import { companyInitials } from '../jobs/JobMedia.jsx';
 import { AuthNotice } from './AuthControls.jsx';
+import CandidateProfile from './CandidateProfile.jsx';
 import FaceCapture from './FaceCapture.jsx';
 import ProfileAvatar from './ProfileAvatar.jsx';
 import { useAuthRequest } from './useAuthRequest.js';
@@ -26,21 +30,44 @@ function AccountDetails({ user, text }) {
   );
 }
 
-export default function ProfilePage({ user, text, onProfileChange, onSignedOut }) {
+function ProfileHeader({ user, displayName, candidate, settings, avatar, text }) {
+  const copy = text.profilePage;
+  return (
+    <header className="flex min-w-0 flex-wrap items-center gap-4 rounded-[1.125rem] border border-brand-line bg-white p-5 sm:gap-6 sm:p-7">
+      {avatar ? (
+        <PortraitFrame photo={avatar} alt={text.portrait.profile} className="size-17 sm:size-20" />
+      ) : (
+        <span aria-hidden="true" className="grid size-17 shrink-0 place-items-center rounded-full bg-brand-navy font-serif text-2xl font-semibold text-white sm:size-20">{companyInitials(displayName)}</span>
+      )}
+      <div className="min-w-0 flex-1 basis-34">
+        <p className="mb-1.5 text-xs font-bold tracking-widest text-brand-link uppercase">{candidate ? copy.candidateHeading : text.profile}</p>
+        <h1 className="font-serif text-3xl leading-tight font-semibold tracking-tight wrap-anywhere sm:text-[2.125rem]">{displayName}</h1>
+        <p className="mt-1.5 text-sm wrap-anywhere text-brand-muted">{text[user.role]}{user.email && ` · ${user.email}`}</p>
+      </div>
+      {candidate && (
+        <a href={settings ? '#/profile' : '#/profile/settings'} className="inline-flex min-h-11 items-center rounded-xl border border-brand-line bg-white px-4 py-2 text-sm font-semibold text-brand-link hover:bg-brand-tint">
+          {settings ? copy.backProfile : copy.editProfile}
+        </a>
+      )}
+    </header>
+  );
+}
+
+function ProfileSettings({ user, displayName, text, avatar, onProfileChange, onSignedOut }) {
   const request = useAuthRequest();
 
   return (
-    <section className="mx-auto grid w-full max-w-3xl gap-6 rounded-2xl border border-brand-line bg-white p-5 shadow-sm sm:p-8">
+    <section aria-labelledby="profile-settings-heading" className="grid w-full gap-6 rounded-2xl border border-brand-line bg-white p-5 sm:p-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-serif text-3xl font-bold">{text.profile}</h1>
+        <h2 id="profile-settings-heading" className="font-serif text-2xl font-semibold">{text.profilePage.settings}</h2>
         <AuthButton secondary disabled={request.pending} onClick={() => request.submit('logout', {}, onSignedOut)}>
           {text.logout}
         </AuthButton>
       </div>
-      <ProfileAvatar username={user.username} text={text} refreshSession={onProfileChange} />
+      <ProfileAvatar name={displayName} text={text} refreshSession={onProfileChange} query={avatar} />
       <AccountDetails user={user} text={text} />
       <section aria-labelledby="biometrics-heading" className="grid gap-3 border-t border-brand-line pt-6">
-        <h2 id="biometrics-heading" className="text-lg font-semibold">{text.biometrics}</h2>
+        <h3 id="biometrics-heading" className="text-lg font-semibold">{text.biometrics}</h3>
         {user.face_registered ? (
           <p role="status" className="rounded-lg bg-brand-tint p-3 text-sm">{text.faceEnabled}</p>
         ) : (
@@ -57,5 +84,25 @@ export default function ProfilePage({ user, text, onProfileChange, onSignedOut }
       </section>
       <AuthNotice error={request.error} pending={request.pending} text={text} />
     </section>
+  );
+}
+
+export default function ProfilePage({ user, avatar, text, language, settings, onProfileChange, onSignedOut }) {
+  const candidate = user.role === 'candidate';
+  const showSettings = settings || !candidate;
+  const displayName = user.username;
+
+  return (
+    <div className="mx-auto grid w-full max-w-[1240px] min-w-0 gap-4 pb-6 sm:gap-6 sm:pb-8">
+      <ProfileHeader user={user} displayName={displayName} candidate={candidate} settings={showSettings} avatar={avatar.data} text={text} />
+      {showSettings ? (
+        <ProfileSettings user={user} displayName={displayName} text={text} avatar={avatar} onProfileChange={onProfileChange} onSignedOut={onSignedOut} />
+      ) : (
+        <>
+          {avatar.status === 'error' && <RetryNotice message={text.portrait.loadError} retryLabel={text.retry} onRetry={avatar.retry} />}
+          <CandidateProfile userId={user.id} text={text} avatar={avatar} language={language} refreshSession={onProfileChange} />
+        </>
+      )}
+    </div>
   );
 }

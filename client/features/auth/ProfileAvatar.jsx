@@ -2,13 +2,11 @@ import { useState } from 'react';
 import { Button } from '../../shared/FormControls.jsx';
 import PortraitEditor, { PortraitFrame, PortraitPicker } from '../../shared/PortraitEditor.jsx';
 import RetryNotice from '../../shared/RetryNotice.jsx';
-import { portraitUploadData, selectPortrait } from '../../shared/portrait.js';
+import { portraitUploadData } from '../../shared/portrait.js';
 import { useApiMutation } from '../../shared/useApiMutation.js';
-import { useApiQuery } from '../../shared/useApiQuery.js';
 
-export default function ProfileAvatar({ username, text, refreshSession }) {
+export default function ProfileAvatar({ name, text, refreshSession, query }) {
   const copy = text.portrait;
-  const query = useApiQuery('avatar', selectPortrait);
   const [editing, setEditing] = useState(null);
   const [saved, setSaved] = useState(false);
   const mutation = useApiMutation('avatar', () => {
@@ -29,7 +27,7 @@ export default function ProfileAvatar({ username, text, refreshSession }) {
         {query.data ? (
           <PortraitFrame photo={query.data} alt={copy.profile} className="size-20 ring-2 ring-white" />
         ) : (
-          <span aria-hidden="true" className="grid size-20 place-items-center rounded-full bg-brand-tint font-serif text-3xl font-semibold text-brand-link">{username.charAt(0).toUpperCase()}</span>
+          <span aria-hidden="true" className="grid size-20 place-items-center rounded-full bg-brand-tint font-serif text-3xl font-semibold text-brand-link">{name.charAt(0).toUpperCase()}</span>
         )}
         <div className="grid min-w-0 flex-1 basis-42 gap-2">
           <h2 id="profile-avatar-heading" className="text-lg font-semibold">{copy.profile}</h2>

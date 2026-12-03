@@ -1,61 +1,34 @@
 import { useRef, useState } from 'react';
 import { Button, Field, fieldStyle } from '../../shared/FormControls.jsx';
-import { useApiMutation } from '../../shared/useApiMutation.js';
 import CvEditor from './CvEditor.jsx';
 import CvPortrait from './CvPortrait.jsx';
 import CvPreview, { CvTemplates } from './CvPreview.jsx';
-import { loadCvDraft } from './cvDraft.js';
+import { cvDraftKey, loadCvDraft } from './cvDraft.js';
+import { cvFileAccept, useCvUpload } from './useCvUpload.js';
 import './cv.css';
-
-const maxCvBytes = 5 * 1024 * 1024;
-const uploadErrors = { 400: 'chooseCv', 413: 'cvTooLarge', 415: 'cvWrongType' };
-
-function validateCv(file) {
-  if (!file?.name || file.size === 0) return 'chooseCv';
-  if (!/\.pdf$/i.test(file.name)) return 'cvWrongType';
-  if (file.size > maxCvBytes) return 'cvTooLarge';
-  return '';
-}
 
 function CvUpload({ refreshSession, text }) {
   const form = useRef(null);
-  const [saved, setSaved] = useState(false);
-  const [invalid, setInvalid] = useState('');
-  const mutation = useApiMutation('upload_cv', () => {
-    form.current?.reset();
-    setSaved(true);
-  }, refreshSession);
+  const upload = useCvUpload(() => form.current?.reset(), refreshSession);
 
-  function changeFile() {
-    setSaved(false);
-    setInvalid('');
-    mutation.clearError();
-  }
-
-  function upload(event) {
+  function submit(event) {
     event.preventDefault();
-    changeFile();
-    const data = new FormData(event.currentTarget);
-    const validation = validateCv(data.get('cv'));
-    if (validation) setInvalid(validation);
-    else mutation.submit(data);
+    upload.submit(new FormData(event.currentTarget).get('cv'));
   }
-
-  const error = invalid || (mutation.error && (uploadErrors[mutation.error.status] ?? 'cvUploadError'));
 
   return (
     <section className="grid w-full max-w-2xl gap-5" aria-labelledby="cv-upload-heading">
       <h2 id="cv-upload-heading" className="font-serif text-2xl font-semibold sm:text-3xl">{text.cvBuilder.upload}</h2>
-      <form ref={form} onSubmit={upload} aria-busy={mutation.pending} className="grid gap-4 rounded-2xl border border-brand-line bg-white p-5 sm:p-7">
+      <form ref={form} onSubmit={submit} aria-busy={upload.pending} className="grid gap-4 rounded-2xl border border-brand-line bg-white p-5 sm:p-7">
         <p className="text-sm text-brand-muted">{text.cvHelp}</p>
         <Field
-          name="cv" type="file" accept=".pdf,application/pdf" label={text.cvFile}
+          name="cv" type="file" accept={cvFileAccept} label={text.cvFile}
           className={`${fieldStyle} p-2 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-brand-tint file:px-3 file:py-2 file:font-semibold file:text-brand-link`}
-          required disabled={mutation.pending} onChange={changeFile}
+          required disabled={upload.pending} onChange={upload.reset}
         />
-        {error && <p role="alert" className="rounded-lg bg-rose-50 p-3 text-sm text-rose-800">{text[error]}</p>}
-        {saved && <p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">{text.cvSaved}</p>}
-        <div><Button type="submit" disabled={mutation.pending}>{mutation.pending ? text.accountWorking : text.uploadCv}</Button></div>
+        {upload.error && <p role="alert" className="rounded-lg bg-rose-50 p-3 text-sm text-rose-800">{text[upload.error]}</p>}
+        {upload.saved && <p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">{text.cvSaved}</p>}
+        <div><Button type="submit" disabled={upload.pending}>{upload.pending ? text.accountWorking : text.uploadCv}</Button></div>
       </form>
     </section>
   );
@@ -90,7 +63,7 @@ function CvToolbar({ copy, mode, setMode, status, saveDraft, exportPdf }) {
 }
 
 export default function CvPage({ currentUserId, refreshSession, text }) {
-  const draftKey = `joblink:cv-draft:${currentUserId}`;
+  const draftKey = cvDraftKey(currentUserId);
   const copy = text.cvBuilder;
   const [draft, setDraft] = useState(() => loadCvDraft(draftKey));
   const [mode, setMode] = useState('build');

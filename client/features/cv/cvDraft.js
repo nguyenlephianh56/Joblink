@@ -2,6 +2,10 @@ import { isPortraitJpeg, readPortrait } from '../../shared/portrait.js';
 
 export const cvTemplates = ['elegant', 'minimal', 'modern', 'professional', 'creative', 'academic'];
 
+export function cvDraftKey(userId) {
+  return `joblink:cv-draft:${userId}`;
+}
+
 export const cvSections = [
   {
     id: 'personal',

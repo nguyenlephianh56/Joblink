@@ -6,6 +6,10 @@ export function useApiQuery(action, select, query) {
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
+    if (action === null) {
+      setResult((current) => current.status === 'loading' ? current : { status: 'loading' });
+      return;
+    }
     const controller = new AbortController();
     requestApi(action, { signal: controller.signal, query })
       .then(select)

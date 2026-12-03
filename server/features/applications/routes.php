@@ -65,7 +65,23 @@ function list_job_applicants(): void
     respond(200, ['applicants' => $applicants[0]['user_id'] === null ? [] : $applicants]);
 }
 
+function list_candidate_applications(): void
+{
+    if (!require_method('GET') || ($candidate = need('candidate')) === null) {
+        return;
+    }
+
+    $query = db()->prepare(
+        "SELECT a.job_id, a.created, j.title, j.company, (j.status = 'approved') AS available
+         FROM applications a INNER JOIN jobs j ON j.id = a.job_id
+         WHERE a.user_id = ? ORDER BY a.created DESC, a.job_id DESC"
+    );
+    $query->execute([$candidate['id']]);
+    respond(200, ['applications' => $query->fetchAll(PDO::FETCH_ASSOC)]);
+}
+
 return [
     'apply' => 'apply_for_job',
     'applicants' => 'list_job_applicants',
+    'my_applications' => 'list_candidate_applications',
 ];
