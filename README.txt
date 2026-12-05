@@ -13,7 +13,7 @@ API có điểm vào server/api.php?a=<action>. Danh sách action của từng t
 Để chạy chat, đặt JOBLINK_SOCKET_SECRET (tối thiểu 32 byte) giống nhau trong môi trường của Apache/PHP và terminal chạy Node.js. Khởi động lại Apache để nạp cấu hình.
 Trong PowerShell, vào server/features/chat/socket-server/ rồi chạy npm.cmd ci và npm.cmd start. Máy chủ Socket.IO mặc định nghe tại http://127.0.0.1:3000.
 Nếu chạy cả Vite và Apache trên cùng máy, đặt $env:JOBLINK_WEB_ORIGINS = 'http://localhost,http://127.0.0.1,http://localhost:5173,http://127.0.0.1:5173' trong terminal chạy Socket.IO. Nếu đổi địa chỉ máy chủ chat, đặt VITE_JOBLINK_SOCKET_URL khi chạy hoặc build client.
-Ứng viên và nhà tuyển dụng có thể mở Tin nhắn trên thanh điều hướng hoặc dùng ô chat nổi. Ứng viên cũng có thể mở cuộc trò chuyện từ trang chi tiết việc làm.
+Ứng viên, nhà tuyển dụng và quản trị viên có thể mở Tin nhắn trên thanh điều hướng hoặc dùng ô chat nổi để nhắn với tài khoản thuộc vai trò khác. Ứng viên cũng có thể mở cuộc trò chuyện từ trang chi tiết việc làm.
 Để chạy AI, đặt JOBLINK_GEMINI_KEY (lấy ở aistudio.google.com) trong môi trường Apache/PHP rồi khởi động lại Apache. Xem cách gọi API Gemini trong detal.md.
 
 Đăng ký tài khoản bằng mật khẩu, email và số điện thoại. Sau khi đăng nhập, mở Hồ sơ để đăng ký khuôn mặt cho các lần đăng nhập sau. Camera cần localhost hoặc HTTPS, quyền camera và internet để tải face-api.js cùng mô hình nhận diện.

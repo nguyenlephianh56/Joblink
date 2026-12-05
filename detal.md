@@ -229,18 +229,18 @@ Mỗi ứng viên có một CV hiện hành, tải lên qua **Tạo CV → Tải
 | Action | Phương thức | Dữ liệu gửi và kết quả |
 |---|---|---|
 | `set_key` | POST | Gửi `pubkey` là khóa công khai ECDSA P-256 xuất dạng SPKI, mã hóa base64url không đệm. Trả `ok: true` |
-| `users` | GET | Trả `users` gồm tài khoản thuộc vai trò đối diện, `pubkey` của từng tài khoản, `socket_token` và `socket_expires` (Unix giây) |
+| `users` | GET | Trả `users` gồm tài khoản thuộc vai trò khác và chưa bị khóa, `pubkey` của từng tài khoản, `socket_token` và `socket_expires` (Unix giây) |
 | `history` | GET | Gửi `user_id` trên URL. Trả `messages` của đúng hai người, theo thứ tự lưu |
 
-Ba API dùng cookie phiên của ứng viên hoặc nhà tuyển dụng. Kết nối Socket.IO tới `http://127.0.0.1:3000` với `auth: { token: socket_token }`. Token hết hạn sau 5 phút. Khi hết hạn, client lấy token mới từ `users` rồi kết nối lại. Khi đăng xuất, client ngắt kết nối chat.
+Ba API dùng cookie phiên của ứng viên, nhà tuyển dụng hoặc quản trị viên. Các tài khoản thuộc vai trò khác nhau có thể nhắn trực tiếp. Lịch sử chỉ mở cho người tham gia cuộc trò chuyện. Kết nối Socket.IO tới `http://127.0.0.1:3000` với `auth: { token: socket_token }`. Token hết hạn sau 5 phút. Khi hết hạn, client lấy token mới từ `users` rồi kết nối lại. Khi đăng xuất, client ngắt kết nối chat.
 
 | Sự kiện | Dữ liệu |
 |---|---|
 | `message:send` | Client gửi `to_id`, `ts` (Unix mili giây), `text` (tối đa 8 KiB UTF-8) và `sig` |
 | `message:new` | Server gửi `id` (chuỗi), `from_id`, `to_id`, `ts`, `text` và `sig` đến các kết nối của hai người |
 | `typing` | Client gửi `to_id` và `typing` (boolean). Người nhận nhận `from_id` và `typing` |
-| `presence:snapshot` | Server gửi `user_ids` đang online thuộc vai trò đối diện sau khi kết nối |
-| `presence:update` | Server gửi `user_id` và `online` khi người dùng thuộc vai trò đối diện đổi trạng thái |
+| `presence:snapshot` | Server gửi `user_ids` đang online thuộc vai trò khác sau khi kết nối |
+| `presence:update` | Server gửi `user_id` và `online` khi người dùng thuộc vai trò khác đổi trạng thái |
 
 Ký SHA-256 với ECDSA P-256 trên UTF-8 của chuỗi `from|to|ts|text`. `sig` là chữ ký 64 byte dạng `r‖s`, mã hóa base64url không đệm. Server lấy `from_id` từ kết nối đã xác thực, kiểm tra chữ ký rồi lưu và gửi sự kiện. Gửi lại cùng tin đã ký trả về cùng `id`. Sự kiện gửi tin phản hồi `{ok: true, message}` hoặc `{ok: false, error}` qua callback.
 
@@ -251,7 +251,7 @@ Gửi POST với `Content-Type: application/json` và cookie phiên. `translate_
 | Action | Quyền | Dữ liệu gửi | Kết quả HTTP 200 |
 |---|---|---|---|
 | `translate` | Người gửi hoặc người nhận của tin nhắn | `message_id` là ID từ chat hoặc lịch sử | `message_id`, `lang` và `translation` |
-| `translate_draft` | Ứng viên hoặc nhà tuyển dụng | `language` là tên hoặc mã ngôn ngữ, `text` là nội dung tối đa 8 KiB | `translation` |
+| `translate_draft` | Ứng viên, nhà tuyển dụng hoặc quản trị viên | `language` là tên hoặc mã ngôn ngữ, `text` là nội dung tối đa 8 KiB | `translation` |
 | `summarize_cv` | Nhà tuyển dụng sở hữu tin có đơn ứng tuyển | `user_id` của ứng viên, có thể kèm `job_id` để giới hạn vào một tin cụ thể | `summary` gồm các mảng chuỗi `education`, `skills` và `experience` |
 | `suggest_jobs` | Ứng viên đã tải CV | Đối tượng JSON rỗng `{}` | `suggestions` gồm tối đa 3 mục với `job_id`, `title`, `company` và `reason` |
 

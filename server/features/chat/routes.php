@@ -2,14 +2,9 @@
 
 declare(strict_types=1);
 
-function chat_peer_role(string $role): string
-{
-    return $role === 'candidate' ? 'recruiter' : 'candidate';
-}
-
 function list_chat_users(): void
 {
-    if (!require_method('GET') || ($user = need('candidate', 'recruiter')) === null) {
+    if (!require_method('GET') || ($user = need('candidate', 'recruiter', 'admin')) === null) {
         return;
     }
     $secret = socket_secret();
@@ -18,8 +13,8 @@ function list_chat_users(): void
         return;
     }
 
-    $query = db()->prepare('SELECT id, username, role, lang, pubkey FROM users WHERE role = ? AND locked = 0 ORDER BY username');
-    $query->execute([chat_peer_role($user['role'])]);
+    $query = db()->prepare('SELECT id, username, role, lang, pubkey FROM users WHERE role <> ? AND locked = 0 ORDER BY username');
+    $query->execute([$user['role']]);
     $expires = time() + 300;
     $claim = $user['id'] . '.' . $expires;
     respond(200, [
@@ -31,14 +26,14 @@ function list_chat_users(): void
 
 function chat_peer_available(int $id, string $role): bool
 {
-    $query = db()->prepare('SELECT 1 FROM users WHERE id = ? AND role = ? AND locked = 0');
-    $query->execute([$id, chat_peer_role($role)]);
+    $query = db()->prepare('SELECT 1 FROM users WHERE id = ? AND role <> ? AND locked = 0');
+    $query->execute([$id, $role]);
     return $query->fetchColumn() !== false;
 }
 
 function list_chat_history(): void
 {
-    if (!require_method('GET') || ($user = need('candidate', 'recruiter')) === null) {
+    if (!require_method('GET') || ($user = need('candidate', 'recruiter', 'admin')) === null) {
         return;
     }
     $peer_id = request_id($_GET['user_id'] ?? null, 'user_id');

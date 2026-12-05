@@ -5,6 +5,7 @@ const { createHmac, createPublicKey, timingSafeEqual, verify } = require('node:c
 const { Server } = require('socket.io');
 const mysql = require('mysql2/promise');
 
+const chatRoles = ['candidate', 'recruiter', 'admin'];
 const socketSecret = process.env.JOBLINK_SOCKET_SECRET ?? '';
 if (Buffer.byteLength(socketSecret) < 32) {
     throw new Error('Đặt JOBLINK_SOCKET_SECRET tối thiểu 32 byte cho PHP và Socket.IO.');
@@ -54,8 +55,8 @@ async function authenticateSocket(socket, next) {
     }
     try {
         const [[account]] = await pool.execute(
-            "SELECT role FROM users WHERE id = ? AND locked = 0 AND role IN ('candidate', 'recruiter')",
-            [token.userId]
+            'SELECT role FROM users WHERE id = ? AND locked = 0 AND role IN (?, ?, ?)',
+            [token.userId, ...chatRoles]
         );
         if (!account || token.expires <= Date.now()) {
             return next(new Error('Kết nối chat không còn hiệu lực.'));
@@ -76,35 +77,35 @@ function roleRoom(role) {
     return `role:${role}`;
 }
 
-function onlineUsers(room) {
-    const socketIds = io.sockets.adapter.rooms.get(room) ?? [];
-    return [...new Set([...socketIds].map((id) => io.sockets.sockets.get(id).data.account.userId))];
+function onlineUsers(rooms) {
+    const socketIds = rooms.flatMap((room) => [...(io.sockets.adapter.rooms.get(room) ?? [])]);
+    return [...new Set(socketIds.map((id) => io.sockets.sockets.get(id).data.account.userId))];
 }
 
 function registerPresence(socket) {
     const { userId, role, expires } = socket.data.account;
     const room = userRoom(userId);
-    const peerRoom = roleRoom(role === 'candidate' ? 'recruiter' : 'candidate');
+    const peerRooms = chatRoles.filter((peerRole) => peerRole !== role).map(roleRoom);
     const wasOnline = io.sockets.adapter.rooms.has(room);
     socket.join([room, roleRoom(role)]);
-    socket.emit('presence:snapshot', { user_ids: onlineUsers(peerRoom) });
+    socket.emit('presence:snapshot', { user_ids: onlineUsers(peerRooms) });
     if (!wasOnline) {
-        io.to(peerRoom).emit('presence:update', { user_id: userId, online: true });
+        io.to(peerRooms).emit('presence:update', { user_id: userId, online: true });
     }
 
     const timeout = setTimeout(() => socket.disconnect(true), expires - Date.now());
     socket.on('disconnect', () => {
         clearTimeout(timeout);
         if (!io.sockets.adapter.rooms.has(room)) {
-            io.to(peerRoom).emit('presence:update', { user_id: userId, online: false });
+            io.to(peerRooms).emit('presence:update', { user_id: userId, online: false });
         }
     });
 }
 
 async function chatSender(db, fromId, toId, lockRows = false) {
     const query = `SELECT id, role, pubkey FROM users WHERE id IN (?, ?) AND locked = 0
-                   AND role IN ('candidate', 'recruiter') ORDER BY id`;
-    const [accounts] = await db.execute(lockRows ? `${query} FOR UPDATE` : query, [fromId, toId]);
+                   AND role IN (?, ?, ?) ORDER BY id`;
+    const [accounts] = await db.execute(lockRows ? `${query} FOR UPDATE` : query, [fromId, toId, ...chatRoles]);
     if (accounts.length !== 2 || accounts[0].role === accounts[1].role) {
         return null;
     }

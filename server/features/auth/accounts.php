@@ -348,7 +348,7 @@ function valid_chat_public_key(mixed $pubkey): bool
 
 function set_chat_public_key(): void
 {
-    if (!require_method('POST') || ($user = need('candidate', 'recruiter')) === null || ($body = json_body()) === null) {
+    if (!require_method('POST') || ($user = need('candidate', 'recruiter', 'admin')) === null || ($body = json_body()) === null) {
         return;
     }
     $pubkey = $body['pubkey'] ?? null;

@@ -125,7 +125,7 @@ function ai_message_text(string $message_id, int $user_id): ?string
 
 function translate_chat_message(): void
 {
-    if (!require_method('POST') || ($user = need('candidate', 'recruiter')) === null || ($body = json_body()) === null) {
+    if (!require_method('POST') || ($user = need('candidate', 'recruiter', 'admin')) === null || ($body = json_body()) === null) {
         return;
     }
     $message_id = ai_message_id($body['message_id'] ?? null);
@@ -150,7 +150,7 @@ function translate_chat_message(): void
 
 function translate_chat_draft(): void
 {
-    if (!require_method('POST') || need('candidate', 'recruiter') === null || ($body = json_body()) === null) {
+    if (!require_method('POST') || need('candidate', 'recruiter', 'admin') === null || ($body = json_body()) === null) {
         return;
     }
     $text = $body['text'] ?? null;
