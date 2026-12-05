@@ -8,6 +8,10 @@ const mysql = require('mysql2/promise');
 const chatRoles = ['candidate', 'recruiter', 'admin'];
 const socketSecret = process.env.JOBLINK_SOCKET_SECRET ?? '';
 const moderationUrl = process.env.JOBLINK_MODERATION_URL || 'http://127.0.0.1/joblink/server/api.php?a=moderate_chat';
+const moderationTimeout = 16000;
+const moderationResultTtl = 120000;
+const moderationCacheLimit = 512;
+const moderationCache = new Map();
 const warningLimit = 3;
 if (Buffer.byteLength(socketSecret) < 32) {
     throw new Error('Đặt JOBLINK_SOCKET_SECRET tối thiểu 32 byte cho PHP và Socket.IO.');
@@ -160,13 +164,13 @@ async function findSentMessage(db, { from_id: fromId, to_id: toId, ts, sig }) {
     return existing;
 }
 
-async function checkChatContent(text) {
+async function requestChatModeration(text) {
     const body = JSON.stringify({ text });
     const time = String(Math.floor(Date.now() / 1000));
     const signature = createHmac('sha256', socketSecret).update(`chat-moderation|${time}|${body}`).digest('hex');
     try {
         const response = await fetch(moderationUrl, {
-            method: 'POST', body, signal: AbortSignal.timeout(16000), redirect: 'error',
+            method: 'POST', body, signal: AbortSignal.timeout(moderationTimeout), redirect: 'error',
             headers: {
                 'Content-Type': 'application/json', 'X-JobLink-Moderation-Time': time,
                 'X-JobLink-Moderation-Signature': signature,
@@ -179,6 +183,25 @@ async function checkChatContent(text) {
         console.error('Không thể rà soát tin nhắn:', error.code ?? error.name);
         return null;
     }
+}
+
+function checkChatContent(fromId, text) {
+    // Giới hạn theo người gửi để tránh suy đoán nội dung của tài khoản khác qua thời gian phản hồi.
+    const key = createHmac('sha256', socketSecret).update(`chat-verdict|${fromId}|`).update(text).digest('hex');
+    const cached = moderationCache.get(key);
+    if (cached && cached.expires > Date.now()) return cached.result;
+
+    moderationCache.delete(key);
+    if (moderationCache.size >= moderationCacheLimit) moderationCache.delete(moderationCache.keys().next().value);
+    const entry = { expires: Date.now() + moderationTimeout };
+    entry.result = requestChatModeration(text).then((sensitive) => {
+        if (moderationCache.get(key) !== entry) return sensitive;
+        if (sensitive === null) moderationCache.delete(key);
+        else entry.expires = Date.now() + moderationResultTtl;
+        return sensitive;
+    });
+    moderationCache.set(key, entry);
+    return entry.result;
 }
 
 async function nextViolationNumber(db, fromId) {
@@ -246,7 +269,7 @@ async function sendMessage(socket, payload) {
     const existing = await findSentMessage(pool, message);
     if (existing) return { ok: true, message: publicMessage(existing, true) };
 
-    const sensitive = await checkChatContent(text);
+    const sensitive = await checkChatContent(fromId, text);
     if (sensitive === null) return { ok: false, error: 'moderation_unavailable' };
     const result = await storeMessage(message, sensitive);
     if (result.error) {

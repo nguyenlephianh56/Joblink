@@ -247,7 +247,7 @@ Ba API dùng cookie phiên của ứng viên, nhà tuyển dụng hoặc quản 
 
 Ký SHA-256 với ECDSA P-256 trên UTF-8 của chuỗi `from|to|ts|text`. `sig` là chữ ký 64 byte dạng `r‖s`, mã hóa base64url không đệm. Server lấy `from_id` từ kết nối đã xác thực, kiểm tra chữ ký rồi lưu và gửi sự kiện. Gửi lại cùng tin đã ký trả về cùng `id`. Sự kiện gửi tin phản hồi `{ok: true, message}` hoặc `{ok: false, error}` qua callback.
 
-Máy chủ dùng Gemini rà soát từng tin đã ký trước khi chuyển tiếp. Khi rà soát gián đoạn, người gửi giữ bản nháp để thử lại. Cả hai bên thấy dấu `****` với tin vi phạm. Người gửi nhận cảnh báo và số lần vi phạm tích lũy trên tài khoản. Lần thứ tư trở đi xuất hiện trong **Vi phạm chat**. Quản trị viên dùng `GET admin_chat_reports` để xem các tài khoản đã được báo cáo và `GET admin_chat_violations&user_id=<id>` để đọc nội dung gốc của các tin vi phạm. Khóa tài khoản qua `admin_lock`.
+Máy chủ dùng Gemini 3.5 Flash-Lite rà soát tin đã ký trước khi chuyển tiếp. Socket.IO có thể dùng lại kết quả thành công trong tối đa hai phút khi cùng tài khoản gửi nội dung giống hệt. Khi rà soát gián đoạn, người gửi giữ bản nháp để thử lại. Cả hai bên thấy dấu `****` với tin vi phạm. Người gửi nhận cảnh báo và số lần vi phạm tích lũy trên tài khoản. Lần thứ tư trở đi xuất hiện trong **Vi phạm chat**. Quản trị viên dùng `GET admin_chat_reports` để xem các tài khoản đã được báo cáo và `GET admin_chat_violations&user_id=<id>` để đọc nội dung gốc của các tin vi phạm. Khóa tài khoản qua `admin_lock`.
 
 Thu hồi giữ lại mã tin để hiển thị thông báo trong lịch sử. Nội dung gốc của tin vi phạm được giữ để quản trị viên đối chiếu sau khi có báo cáo. API dịch tin nhắn chỉ đọc được các tin còn hiển thị nội dung gốc.
 
