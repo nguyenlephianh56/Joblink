@@ -1,6 +1,6 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { AdminLogsPage, AdminUsersPage, JobReviewPage } from './features/admin/AdminPages.jsx';
+import { AdminChatReportNotice, AdminChatReportsPage, AdminLogsPage, AdminUsersPage, JobReviewPage } from './features/admin/AdminPages.jsx';
 import AuthPage from './features/auth/AuthPage.jsx';
 import ProfilePage from './features/auth/ProfilePage.jsx';
 import ChatPage, { ChatWidget } from './features/chat/ChatPage.jsx';
@@ -26,6 +26,7 @@ const protectedPages = {
   'admin/jobs': JobReviewPage,
   'admin/users': AdminUsersPage,
   'admin/logs': AdminLogsPage,
+  'admin/chat-reports': AdminChatReportsPage,
 };
 
 function readUser(data) {
@@ -118,6 +119,7 @@ function App() {
   return (
     <ChatProvider key={chatUserId ?? 'no-chat'} userId={chatUserId} role={user?.role} isFullPage={isMessagesPage} peerId={peerId} refreshSession={session.retry}>
       <AppHeader page={navigationPage} pages={pages} user={user} avatar={avatar.data} language={language} changeLanguage={changeLanguage} text={text} onSignedOut={returnToJobs} />
+      <AdminChatReportNotice page={navigationPage} text={text} />
       <main className={isHome || isCvBuilder ? undefined : `mx-auto grid max-w-326 gap-6 px-4 sm:px-6 ${pageSpacing}`}>
         {sessionStatus === 'error' && (
           <div className={isHome ? 'job-home-shell py-3' : undefined}>

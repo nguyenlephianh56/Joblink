@@ -100,13 +100,16 @@ CREATE TABLE IF NOT EXISTS `messages` (
     `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     `from_id` INT UNSIGNED NOT NULL,
     `to_id` INT UNSIGNED NOT NULL,
-    -- Lưu nguyên văn và mốc Unix theo mili giây để kiểm tra chữ ký.
+    -- Giữ nguyên văn tin vi phạm để quản trị viên có thể đối chiếu.
     `text` TEXT NOT NULL,
     `ts` BIGINT UNSIGNED NOT NULL,
     `sig` VARCHAR(255) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    `recalled` TINYINT UNSIGNED NOT NULL DEFAULT 0,
+    `violation_number` INT UNSIGNED DEFAULT NULL,
     PRIMARY KEY (`id`),
     KEY `idx_messages_from_to_ts` (`from_id`, `to_id`, `ts`),
     KEY `idx_messages_to_ts` (`to_id`, `ts`),
+    KEY `idx_messages_violation` (`from_id`, `violation_number`),
     CONSTRAINT `fk_messages_sender` FOREIGN KEY (`from_id`)
         REFERENCES `users` (`id`) ON DELETE RESTRICT,
     CONSTRAINT `fk_messages_recipient` FOREIGN KEY (`to_id`)

@@ -81,7 +81,7 @@ Chữ ký xác thực chính nội dung hiển thị trong bong bóng chat. Khi 
 | `favorites` | user_id, job_id, saved_at (thời điểm lưu, có thể trống với tin đã lưu trước migration) |
 | `applications` | job_id, user_id, files (CV và tài liệu đã nộp), review_status, interview_at, interview_format, created |
 | `profile_documents` | id, user_id, category, name, stored, mime, url, size, created |
-| `messages` | from_id, to_id, text, ts, sig |
+| `messages` | from_id, to_id, text, ts, sig, recalled, violation_number |
 | `login_logs` | username, method (password/face), ok, ip, created |
 
 ## 6. Các API (`api.php?a=...`)
@@ -93,9 +93,9 @@ Chữ ký xác thực chính nội dung hiển thị trong bong bóng chat. Khi 
 | Tin yêu thích (`favorites`) | `fav` |
 | Ứng tuyển (`applications`) | `apply`, `apply_options`, `application_file`, `applicants`, `my_applications`, `review_application` |
 | CV và tài liệu (`cv`) | `upload_cv`, `my_cv`, `my_cv_file`, `remove_cv`, `profile_documents`, `profile_document`, `remove_document` |
-| AI (`ai`) | `summarize_cv`, `suggest_jobs`, `translate`, `translate_draft` |
+| AI (`ai`) | `summarize_cv`, `suggest_jobs`, `translate`, `translate_draft`, `moderate_chat` (nội bộ) |
 | Chat (`chat`) | `users`, `history` |
-| Quản trị (`admin`) | `admin_jobs`, `job_status`, `admin_users`, `admin_lock`, `admin_logs` |
+| Quản trị (`admin`) | `admin_jobs`, `job_status`, `admin_users`, `admin_lock`, `admin_logs`, `admin_chat_reports`, `admin_chat_violations` |
 
 Action yêu cầu đăng nhập hoặc vai trò gọi `need(...)` trước khi xử lý. Đăng ký, đăng nhập và xem tin đã duyệt là các action công khai.
 
@@ -237,16 +237,23 @@ Ba API dùng cookie phiên của ứng viên, nhà tuyển dụng hoặc quản 
 | Sự kiện | Dữ liệu |
 |---|---|
 | `message:send` | Client gửi `to_id`, `ts` (Unix mili giây), `text` (tối đa 8 KiB UTF-8) và `sig` |
-| `message:new` | Server gửi `id` (chuỗi), `from_id`, `to_id`, `ts`, `text` và `sig` đến các kết nối của hai người |
+| `message:new` | Server gửi tin đến các kết nối của hai người. Tin bị che có `masked`, `text` là `****` và `sig` là `null`. Chỉ người gửi nhận `violation_number` |
+| `message:recall` | Người gửi xác nhận và gửi `message_id` (chuỗi) để thu hồi |
+| `message:recalled` | Hai bên nhận cùng mã tin với `recalled` và nội dung rỗng (`text: null`) |
+| `moderation:report` | Báo cho các kết nối của quản trị viên khi tài khoản vi phạm quá ba lần |
 | `typing` | Client gửi `to_id` và `typing` (boolean). Người nhận nhận `from_id` và `typing` |
 | `presence:snapshot` | Server gửi `user_ids` đang online thuộc vai trò khác sau khi kết nối |
 | `presence:update` | Server gửi `user_id` và `online` khi người dùng thuộc vai trò khác đổi trạng thái |
 
 Ký SHA-256 với ECDSA P-256 trên UTF-8 của chuỗi `from|to|ts|text`. `sig` là chữ ký 64 byte dạng `r‖s`, mã hóa base64url không đệm. Server lấy `from_id` từ kết nối đã xác thực, kiểm tra chữ ký rồi lưu và gửi sự kiện. Gửi lại cùng tin đã ký trả về cùng `id`. Sự kiện gửi tin phản hồi `{ok: true, message}` hoặc `{ok: false, error}` qua callback.
 
+Máy chủ dùng Gemini rà soát từng tin đã ký trước khi chuyển tiếp. Khi rà soát gián đoạn, người gửi giữ bản nháp để thử lại. Cả hai bên thấy dấu `****` với tin vi phạm. Người gửi nhận cảnh báo và số lần vi phạm tích lũy trên tài khoản. Lần thứ tư trở đi xuất hiện trong **Vi phạm chat**. Quản trị viên dùng `GET admin_chat_reports` để xem các tài khoản đã được báo cáo và `GET admin_chat_violations&user_id=<id>` để đọc nội dung gốc của các tin vi phạm. Khóa tài khoản qua `admin_lock`.
+
+Thu hồi giữ lại mã tin để hiển thị thông báo trong lịch sử. Nội dung gốc của tin vi phạm được giữ để quản trị viên đối chiếu sau khi có báo cáo. API dịch tin nhắn chỉ đọc được các tin còn hiển thị nội dung gốc.
+
 ### 7.6 API Gemini
 
-Gửi POST với `Content-Type: application/json` và cookie phiên. `translate_draft` dùng ngôn ngữ chỉ định trong yêu cầu. Các action còn lại dùng ngôn ngữ tài khoản của người gọi (`vi`, `en`, `ja` hoặc `ko`).
+Client gửi POST với `Content-Type: application/json` và cookie phiên. `translate_draft` dùng ngôn ngữ chỉ định trong yêu cầu. Các action khác của client dùng ngôn ngữ tài khoản của người gọi (`vi`, `en`, `ja` hoặc `ko`).
 
 | Action | Quyền | Dữ liệu gửi | Kết quả HTTP 200 |
 |---|---|---|---|
@@ -254,6 +261,7 @@ Gửi POST với `Content-Type: application/json` và cookie phiên. `translate_
 | `translate_draft` | Ứng viên, nhà tuyển dụng hoặc quản trị viên | `language` là tên hoặc mã ngôn ngữ, `text` là nội dung tối đa 8 KiB | `translation` |
 | `summarize_cv` | Nhà tuyển dụng sở hữu tin có đơn ứng tuyển | `user_id` của ứng viên, có thể kèm `job_id` để giới hạn vào một tin cụ thể | `summary` gồm các mảng chuỗi `education`, `skills` và `experience` |
 | `suggest_jobs` | Ứng viên đã tải CV | Đối tượng JSON rỗng `{}` | `suggestions` gồm tối đa 3 mục với `job_id`, `title`, `company` và `reason` |
+| `moderate_chat` | Socket.IO trên loopback, xác thực HMAC bằng `JOBLINK_SOCKET_SECRET` | `text` là nội dung tối đa 8 KiB | `sensitive` (boolean) |
 
 API dịch đọc tin gốc từ MySQL và trả bản dịch riêng. Hai tác vụ CV gửi PDF đến Gemini theo quyền truy cập của người gọi. Gợi ý việc làm xét tối đa 50 tin đã duyệt mới nhất, dùng tối đa 1.000 ký tự mô tả mỗi tin và kiểm tra lại trạng thái duyệt trước khi trả kết quả.
 

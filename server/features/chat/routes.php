@@ -46,10 +46,14 @@ function list_chat_history(): void
     }
 
     $query = db()->prepare(
-        'SELECT CAST(id AS CHAR) AS id, from_id, to_id, text, ts, sig FROM messages
+        'SELECT CAST(id AS CHAR) AS id, from_id, to_id, ts, recalled,
+                (violation_number IS NOT NULL) AS masked,
+                IF(from_id = ?, violation_number, NULL) AS violation_number,
+                CASE WHEN recalled = 1 THEN NULL WHEN violation_number IS NOT NULL THEN \'****\' ELSE text END AS text,
+                IF(recalled = 1 OR violation_number IS NOT NULL, NULL, sig) AS sig FROM messages
          WHERE (from_id = ? AND to_id = ?) OR (from_id = ? AND to_id = ?) ORDER BY id'
     );
-    $query->execute([$user['id'], $peer_id, $peer_id, $user['id']]);
+    $query->execute([$user['id'], $user['id'], $peer_id, $peer_id, $user['id']]);
     respond(200, ['messages' => $query->fetchAll(PDO::FETCH_ASSOC)]);
 }
 

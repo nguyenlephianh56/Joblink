@@ -4,7 +4,7 @@ export const rolePages = {
   guest: ['jobs', 'login'],
   candidate: ['jobs', 'favorites', 'cv', 'messages', 'profile'],
   recruiter: ['jobs', 'my-jobs', 'post-job', 'messages', 'profile'],
-  admin: ['jobs', 'admin/jobs', 'admin/users', 'admin/logs', 'messages', 'profile'],
+  admin: ['jobs', 'admin/jobs', 'admin/users', 'admin/logs', 'admin/chat-reports', 'messages', 'profile'],
 };
 
 export const knownPages = new Set(Object.values(rolePages).flat());

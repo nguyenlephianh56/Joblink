@@ -47,6 +47,8 @@ export function connectChat(userId, events) {
     socket.on('presence:update', events.onPresence);
     socket.on('typing', events.onTyping);
     socket.on('message:new', events.onMessage);
+    socket.on('message:recalled', events.onRecall);
+    socket.on('moderation:report', events.onReport);
     socket.on('connect_error', () => events.onStatus(socket.active ? 'reconnecting' : 'error'));
     socket.io.on('reconnect_failed', () => events.onStatus('error'));
     socket.on('disconnect', (reason) => {

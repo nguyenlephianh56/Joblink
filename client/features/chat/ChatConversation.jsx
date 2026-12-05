@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { Button } from '../../shared/FormControls.jsx';
 import RetryNotice from '../../shared/RetryNotice.jsx';
 import HomeIcon from '../jobs/HomeIcon.jsx';
 import { verifyChatMessage } from './chatCrypto.js';
@@ -35,10 +36,61 @@ export function ChatTime({ ts, language, detailed = false }) {
   return <time dateTime={date.toISOString()}>{new Intl.DateTimeFormat(language, option).format(date)}</time>;
 }
 
-function ChatBubble({ message, own, pubkey, text, language }) {
+export function chatMessageText(message, own, copy) {
+  return message.recalled ? copy[own ? 'recalledOwn' : 'recalledPeer'] : message.text;
+}
+
+function RecallDialog({ messageId, copy, onClose }) {
+  const { recallMessage } = useChat();
+  const dialog = useRef(null);
+  const title = useId();
+  const description = useId();
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState(false);
+
+  useEffect(() => {
+    const element = dialog.current;
+    element.showModal();
+    return () => element.close();
+  }, []);
+
+  async function confirm(event) {
+    event.preventDefault();
+    if (pending) return;
+    setPending(true);
+    setError(false);
+    try {
+      await recallMessage(messageId);
+      onClose();
+    } catch {
+      setError(true);
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return (
+    <dialog ref={dialog} aria-labelledby={title} aria-describedby={description}
+      onCancel={(event) => { event.preventDefault(); if (!pending) onClose(); }}
+      onKeyDown={(event) => { if (event.key === 'Escape') event.stopPropagation(); }}
+      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-brand-line bg-white p-6 text-brand-navy shadow-xl backdrop:bg-brand-navy/45">
+      <h3 id={title} className="font-serif text-2xl font-bold">{copy.recallQuestion}</h3>
+      <p id={description} className="mt-2 text-sm text-brand-muted">{copy.recallDescription}</p>
+      <form onSubmit={confirm} className="mt-5 flex flex-wrap justify-end gap-2" aria-busy={pending}>
+        {error && <p role="alert" className="w-full text-sm text-rose-800">{copy.recallError}</p>}
+        <Button secondary disabled={pending} onClick={onClose} autoFocus>{copy.cancelRecall}</Button>
+        <Button type="submit" disabled={pending}>{pending ? copy.recalling : copy.recall}</Button>
+      </form>
+    </dialog>
+  );
+}
+
+function ChatBubble({ message, own, pubkey, text, language, onRecall }) {
   const { refreshPeers } = useChat();
   const [signature, setSignature] = useState(null);
+  const hidden = message.recalled || message.masked;
   useEffect(() => {
+    if (hidden) return;
     let active = true;
     verifyChatMessage(message, pubkey).then((status) => {
       if (!active) return;
@@ -46,18 +98,29 @@ function ChatBubble({ message, own, pubkey, text, language }) {
       if (!own && status !== 'verified') refreshPeers();
     });
     return () => { active = false; };
-  }, [message, pubkey, own, refreshPeers]);
+  }, [message, pubkey, own, refreshPeers, hidden]);
 
+  const copy = text.chatPage;
   const verified = signature && signature.pubkey === pubkey ? signature.status : 'verifying';
   const signatureColor = { verified: 'text-emerald-950', invalid: 'font-semibold text-red-900' }[verified] ?? '';
   return (
-    <li className={`w-fit max-w-[85%] rounded-2xl px-4 py-2.5 text-sm ${own ? 'self-end rounded-br-sm bg-brand-blue' : 'self-start rounded-bl-sm bg-brand-tint'}`}>
-      <p className="leading-relaxed wrap-anywhere whitespace-pre-wrap">{message.text}</p>
+    <li className={`w-fit max-w-[85%] rounded-2xl px-4 py-2.5 text-sm ${own ? 'self-end rounded-br-sm' : 'self-start rounded-bl-sm'} ${message.recalled ? 'border border-brand-line bg-white text-brand-muted' : own ? 'bg-brand-blue' : 'bg-brand-tint'}`}>
+      <p className={`leading-relaxed wrap-anywhere whitespace-pre-wrap ${message.recalled ? 'italic' : ''}`}>
+        {chatMessageText(message, own, copy)}
+      </p>
+      {own && !message.recalled && message.masked && (
+        <p role="alert" className="mt-2 max-w-xs rounded-lg bg-amber-50 px-2.5 py-2 text-xs leading-relaxed text-amber-950">
+          {copy.sensitiveWarning} {copy.violationCount.replace('{count}', message.violation_number)}
+          {Number(message.violation_number) > 3 && ` ${copy.reportedWarning}`}
+        </p>
+      )}
       <div className="mt-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[11px] text-brand-navy/80">
-        <span className={`inline-flex items-center gap-1 ${signatureColor}`}>
-          {verified === 'verified' && <HomeIcon name="check" size={13} />}{text.chatPage[verified]}
-        </span>
+        {!hidden && <span className={`inline-flex items-center gap-1 ${signatureColor}`}>
+          {verified === 'verified' && <HomeIcon name="check" size={13} />}{copy[verified]}
+        </span>}
         <ChatTime ts={message.ts} language={language} detailed />
+        {own && !message.recalled && <button type="button" onClick={() => onRecall(message.id)} aria-haspopup="dialog"
+          className="min-h-7 cursor-pointer rounded px-1 font-semibold underline-offset-2 hover:underline focus-visible:underline">{copy.recall}</button>}
       </div>
     </li>
   );
@@ -97,6 +160,7 @@ function ConversationHistory({ peer, text, language }) {
   const isTyping = Boolean(typing[peer.id]);
   const scrollArea = useRef(null);
   const followMessages = useRef(true);
+  const [recallId, setRecallId] = useState(null);
 
   useLayoutEffect(() => {
     const area = scrollArea.current;
@@ -115,7 +179,7 @@ function ConversationHistory({ peer, text, language }) {
       <ol role="log" aria-label={text.messages} className="flex flex-col gap-3">
         {items.map((message) => {
           const own = message.from_id === userId;
-          return <ChatBubble key={message.id} message={message} own={own} pubkey={own ? publicKey : peer.pubkey} text={text} language={language} />;
+          return <ChatBubble key={message.id} message={message} own={own} pubkey={own ? publicKey : peer.pubkey} text={text} language={language} onRecall={setRecallId} />;
         })}
       </ol>
       {summary && <CvAnalysis summary={summary} text={text.chatPage} onClose={() => updateCvSummary(peer.id, null)} />}
@@ -124,6 +188,7 @@ function ConversationHistory({ peer, text, language }) {
           <span className="flex items-center gap-1" aria-hidden="true"><i className="size-1.5 rounded-full bg-brand-muted/70" /><i className="size-1.5 rounded-full bg-brand-muted/50" /><i className="size-1.5 rounded-full bg-brand-muted/30" /></span>{text.chatPage.typing}
         </p>
       )}
+      {recallId && <RecallDialog messageId={recallId} copy={text.chatPage} onClose={() => setRecallId(null)} />}
     </div>
   );
 }

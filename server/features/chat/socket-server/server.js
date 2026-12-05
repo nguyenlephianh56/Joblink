@@ -7,6 +7,8 @@ const mysql = require('mysql2/promise');
 
 const chatRoles = ['candidate', 'recruiter', 'admin'];
 const socketSecret = process.env.JOBLINK_SOCKET_SECRET ?? '';
+const moderationUrl = process.env.JOBLINK_MODERATION_URL || 'http://127.0.0.1/joblink/server/api.php?a=moderate_chat';
+const warningLimit = 3;
 if (Buffer.byteLength(socketSecret) < 32) {
     throw new Error('Đặt JOBLINK_SOCKET_SECRET tối thiểu 32 byte cho PHP và Socket.IO.');
 }
@@ -137,35 +139,75 @@ function verifySignature(pubkey, message) {
         Buffer.from(message.sig, 'base64url'));
 }
 
-async function insertMessage(db, message) {
-    const sender = await chatSender(db, message.from_id, message.to_id, true);
+const messageFields = 'CAST(id AS CHAR) AS id, from_id, to_id, text, ts, sig, recalled, violation_number';
+
+async function checkSender(db, message, lockRows = false) {
+    const sender = await chatSender(db, message.from_id, message.to_id, lockRows);
     if (!sender) {
-        return { error: 'peer_unavailable' };
+        return 'peer_unavailable';
     }
     if (!verifySignature(sender.pubkey, message)) {
-        return { error: 'invalid_signature' };
+        return 'invalid_signature';
     }
-
-    const { from_id: fromId, to_id: toId, text, ts, sig } = message;
-    const [[existing]] = await db.execute(
-        'SELECT CAST(id AS CHAR) AS id FROM messages WHERE from_id = ? AND to_id = ? AND ts = ? AND sig = ?',
-        [fromId, toId, ts, sig]
-    );
-    if (existing) {
-        return { id: existing.id, inserted: false };
-    }
-    const [result] = await db.execute(
-        'INSERT INTO messages (from_id, to_id, text, ts, sig) VALUES (?, ?, ?, ?, ?)',
-        [fromId, toId, text, ts, sig]
-    );
-    return { id: String(result.insertId), inserted: true };
+    return null;
 }
 
-async function storeMessage(message) {
+async function findSentMessage(db, { from_id: fromId, to_id: toId, ts, sig }) {
+    const [[existing]] = await db.execute(
+        `SELECT ${messageFields} FROM messages WHERE from_id = ? AND to_id = ? AND ts = ? AND sig = ?`,
+        [fromId, toId, ts, sig]
+    );
+    return existing;
+}
+
+async function checkChatContent(text) {
+    const body = JSON.stringify({ text });
+    const time = String(Math.floor(Date.now() / 1000));
+    const signature = createHmac('sha256', socketSecret).update(`chat-moderation|${time}|${body}`).digest('hex');
+    try {
+        const response = await fetch(moderationUrl, {
+            method: 'POST', body, signal: AbortSignal.timeout(16000), redirect: 'error',
+            headers: {
+                'Content-Type': 'application/json', 'X-JobLink-Moderation-Time': time,
+                'X-JobLink-Moderation-Signature': signature,
+            },
+        });
+        if (!response.ok) return null;
+        const result = await response.json();
+        return typeof result?.sensitive === 'boolean' ? result.sensitive : null;
+    } catch (error) {
+        console.error('Không thể rà soát tin nhắn:', error.code ?? error.name);
+        return null;
+    }
+}
+
+async function nextViolationNumber(db, fromId) {
+    const [[{ last }]] = await db.execute('SELECT MAX(violation_number) AS last FROM messages WHERE from_id = ?', [fromId]);
+    return Number(last) + 1;
+}
+
+async function insertMessage(db, message, sensitive) {
+    const error = await checkSender(db, message, true);
+    if (error) return { error };
+    const existing = await findSentMessage(db, message);
+    if (existing) {
+        return { message: existing, inserted: false };
+    }
+    const { from_id: fromId, to_id: toId, text, ts, sig } = message;
+    // Khóa tài khoản người gửi trong giao dịch để các lần vi phạm có thứ tự duy nhất.
+    const violationNumber = sensitive ? await nextViolationNumber(db, fromId) : null;
+    const [result] = await db.execute(
+        'INSERT INTO messages (from_id, to_id, text, ts, sig, violation_number) VALUES (?, ?, ?, ?, ?, ?)',
+        [fromId, toId, text, ts, sig, violationNumber]
+    );
+    return { message: { ...message, id: String(result.insertId), recalled: 0, violation_number: violationNumber }, inserted: true };
+}
+
+async function storeMessage(message, sensitive) {
     const db = await pool.getConnection();
     try {
         await db.beginTransaction();
-        const result = await insertMessage(db, message);
+        const result = await insertMessage(db, message, sensitive);
         await db.commit();
         return result;
     } catch (error) {
@@ -176,6 +218,22 @@ async function storeMessage(message) {
     }
 }
 
+function publicMessage(message, own) {
+    const recalled = Boolean(message.recalled);
+    const masked = message.violation_number !== null;
+    return {
+        id: message.id, from_id: message.from_id, to_id: message.to_id, ts: Number(message.ts), recalled, masked,
+        text: recalled ? null : (masked ? '****' : message.text),
+        sig: recalled || masked ? null : message.sig,
+        violation_number: own ? message.violation_number : null,
+    };
+}
+
+function publishMessage(event, message) {
+    io.to(userRoom(message.from_id)).emit(event, publicMessage(message, true));
+    io.to(userRoom(message.to_id)).emit(event, publicMessage(message, false));
+}
+
 async function sendMessage(socket, payload) {
     const fromId = socket.data.account.userId;
     if (!validMessage(payload, fromId)) {
@@ -183,16 +241,47 @@ async function sendMessage(socket, payload) {
     }
     const { to_id: toId, text, ts, sig } = payload;
     const message = { from_id: fromId, to_id: toId, text, ts, sig };
-    const result = await storeMessage(message);
+    const error = await checkSender(pool, message);
+    if (error) return { ok: false, error };
+    const existing = await findSentMessage(pool, message);
+    if (existing) return { ok: true, message: publicMessage(existing, true) };
+
+    const sensitive = await checkChatContent(text);
+    if (sensitive === null) return { ok: false, error: 'moderation_unavailable' };
+    const result = await storeMessage(message, sensitive);
     if (result.error) {
         return { ok: false, error: result.error };
     }
 
-    const saved = { id: result.id, ...message };
     if (result.inserted) {
-        io.to([userRoom(toId), userRoom(fromId)]).emit('message:new', saved);
+        publishMessage('message:new', result.message);
+        if (result.message.violation_number > warningLimit) io.to(roleRoom('admin')).emit('moderation:report');
     }
-    return { ok: true, message: saved };
+    return { ok: true, message: publicMessage(result.message, true) };
+}
+
+function validMessageId(id) {
+    return typeof id === 'string' && /^[1-9]\d{0,19}$/.test(id) &&
+        (id.length < 20 || id <= '18446744073709551615');
+}
+
+async function recallMessage(socket, payload) {
+    const id = payload?.message_id;
+    if (!validMessageId(id)) return { ok: false, error: 'invalid_message' };
+    const fromId = socket.data.account.userId;
+    const [updated] = await pool.execute(
+        `UPDATE messages m JOIN users u ON u.id = m.from_id
+         SET m.recalled = 1, m.text = IF(m.violation_number IS NULL, '', m.text)
+         WHERE m.id = CAST(? AS UNSIGNED) AND m.from_id = ? AND m.recalled = 0 AND u.locked = 0`,
+        [id, fromId]
+    );
+    const [[message]] = await pool.execute(
+        `SELECT ${messageFields} FROM messages WHERE id = CAST(? AS UNSIGNED) AND from_id = ? AND recalled = 1`,
+        [id, fromId]
+    );
+    if (!message) return { ok: false, error: 'message_unavailable' };
+    if (updated.affectedRows) publishMessage('message:recalled', message);
+    return { ok: true, message: publicMessage(message, true) };
 }
 
 async function sendTyping(socket, payload) {
@@ -228,6 +317,7 @@ io.use(authenticateSocket);
 io.on('connection', (socket) => {
     registerPresence(socket);
     socket.on('message:send', handleEvent(socket, sendMessage));
+    socket.on('message:recall', handleEvent(socket, recallMessage));
     socket.on('typing', handleEvent(socket, sendTyping));
 });
 

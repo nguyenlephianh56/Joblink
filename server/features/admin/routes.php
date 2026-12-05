@@ -114,10 +114,48 @@ function admin_list_login_logs(): void
     respond(200, ['logs' => $query->fetchAll(PDO::FETCH_ASSOC)]);
 }
 
+function admin_list_chat_reports(): void
+{
+    if (!require_method('GET') || need('admin') === null) {
+        return;
+    }
+
+    $query = db()->prepare(
+        'SELECT u.id, u.username, u.role, u.locked, report.violations
+         FROM (SELECT from_id, MAX(violation_number) AS violations, MAX(id) AS latest
+               FROM messages WHERE violation_number IS NOT NULL GROUP BY from_id HAVING violations > 3) report
+         JOIN users u ON u.id = report.from_id
+         ORDER BY u.locked, report.latest DESC'
+    );
+    $query->execute();
+    respond(200, ['reports' => $query->fetchAll(PDO::FETCH_ASSOC)]);
+}
+
+function admin_list_chat_violations(): void
+{
+    if (!require_method('GET') || need('admin') === null) {
+        return;
+    }
+    $user_id = request_id($_GET['user_id'] ?? null, 'user_id');
+    if ($user_id === null) {
+        return;
+    }
+    $query = db()->prepare(
+        'SELECT CAST(id AS CHAR) AS id, text, ts, recalled, violation_number FROM messages
+         WHERE from_id = ? AND violation_number IS NOT NULL
+           AND EXISTS (SELECT 1 FROM messages WHERE from_id = ? AND violation_number > 3)
+         ORDER BY violation_number DESC'
+    );
+    $query->execute([$user_id, $user_id]);
+    respond(200, ['violations' => $query->fetchAll(PDO::FETCH_ASSOC)]);
+}
+
 return [
     'admin_jobs' => 'admin_list_jobs',
     'job_status' => 'admin_change_job_status',
     'admin_users' => 'admin_list_users',
     'admin_lock' => 'admin_lock_user',
     'admin_logs' => 'admin_list_login_logs',
+    'admin_chat_reports' => 'admin_list_chat_reports',
+    'admin_chat_violations' => 'admin_list_chat_violations',
 ];

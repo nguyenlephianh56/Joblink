@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import HomeIcon from '../jobs/HomeIcon.jsx';
-import ChatConversation, { ChatAvatar, ChatConnectionNotice, chatIconButton, ChatTime } from './ChatConversation.jsx';
+import ChatConversation, { ChatAvatar, ChatConnectionNotice, chatIconButton, chatMessageText, ChatTime } from './ChatConversation.jsx';
 import { useChat } from './ChatProvider.jsx';
 
 function contactName(value) {
@@ -8,7 +8,7 @@ function contactName(value) {
 }
 
 function ContactRow({ peer, selected, text, language, onSelect }) {
-  const { online, messages, unread } = useChat();
+  const { userId, online, messages, unread } = useChat();
   const recent = messages[peer.id]?.at(-1);
   const count = unread[peer.id] ?? 0;
   const isOnline = online.has(peer.id);
@@ -19,7 +19,9 @@ function ContactRow({ peer, selected, text, language, onSelect }) {
         <ChatAvatar peer={peer} isOnline={isOnline} />
         <span className="min-w-0">
           <span className="block truncate text-sm font-semibold">{peer.username}</span>
-          <span className={`mt-1 block truncate text-xs ${count ? 'font-semibold text-brand-link' : 'text-brand-muted'}`}>{recent?.text ?? text.chatPage[isOnline ? 'online' : 'offline']}</span>
+          <span className={`mt-1 block truncate text-xs ${count ? 'font-semibold text-brand-link' : 'text-brand-muted'}`}>
+            {recent ? chatMessageText(recent, recent.from_id === userId, text.chatPage) : text.chatPage[isOnline ? 'online' : 'offline']}
+          </span>
         </span>
         <span className="flex flex-col items-end gap-1 text-[11px] whitespace-nowrap text-brand-muted">
           {recent && <ChatTime ts={recent.ts} language={language} />}

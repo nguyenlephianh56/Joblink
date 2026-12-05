@@ -41,6 +41,7 @@ function sendErrorText(error, type) {
     case 'invalid_signature': return 'rejectedSignature';
     case 'peer_unavailable': return 'peerUnavailable';
     case 'invalid_translation': return 'invalidTranslation';
+    case 'moderation_unavailable': return 'moderationUnavailable';
     default: return type === 'text' ? 'sendError' : 'aiError';
   }
 }

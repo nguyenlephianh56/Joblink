@@ -8,13 +8,19 @@ const closedWidget = { open: false, peerId: null };
 const emptyMessages = [];
 
 function readMessage(message) {
-  return { ...message, from_id: Number(message.from_id), to_id: Number(message.to_id), ts: Number(message.ts) };
+  return {
+    ...message, from_id: Number(message.from_id), to_id: Number(message.to_id), ts: Number(message.ts),
+    recalled: Number(message.recalled) === 1, masked: Number(message.masked) === 1,
+  };
 }
 
 function mergeMessages(previous, incoming) {
   const byId = new Map(previous.map((message) => [message.id, message]));
   for (const message of incoming) {
-    if (!byId.has(message.id)) byId.set(message.id, readMessage(message));
+    const previousMessage = byId.get(message.id);
+    if (!previousMessage || (!previousMessage.recalled && Number(message.recalled) === 1)) {
+      byId.set(message.id, readMessage(message));
+    }
   }
   return [...byId.values()].sort((left, right) => left.id.length - right.id.length || left.id.localeCompare(right.id));
 }
@@ -33,6 +39,8 @@ export function ChatProvider({ userId, role, isFullPage, peerId, refreshSession,
   const [cvSummaries, setCvSummaries] = useState({});
   const [status, setStatus] = useState('starting');
   const [connectionCount, setConnectionCount] = useState(0);
+  const [reportVersion, setReportVersion] = useState(0);
+  const [seenReportVersion, setSeenReportVersion] = useState(0);
   const [attempt, setAttempt] = useState(0);
   const [publicKey, setPublicKey] = useState(null);
   const connection = useRef(null);
@@ -69,9 +77,16 @@ export function ChatProvider({ userId, role, isFullPage, peerId, refreshSession,
       onSessionChanged: () => notifySessionChange(),
       onPublicKey: setPublicKey,
       onMessage: (message) => observeMessage(message),
+      onRecall: (message) => {
+        const id = Number(message.from_id) === userId ? Number(message.to_id) : Number(message.from_id);
+        addMessages(id, [message]);
+      },
+      onReport: () => setReportVersion((version) => version + 1),
       onOnlineUsers: (ids) => setOnline(new Set(ids)),
       onTyping: showTyping,
       onConnect: () => {
+        // Khi bị ngắt mạng, trình duyệt có thể bỏ lỡ sự kiện thu hồi.
+        setMessages({});
         setStatus('ready');
         setConnectionCount((count) => count + 1);
       },
@@ -92,7 +107,7 @@ export function ChatProvider({ userId, role, isFullPage, peerId, refreshSession,
       connection.current = null;
       typingTimers.forEach((timer) => clearTimeout(timer));
     };
-  }, [userId, attempt]);
+  }, [userId, attempt, addMessages]);
 
   useEffect(() => {
     if (isFullPage) setWidget(closedWidget);
@@ -127,10 +142,18 @@ export function ChatProvider({ userId, role, isFullPage, peerId, refreshSession,
     }
     if (!socket.connected) throw new Error('disconnected');
     // Gửi lại đúng gói đã ký nếu lần trước chưa nhận được xác nhận.
-    const reply = await socket.timeout(8000).emitWithAck('message:send', packet);
+    const reply = await socket.timeout(20000).emitWithAck('message:send', packet);
     if (!reply?.ok) throw new Error(reply?.error || 'server_error');
     unsent.current.delete(id);
     addMessages(id, [reply.message]);
+  }
+
+  async function recallMessage(messageId) {
+    const socket = connection.current?.socket;
+    if (!socket?.connected) throw new Error('disconnected');
+    const reply = await socket.timeout(8000).emitWithAck('message:recall', { message_id: messageId });
+    if (!reply?.ok) throw new Error(reply?.error || 'server_error');
+    addMessages(Number(reply.message.to_id), [reply.message]);
   }
 
   function retry() {
@@ -145,7 +168,9 @@ export function ChatProvider({ userId, role, isFullPage, peerId, refreshSession,
     updateCvSummary: (id, summary) => setCvSummaries((current) => ({ ...current, [id]: summary })),
     openWidget: (id = null) => setWidget({ open: true, peerId: id }),
     closeWidget: () => setWidget(closedWidget),
-    addMessages, connectionCount, refreshPeers, refreshSession, sendMessage, sendTyping, retry,
+    reportVersion, hasNewReport: reportVersion > seenReportVersion,
+    markReportsSeen: () => setSeenReportVersion(reportVersion),
+    addMessages, connectionCount, refreshPeers, refreshSession, sendMessage, recallMessage, sendTyping, retry,
   } : null;
 
   return <ChatContext value={value}>{children}</ChatContext>;
