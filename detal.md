@@ -77,7 +77,7 @@ Chữ ký xác thực chính nội dung hiển thị trong bong bóng chat. Khi 
 | `users` | id, username, full_name, birth_date, email, phone, pass (bcrypt), role, lang, face (JSON 128 số), pubkey, cv, fails, locked_until, locked |
 | `user_avatars` | user_id, image (JPEG), crop (JSON gồm x, y và zoom) |
 | `jobs` | id, recruiter_id, title, company, description, cover_image (tên ảnh tùy chọn), is_demo, status (pending/approved/rejected) |
-| `favorites` | user_id, job_id |
+| `favorites` | user_id, job_id, saved_at (thời điểm lưu, có thể trống với tin đã lưu trước migration) |
 | `applications` | job_id, user_id, files (CV và tài liệu đã nộp), created |
 | `messages` | from_id, to_id, text, ts, sig |
 | `login_logs` | username, method (password/face), ok, ip, created |
@@ -185,7 +185,7 @@ Các action vẫn dùng `server/api.php?a=<action>`. API theo vai trò dùng coo
 | `admin_users` | GET | Admin | `users` gồm tài khoản, vai trò, ngôn ngữ và trạng thái khóa |
 | `admin_lock` | POST | Admin | Gửi `user_id` và `locked` (`true`, `false`, `1` hoặc `0`). Trả `user_id` và `locked` |
 | `admin_logs` | GET | Admin | `logs` gồm nhật ký đăng nhập mới nhất trước |
-| `fav` | GET | Ứng viên | `jobs` gồm tin đã duyệt mà ứng viên đã lưu |
+| `fav` | GET | Ứng viên | `jobs` gồm tin đã duyệt mà ứng viên đã lưu và `saved_at`, sắp xếp theo thời điểm lưu mới nhất |
 | `fav` | POST | Ứng viên | Gửi `job_id` và `saved` (mặc định `true`; gửi `false` để bỏ lưu). Trả `job_id` và `saved` |
 | `apply` | POST | Ứng viên | Gửi `job_id` của tin đã duyệt. Trả HTTP 201 với `job_id` và `applied: true`. Ứng tuyển trùng trả HTTP 409 |
 | `apply_options` | GET | Ứng viên | Gửi `job_id`. Trả `applied` và `documents` (tên tài liệu và trạng thái `required`) |
@@ -204,6 +204,8 @@ Danh sách do `jobs`, `my_jobs`, `admin_jobs` và `fav` trả về có thêm `co
 Ứng viên mở **Ứng tuyển ngay** để dùng CV đã lưu trên web hoặc chọn PDF/DOCX từ máy, đính kèm tài liệu theo tin rồi gửi. Khi gửi `multipart/form-data`, `apply` nhận `job_id` cùng `draft` (bản CV web JSON) hoặc `cv` (tệp). Tài liệu thêm vào `attachments[index]`. Tài liệu có nhãn **Bắt buộc** cần tệp tương ứng, nếu thiếu trả HTTP 422. Mỗi tệp PDF/DOCX tối đa 5 MiB, toàn yêu cầu tối đa 32 MiB.
 
 Hồ sơ được lưu riêng theo từng lần ứng tuyển. Nhà tuyển dụng sở hữu tin mở **Xem ứng viên** để xem CV web hoặc tải các tệp ứng viên đã nộp. Trang **Tin đã lưu** hiển thị các tin còn được duyệt và cho phép bỏ lưu. Nếu server trả HTTP 409 khi nộp đơn, giao diện báo ứng viên đã ứng tuyển trước đó.
+
+Trang **Tin đã lưu** lọc theo từ khóa, ngành nghề và hạn nộp. Tin có hạn nộp trong 7 ngày, tính theo ngày Việt Nam, xuất hiện ở mục **Sắp hết hạn**. Tin ghi hạn nộp bằng ngày hợp lệ trong quá khứ hiện nhãn **Đã hết hạn**. Tin cũ thiếu `saved_at` giữ thứ tự theo mã tin. Ứng viên có thể mở popup nộp hồ sơ, chat với nhà tuyển dụng hoặc gọi `suggest_jobs` để xem gợi ý từ CV PDF.
 
 ### 7.4 API tải CV
 

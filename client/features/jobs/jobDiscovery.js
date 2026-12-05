@@ -22,7 +22,7 @@ const sectionHeadings = {
 
 export const initialJobSearch = { keyword: '', location: '', sector: '', payPeriod: '', schedule: '', experience: '', visible: 6 };
 
-function searchText(value) {
+export function searchText(value) {
   return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').trim().toLowerCase();
 }
 

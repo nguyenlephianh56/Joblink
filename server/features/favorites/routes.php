@@ -5,9 +5,9 @@ declare(strict_types=1);
 function list_favorite_jobs(int $user_id): void
 {
     $query = db()->prepare(
-        "SELECT j.id, j.recruiter_id, j.title, j.company, j.description, j.cover_image, j.is_demo, j.status, j.created
+        "SELECT j.id, j.recruiter_id, j.title, j.company, j.description, j.cover_image, j.is_demo, j.status, j.created, f.saved_at
          FROM favorites f JOIN jobs j ON j.id = f.job_id
-         WHERE f.user_id = ? AND j.status = 'approved' ORDER BY j.id DESC"
+         WHERE f.user_id = ? AND j.status = 'approved' ORDER BY f.saved_at DESC, j.id DESC"
     );
     $query->execute([$user_id]);
     respond(200, ['jobs' => $query->fetchAll(PDO::FETCH_ASSOC)]);
@@ -16,8 +16,8 @@ function list_favorite_jobs(int $user_id): void
 function save_favorite_job(int $user_id, int $job_id): bool
 {
     $insert = db()->prepare(
-        "INSERT INTO favorites (user_id, job_id)
-         SELECT ?, id FROM jobs WHERE id = ? AND status = 'approved'"
+        "INSERT INTO favorites (user_id, job_id, saved_at)
+         SELECT ?, id, CURRENT_TIMESTAMP(6) FROM jobs WHERE id = ? AND status = 'approved'"
     );
     try {
         $insert->execute([$user_id, $job_id]);

@@ -56,6 +56,7 @@ CREATE TABLE IF NOT EXISTS `jobs` (
 CREATE TABLE IF NOT EXISTS `favorites` (
     `user_id` INT UNSIGNED NOT NULL,
     `job_id` INT UNSIGNED NOT NULL,
+    `saved_at` DATETIME(6) DEFAULT NULL,
     PRIMARY KEY (`user_id`, `job_id`),
     KEY `idx_favorites_job_id` (`job_id`),
     CONSTRAINT `fk_favorites_user` FOREIGN KEY (`user_id`)

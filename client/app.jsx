@@ -99,7 +99,7 @@ function App() {
   const navigationPage = peerId ? 'messages' : (jobId ? 'jobs' : (applicantJobId ? 'my-jobs' : profilePage));
   const chatUserId = pages.includes('messages') ? Number(user.id) : null;
   const isMessagesPage = navigationPage === 'messages' && chatUserId !== null;
-  const pageSpacing = jobId ? 'pt-5 pb-16 sm:pt-7 sm:pb-[90px]' : 'py-10 sm:py-14';
+  const pageSpacing = jobId ? 'pt-5 pb-16 sm:pt-7 sm:pb-[90px]' : page === 'favorites' ? 'pt-5 pb-16 sm:pt-6 sm:pb-20' : 'py-10 sm:py-14';
   const { language, changeLanguage, text } = useLanguage(user?.lang);
 
   function returnToJobs() {

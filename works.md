@@ -24,4 +24,4 @@ Ngày 02/12/2026, đã kiểm tra 23 action trên Apache/XAMPP với dữ liệu
 3. [x] **Việc làm và quản trị** — tìm và xem chi tiết tin đã duyệt, gửi tin và theo dõi trạng thái, duyệt hoặc từ chối, khóa hoặc mở khóa tài khoản và xem nhật ký. Đã kiểm tra các vai trò và trạng thái trên Chrome với API PHP.
 4. [x] **Yêu thích, ứng tuyển và CV** — lưu và bỏ lưu tin, nộp đơn, xem ứng viên của từng tin và tải hoặc thay thế CV PDF. Đã kiểm tra ứng tuyển trùng, quyền theo vai trò và kiểm tra tệp trên Chrome với API PHP.
 5. [x] **Chat** — làm trang Tin nhắn và ô chat nổi theo Figma, mở chat từ chi tiết việc làm, nối Socket.IO, lưu khóa riêng, ký và xác minh chữ ký trên trình duyệt. Đã kiểm tra gửi nhận giữa hai phiên Chrome, tin gửi khi người nhận ngoại tuyến, chữ ký sai, kết nối lại và giao diện điện thoại.
-6. [ ] **AI và kiểm thử toàn hệ thống** — đã tích hợp lệnh dịch trước khi gửi và phân tích CV riêng tư trong chat. Còn giao diện gợi ý việc làm và kiểm thử toàn hệ thống trên XAMPP.
+6. [ ] **AI và kiểm thử toàn hệ thống** — đã tích hợp dịch trước khi gửi, phân tích CV riêng trong chat và gợi ý việc làm từ trang Tin đã lưu. Còn kiểm thử toàn hệ thống trên XAMPP.
