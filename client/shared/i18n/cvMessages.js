@@ -26,6 +26,7 @@ export const cvMessages = {
     },
     fields: {
       fullName: 'Họ và tên', role: 'Vị trí mong muốn', email: 'Email', phone: 'Số điện thoại', address: 'Địa chỉ', summary: 'Giới thiệu',
+      birthDate: 'Ngày sinh',
       school: 'Trường / Học viện', major: 'Chuyên ngành', period: 'Thời gian', achievements: 'Thành tích nổi bật',
       company: 'Công ty', position: 'Vị trí', description: 'Mô tả công việc',
       technical: 'Kỹ năng chuyên môn', soft: 'Kỹ năng mềm', languages: 'Ngoại ngữ',
@@ -59,6 +60,7 @@ export const cvMessages = {
     },
     fields: {
       fullName: 'Full name', role: 'Target position', email: 'Email', phone: 'Phone number', address: 'Address', summary: 'Summary',
+      birthDate: 'Date of birth',
       school: 'School / University', major: 'Field of study', period: 'Dates', achievements: 'Achievements',
       company: 'Company', position: 'Position', description: 'Job description',
       technical: 'Technical skills', soft: 'Soft skills', languages: 'Languages',
@@ -92,6 +94,7 @@ export const cvMessages = {
     },
     fields: {
       fullName: '氏名', role: '希望職種', email: 'メールアドレス', phone: '電話番号', address: '住所', summary: '自己紹介',
+      birthDate: '生年月日',
       school: '学校名 / 大学名', major: '専攻', period: '期間', achievements: '実績',
       company: '会社名', position: '役職', description: '業務内容',
       technical: '専門スキル', soft: 'ソフトスキル', languages: '語学',
@@ -125,6 +128,7 @@ export const cvMessages = {
     },
     fields: {
       fullName: '이름', role: '희망 직무', email: '이메일', phone: '전화번호', address: '주소', summary: '자기소개',
+      birthDate: '생년월일',
       school: '학교 / 대학교', major: '전공', period: '기간', achievements: '주요 성과',
       company: '회사', position: '직책', description: '주요 업무',
       technical: '전문 기술', soft: '소프트 스킬', languages: '언어',

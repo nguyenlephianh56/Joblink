@@ -12,8 +12,9 @@ export const cvSections = [
     fields: [
       { key: 'fullName', autoComplete: 'name' },
       { key: 'role', autoComplete: 'organization-title' },
-      { key: 'email', type: 'email', autoComplete: 'email' },
+      { key: 'email', type: 'email', autoComplete: 'email', maxLength: 254 },
       { key: 'phone', type: 'tel', autoComplete: 'tel' },
+      { key: 'birthDate', type: 'date', autoComplete: 'bday' },
       { key: 'address', autoComplete: 'street-address' },
       { key: 'summary', multiline: true },
     ],
@@ -59,6 +60,16 @@ export function normalizeCvDraft(saved) {
   const portrait = readPortrait(saved?.portrait);
   const draft = readSubmittedCv(saved);
   return { ...draft, portrait: portrait && draft.portrait ? { ...portrait, ...draft.portrait } : null };
+}
+
+export function prefillCvPersonal(draft, user) {
+  const [personal, ...remaining] = draft.sections.personal;
+  const profileFields = { fullName: user.full_name, email: user.email, phone: user.phone, birthDate: user.birth_date };
+  const filled = { ...personal };
+  for (const [field, value] of Object.entries(profileFields)) {
+    if (!personal[field]?.trim() && typeof value === 'string' && value.trim()) filled[field] = value;
+  }
+  return { ...draft, sections: { ...draft.sections, personal: [filled, ...remaining] } };
 }
 
 export function readSubmittedCv(saved) {

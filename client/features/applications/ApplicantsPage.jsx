@@ -13,7 +13,7 @@ import '../cv/cv.css';
 const readApplicants = selectList('applicants');
 export const applicationStatuses = ['submitted', 'reviewing', 'interview', 'rejected'];
 
-function SubmittedCv({ params, text, onClose, refreshSession }) {
+function SubmittedCv({ params, text, language, onClose, refreshSession }) {
   const dialog = useRef(null);
   const title = useId();
   const query = useApiQuery('application_file', readSubmittedCv, params);
@@ -32,13 +32,13 @@ function SubmittedCv({ params, text, onClose, refreshSession }) {
         <Button secondary onClick={onClose}>{text.applyDialog.close}</Button>
       </header>
       <QueryResult query={query} text={text} errorMessage={text.recordsError} onPermissionError={refreshSession}>
-        {(draft) => <CvPreview draft={draft} copy={text.cvBuilder} />}
+        {(draft) => <CvPreview draft={draft} copy={text.cvBuilder} language={language} />}
       </QueryResult>
     </dialog>
   );
 }
 
-export function ApplicantFiles({ files, jobId, userId, text, refreshSession }) {
+export function ApplicantFiles({ files, jobId, userId, text, language, refreshSession }) {
   const [preview, setPreview] = useState(null);
   return (
     <>
@@ -56,7 +56,7 @@ export function ApplicantFiles({ files, jobId, userId, text, refreshSession }) {
           </li>;
         })}
       </ul>
-      {preview && <SubmittedCv params={preview} text={text} onClose={() => setPreview(null)} refreshSession={refreshSession} />}
+      {preview && <SubmittedCv params={preview} text={text} language={language} onClose={() => setPreview(null)} refreshSession={refreshSession} />}
     </>
   );
 }
@@ -104,7 +104,7 @@ function ApplicantCard({ applicant, jobId, language, text, refreshSession, onRev
           <dd lang={applicant.lang}>{languageNames[applicant.lang]}</dd>
         </div>
       </dl>
-      {applicant.files?.length > 0 && <ApplicantFiles files={applicant.files} jobId={jobId} userId={applicant.user_id} text={text} refreshSession={refreshSession} />}
+      {applicant.files?.length > 0 && <ApplicantFiles files={applicant.files} jobId={jobId} userId={applicant.user_id} text={text} language={language} refreshSession={refreshSession} />}
       <ApplicantReview applicant={applicant} jobId={jobId} text={text} refreshSession={refreshSession} onReviewed={onReviewed} />
     </li>
   );

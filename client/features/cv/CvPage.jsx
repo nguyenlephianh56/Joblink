@@ -3,7 +3,7 @@ import { Button, Field, fieldStyle } from '../../shared/FormControls.jsx';
 import CvEditor from './CvEditor.jsx';
 import CvPortrait from './CvPortrait.jsx';
 import CvPreview, { CvTemplates } from './CvPreview.jsx';
-import { normalizeCvDraft } from './cvDraft.js';
+import { normalizeCvDraft, prefillCvPersonal } from './cvDraft.js';
 import { defaultWebCv, saveWebCv, webCvLibrary } from './cvLibrary.js';
 import { cvFileAccept, useCvUpload } from './useCvUpload.js';
 import './cv.css';
@@ -63,15 +63,18 @@ function CvToolbar({ copy, mode, setMode, status, saveDraft, exportPdf }) {
   );
 }
 
-export default function CvPage({ currentUserId, refreshSession, text, route = {} }) {
+export default function CvPage({ user, refreshSession, text, language, route = {} }) {
   const copy = text.cvBuilder;
   const [entry] = useState(() => {
-    const library = webCvLibrary(currentUserId);
+    const library = webCvLibrary(user.id);
     if (route.create) return null;
     return route.draftId ? library.items.find(({ id }) => id === route.draftId) : defaultWebCv(library);
   });
   const [draftId] = useState(() => entry?.id ?? (globalThis.crypto?.randomUUID?.() || `cv-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`));
-  const [draft, setDraft] = useState(() => entry?.draft ?? normalizeCvDraft({ template: route.template }));
+  const [draft, setDraft] = useState(() => {
+    const initial = entry?.draft ?? normalizeCvDraft({ template: route.template });
+    return route.print || entry?.profilePrefilled ? initial : prefillCvPersonal(initial, user);
+  });
   const [mode, setMode] = useState(route.upload ? 'upload' : 'build');
   const [step, setStep] = useState('personal');
   const [status, setStatus] = useState('');
@@ -104,7 +107,7 @@ export default function CvPage({ currentUserId, refreshSession, text, route = {}
 
   function saveDraft() {
     try {
-      saveWebCv(currentUserId, draftId, draft);
+      saveWebCv(user.id, draftId, draft);
       setStatus('draftSaved');
     } catch {
       setStatus('draftError');
@@ -130,7 +133,7 @@ export default function CvPage({ currentUserId, refreshSession, text, route = {}
           <CvEditor step={step} setStep={setStep} sections={draft.sections} copy={copy} onChange={updateSection}>
             {step === 'personal' && <CvPortrait portrait={draft.portrait} onChange={updatePortrait} text={text} />}
           </CvEditor>
-          <CvPreview draft={draft} copy={copy} />
+          <CvPreview draft={draft} copy={copy} language={language} />
         </div>
       </div>
       <div id="cv-upload-panel" className="cv-shell pb-12" hidden={mode !== 'upload'}>

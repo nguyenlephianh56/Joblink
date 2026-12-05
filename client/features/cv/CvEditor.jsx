@@ -2,7 +2,7 @@ import { Button, Field, fieldStyle } from '../../shared/FormControls.jsx';
 import { cvSections } from './cvDraft.js';
 
 function CvField({ field, value, label, onChange }) {
-  const { key, type, autoComplete, multiline } = field;
+  const { key, type, autoComplete, multiline, maxLength = 200 } = field;
   const props = { name: key, value: value ?? '', onChange: (event) => onChange(key, event.target.value) };
   if (multiline) {
     return (
@@ -12,7 +12,7 @@ function CvField({ field, value, label, onChange }) {
       </label>
     );
   }
-  return <Field label={label} type={type ?? 'text'} autoComplete={autoComplete} maxLength={200} {...props} />;
+  return <Field label={label} type={type ?? 'text'} autoComplete={autoComplete} maxLength={maxLength} {...props} />;
 }
 
 function CvEditorFields({ section, entries, copy, onChange, stepIndex, children }) {

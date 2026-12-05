@@ -71,7 +71,7 @@ function AppPage({ page, route, jobId, applicantJobId, peerId, pages, user, avat
     return <ProfilePage key={user.id} user={user} avatar={avatar} text={text} language={language} tab={getProfileTab(page)} onProfileChange={refreshSession} onProfileSaved={onProfileSaved} onSignedOut={returnToJobs} />;
   }
   if (route === 'cv') {
-    return <CvPage key={`${user.id}:${page}`} route={getCvRoute(page)} currentUserId={user.id} refreshSession={refreshSession} text={text} />;
+    return <CvPage key={`${user.id}:${page}`} route={getCvRoute(page)} user={user} refreshSession={refreshSession} text={text} language={language} />;
   }
   if (route === 'messages') return <ChatPage peerId={peerId} text={text} language={language} />;
   if (route === 'my-jobs') {

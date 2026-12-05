@@ -218,7 +218,7 @@ Trang **Tin đã lưu** lọc theo từ khóa, ngành nghề và hạn nộp. Ti
 
 Ứng viên gửi `POST server/api.php?a=upload_cv` dưới dạng `multipart/form-data` với một tệp trong trường `cv`. Tệp phải có đuôi `.pdf`, MIME `application/pdf` và dung lượng tối đa 5 MiB. API trả `{"has_cv":true}` khi lưu thành công, HTTP 413 khi quá dung lượng và HTTP 415 khi sai loại tệp.
 
-Trong **Tạo CV**, ứng viên chọn mẫu, điền các mục và xem trước trên khổ A4. **Lưu bản nháp** lưu nội dung theo tài khoản trong trình duyệt. **CV của tôi** liệt kê các CV web của trình duyệt hiện tại và cho phép chọn CV mặc định khi ứng tuyển. **Xuất PDF** mở cửa sổ in để lưu CV dưới dạng PDF.
+Trong **Tạo CV**, ứng viên chọn mẫu và xem trước trên khổ A4. CV mới có sẵn họ và tên, ngày sinh, email và số điện thoại từ Hồ sơ. Khi mở bản nháp cũ để chỉnh sửa, trình chỉnh sửa bổ sung các trường cá nhân còn trống cho đến khi ứng viên lưu lại CV. **Lưu bản nháp** lưu nội dung theo tài khoản trong trình duyệt, bao gồm thông tin đã sửa hoặc xóa trên CV. **CV của tôi** liệt kê các CV web của trình duyệt hiện tại và cho phép chọn CV mặc định khi ứng tuyển. **Xuất PDF** mở cửa sổ in để lưu CV dưới dạng PDF.
 
 Trong **Tạo CV → Cá nhân → Ảnh trên CV**, ứng viên có thể dùng ảnh Hồ sơ hoặc chọn ảnh từ máy. Khung ảnh CV được lưu riêng trong bản nháp. Bản xem trước và PDF dùng phần ảnh đã cắt theo khung này.
 

@@ -1,3 +1,4 @@
+import ServerTime from '../../shared/ServerTime.jsx';
 import { cvTemplates } from './cvDraft.js';
 
 export function CvTemplates({ template, copy, onSelect }) {
@@ -47,8 +48,9 @@ function CvDocumentPhoto({ src }) {
   return <img className="cv-avatar cv-avatar-photo" src={src} width="480" height="480" alt="" />;
 }
 
-function CvDocumentAside({ personal, skills, copy, photo }) {
+function CvDocumentAside({ personal, skills, copy, photo, language }) {
   const contacts = [personal.email, personal.phone, personal.address].map((value) => value?.trim()).filter(Boolean);
+  const birthDate = personal.birthDate?.trim();
   const skillGroups = ['technical', 'soft', 'languages'].filter((key) => skills[key]?.trim());
 
   return (
@@ -60,7 +62,8 @@ function CvDocumentAside({ personal, skills, copy, photo }) {
           </svg>
         </div>
       )}
-      <CvSection title={copy.contact} empty={contacts.length === 0}>
+      <CvSection title={copy.contact} empty={contacts.length === 0 && !birthDate}>
+        {birthDate && <p>{copy.fields.birthDate} · <ServerTime value={`${birthDate} 00:00:00`} language={language} /></p>}
         {contacts.map((contact, index) => <p key={index}>{contact}</p>)}
       </CvSection>
       <CvSection title={copy.sections.skills} empty={skillGroups.length === 0}>
@@ -75,7 +78,7 @@ function CvDocumentAside({ personal, skills, copy, photo }) {
   );
 }
 
-export default function CvPreview({ draft, copy }) {
+export default function CvPreview({ draft, copy, language }) {
   const { template, sections, portrait } = draft;
   const [personal] = sections.personal;
   const fullName = personal.fullName?.trim();
@@ -95,7 +98,7 @@ export default function CvPreview({ draft, copy }) {
             </div>
             {headerPhoto && <CvDocumentPhoto src={photo} />}
           </header>
-          <CvDocumentAside personal={personal} skills={sections.skills[0]} copy={copy} photo={headerPhoto ? undefined : photo} />
+          <CvDocumentAside personal={personal} skills={sections.skills[0]} copy={copy} photo={headerPhoto ? undefined : photo} language={language} />
           <div className="cv-doc-content">
             <CvSection title={copy.fields.summary} empty={!summary}>{summary && <p>{summary}</p>}</CvSection>
             <CvEntries title={copy.sections.experience} entries={sections.experience} headline="position" details={['company', 'period']} description="description" />

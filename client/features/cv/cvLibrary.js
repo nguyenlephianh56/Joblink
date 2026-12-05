@@ -28,7 +28,7 @@ export function defaultWebCv(library) {
 
 export function saveWebCv(userId, id, draft) {
   const library = webCvLibrary(userId);
-  const items = [{ id, draft, updated: Date.now() }, ...library.items.filter((item) => item.id !== id)];
+  const items = [{ id, draft, updated: Date.now(), profilePrefilled: true }, ...library.items.filter((item) => item.id !== id)];
   const defaultId = defaultWebCv(library)?.id ?? id;
   localStorage.setItem(libraryKey(userId), JSON.stringify({ defaultId, items }));
 }

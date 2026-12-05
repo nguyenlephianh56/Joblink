@@ -250,7 +250,7 @@ function ai_submitted_cv(array $cv): ?array
     if ($cv['mime'] === 'application/json') {
         $draft = json_decode(file_get_contents($path), true);
         $sections = $draft['sections'] ?? [];
-        unset($sections['personal']['0']['email'], $sections['personal']['0']['phone'], $sections['personal']['0']['address']);
+        unset($sections['personal']['0']['email'], $sections['personal']['0']['phone'], $sections['personal']['0']['address'], $sections['personal']['0']['birthDate']);
         $text = json_encode($sections, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
     } else {
         $text = application_docx_text($path);

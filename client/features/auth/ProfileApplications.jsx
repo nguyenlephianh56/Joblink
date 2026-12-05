@@ -32,7 +32,7 @@ function ApplicationDetails({ item, userId, text, language, refreshSession, onCl
       <Button secondary onClick={onClose}>{text.profileWorkspace.close}</Button>
     </header>
     <p className="text-sm text-brand-muted">{text.appliedAt} · <ServerTime value={item.created} language={language} /></p>
-    {item.files?.length ? <ApplicantFiles files={item.files} jobId={item.job_id} userId={userId} text={text} refreshSession={refreshSession} /> : <p className="mt-3 text-sm text-brand-muted">{copy.noFiles}</p>}
+    {item.files?.length ? <ApplicantFiles files={item.files} jobId={item.job_id} userId={userId} text={text} language={language} refreshSession={refreshSession} /> : <p className="mt-3 text-sm text-brand-muted">{copy.noFiles}</p>}
   </dialog>;
 }
 
