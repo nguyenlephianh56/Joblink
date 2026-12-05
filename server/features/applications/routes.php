@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/files.php';
+require_once __DIR__ . '/../cv/documents.php';
 
 function insert_application(int $user_id, int $job_id, ?array $files = null): bool
 {
@@ -81,12 +82,14 @@ function get_application_options(): void
 function store_job_application(int $candidate_id, int $job_id, array $job): void
 {
     $attachments = application_attachment_inputs();
-    if ((int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 32 * 1024 * 1024) {
+    $library = application_library_files($candidate_id);
+    if ($library === null) return;
+    if (array_sum(array_column($library, 'size')) + (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 32 * 1024 * 1024) {
         respond(413, ['error' => 'Tổng dung lượng hồ sơ tối đa 32 MiB.']);
         return;
     }
     foreach (application_requirements($job['description']) as $slot => $document) {
-        if ($document['required'] && !isset($attachments[$slot])) {
+        if ($document['required'] && !isset($attachments[$slot]) && !isset($library[$slot])) {
             respond(422, ['error' => 'Chưa đính kèm đủ tài liệu bắt buộc.']);
             return;
         }
@@ -95,7 +98,7 @@ function store_job_application(int $candidate_id, int $job_id, array $job): void
     if ($cv === null) {
         return;
     }
-    $files = [$cv];
+    $files = [$cv, ...array_values($library)];
     foreach ($attachments as $attachment) {
         $file = validate_application_file($attachment);
         if ($file === null) {
@@ -158,7 +161,7 @@ function list_job_applicants(): void
     }
 
     $query = db()->prepare(
-        "SELECT u.id AS user_id, u.username, u.lang, a.created, a.files,
+        "SELECT u.id AS user_id, u.username, u.lang, a.created, a.files, a.review_status, a.interview_at, a.interview_format,
                 (a.files IS NOT NULL OR (u.cv IS NOT NULL AND u.cv <> '')) AS has_cv
          FROM jobs j LEFT JOIN applications a ON a.job_id = j.id LEFT JOIN users u ON u.id = a.user_id
          WHERE j.id = ? AND j.recruiter_id = ? ORDER BY a.created DESC, u.id DESC"
@@ -214,7 +217,7 @@ function list_candidate_applications(): void
     }
 
     $query = db()->prepare(
-        "SELECT a.job_id, a.created, a.files,
+        "SELECT a.job_id, a.created, a.files, a.review_status, a.interview_at, a.interview_format,
                 j.title, j.company, j.recruiter_id, j.cover_image, j.description, (j.status = 'approved') AS available
          FROM applications a INNER JOIN jobs j ON j.id = a.job_id
          WHERE a.user_id = ? ORDER BY a.created DESC, a.job_id DESC"
@@ -225,10 +228,43 @@ function list_candidate_applications(): void
     respond(200, ['applications' => $applications]);
 }
 
+function review_application(): void
+{
+    if (!require_method('POST') || ($recruiter = need('recruiter')) === null || ($body = json_body()) === null ||
+        ($job = request_id($body['job_id'] ?? null, 'job_id')) === null || ($candidate = request_id($body['user_id'] ?? null, 'user_id')) === null) return;
+    $status = $body['status'] ?? null;
+    if (!in_array($status, ['submitted', 'reviewing', 'interview', 'rejected'], true)) {
+        respond(400, ['error' => 'Trạng thái hồ sơ không hợp lệ.']);
+        return;
+    }
+    $date = $format = null;
+    if ($status === 'interview') {
+        $time = is_string($body['interview_at'] ?? null) ? $body['interview_at'] : '';
+        $appointment = preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/D', $time) ? DateTimeImmutable::createFromFormat('!Y-m-d\TH:i', $time) : false;
+        $format = is_string($body['interview_format'] ?? null) ? trim($body['interview_format']) : '';
+        if (!$appointment || $appointment->format('Y-m-d\TH:i') !== $time || !$format || mb_strlen($format) > 100) {
+            respond(400, ['error' => 'Nhập ngày, giờ và hình thức phỏng vấn hợp lệ.']);
+            return;
+        }
+        $date = $appointment->format('Y-m-d H:i:s');
+    }
+    $db = db();
+    $owner = $db->prepare('SELECT 1 FROM applications a JOIN jobs j ON j.id = a.job_id WHERE a.job_id = ? AND a.user_id = ? AND j.recruiter_id = ?');
+    $owner->execute([$job, $candidate, $recruiter['id']]);
+    if (!$owner->fetchColumn()) {
+        respond(404, ['error' => 'Không tìm thấy hồ sơ trong tin của bạn.']);
+        return;
+    }
+    $update = $db->prepare('UPDATE applications a JOIN jobs j ON j.id = a.job_id SET a.review_status = ?, a.interview_at = ?, a.interview_format = ? WHERE a.job_id = ? AND a.user_id = ? AND j.recruiter_id = ?');
+    $update->execute([$status, $date, $format, $job, $candidate, $recruiter['id']]);
+    respond(200, ['review_status' => $status, 'interview_at' => $date, 'interview_format' => $format]);
+}
+
 return [
     'apply' => 'apply_for_job',
     'apply_options' => 'get_application_options',
     'application_file' => 'download_application_file',
     'applicants' => 'list_job_applicants',
     'my_applications' => 'list_candidate_applications',
+    'review_application' => 'review_application',
 ];

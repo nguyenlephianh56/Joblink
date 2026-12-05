@@ -46,9 +46,10 @@ Admin được tạo sẵn trong `database.sql` (`admin` / `admin123`), không �
 ### 4.1 Đăng ký và đăng nhập
 - Đăng ký bằng họ và tên, ngày sinh, tên đăng nhập, mật khẩu tối thiểu 6 ký tự, email và số điện thoại. Người dùng chọn vai trò ứng viên hoặc nhà tuyển dụng. Tuổi được tính từ ngày sinh theo ngày hiện tại tại Việt Nam và hiển thị trong Hồ sơ. Giao diện lấy ngôn ngữ tài khoản từ lựa chọn ngôn ngữ hiện tại.
 - Đăng nhập bằng tên đăng nhập và **mật khẩu**. Hệ thống lấy vai trò từ tài khoản đã lưu.
-- Sau khi đăng nhập, mở **Hồ sơ → Đăng ký khuôn mặt** để bật phương thức **khuôn mặt** cho các lần đăng nhập sau. Camera chạy trên localhost hoặc HTTPS. Trình duyệt gửi vector 128 số và PHP xác minh khoảng cách Euclid nhỏ hơn 0,5 với mẫu đã lưu.
-- Trong **Hồ sơ → Ảnh đại diện**, người dùng chọn ảnh JPG, PNG hoặc WebP tối đa 10 MiB và căn khung trước khi lưu vào tài khoản.
-- Trong **Chỉnh sửa hồ sơ**, người dùng có thể cập nhật họ và tên, ngày sinh, email và số điện thoại. Họ và tên đã lưu hiển thị trên thẻ tài khoản.
+- **Hồ sơ** mở vào **Thông tin cá nhân**. Ứng viên dùng hàng tab để chuyển giữa thông tin cá nhân, CV, tài liệu, việc đã lưu và việc đã ứng tuyển.
+- Trong **Thông tin cá nhân → Đăng ký khuôn mặt**, người dùng có thể bật phương thức **khuôn mặt** cho các lần đăng nhập sau. Camera chạy trên localhost hoặc HTTPS. Trình duyệt gửi vector 128 số và PHP xác minh khoảng cách Euclid nhỏ hơn 0,5 với mẫu đã lưu.
+- Trong **Thông tin cá nhân → Ảnh đại diện**, người dùng chọn ảnh JPG, PNG hoặc WebP tối đa 10 MiB và căn khung trước khi lưu vào tài khoản.
+- Trong **Chỉnh sửa hồ sơ**, người dùng có thể cập nhật họ và tên, ngày sinh, email và số điện thoại. Tuổi hiển thị theo ngày sinh. Họ và tên đã lưu hiển thị trên thẻ tài khoản.
 - Nhập sai 5 lần thì khóa 5 phút. Mọi lần đăng nhập đều ghi vào `login_logs`.
 
 ### 4.2 Chat 1-1 có ký số
@@ -78,7 +79,8 @@ Chữ ký xác thực chính nội dung hiển thị trong bong bóng chat. Khi 
 | `user_avatars` | user_id, image (JPEG), crop (JSON gồm x, y và zoom) |
 | `jobs` | id, recruiter_id, title, company, description, cover_image (tên ảnh tùy chọn), is_demo, status (pending/approved/rejected) |
 | `favorites` | user_id, job_id, saved_at (thời điểm lưu, có thể trống với tin đã lưu trước migration) |
-| `applications` | job_id, user_id, files (CV và tài liệu đã nộp), created |
+| `applications` | job_id, user_id, files (CV và tài liệu đã nộp), review_status, interview_at, interview_format, created |
+| `profile_documents` | id, user_id, category, name, stored, mime, url, size, created |
 | `messages` | from_id, to_id, text, ts, sig |
 | `login_logs` | username, method (password/face), ok, ip, created |
 
@@ -89,8 +91,8 @@ Chữ ký xác thực chính nội dung hiển thị trong bong bóng chat. Khi 
 | Tài khoản (`auth`) | `register`, `login`, `face_login`, `me`, `update_profile`, `avatar`, `enroll_face`, `logout`, `set_key` |
 | Việc làm (`jobs`) | `jobs`, `my_jobs`, `job_add` |
 | Tin yêu thích (`favorites`) | `fav` |
-| Ứng tuyển (`applications`) | `apply`, `apply_options`, `application_file`, `applicants`, `my_applications` |
-| CV (`cv`) | `upload_cv`, `my_cv` |
+| Ứng tuyển (`applications`) | `apply`, `apply_options`, `application_file`, `applicants`, `my_applications`, `review_application` |
+| CV và tài liệu (`cv`) | `upload_cv`, `my_cv`, `my_cv_file`, `remove_cv`, `profile_documents`, `profile_document`, `remove_document` |
 | AI (`ai`) | `summarize_cv`, `suggest_jobs`, `translate`, `translate_draft` |
 | Chat (`chat`) | `users`, `history` |
 | Quản trị (`admin`) | `admin_jobs`, `job_status`, `admin_users`, `admin_lock`, `admin_logs` |
@@ -191,7 +193,8 @@ Các action vẫn dùng `server/api.php?a=<action>`. API theo vai trò dùng coo
 | `apply_options` | GET | Ứng viên | Gửi `job_id`. Trả `applied` và `documents` (tên tài liệu và trạng thái `required`) |
 | `application_file` | GET | Ứng viên đã nộp hoặc nhà tuyển dụng sở hữu tin | Gửi `job_id`, `user_id` và `file` (vị trí bắt đầu từ 1). Trả đúng tệp đã lưu trong hồ sơ |
 | `applicants` | GET | Nhà tuyển dụng sở hữu tin | Gửi `job_id` trên URL. `applicants` gồm `user_id`, `username`, `lang`, `created` và `has_cv` (0 hoặc 1) |
-| `my_applications` | GET | Ứng viên | Trả CV và tài liệu đã gửi cùng thông tin việc làm của tài khoản hiện tại |
+| `my_applications` | GET | Ứng viên | Trả CV và tài liệu đã gửi, thông tin việc làm, trạng thái hồ sơ và lịch phỏng vấn của tài khoản hiện tại |
+| `review_application` | POST | Nhà tuyển dụng sở hữu tin | `job_id`, `user_id`, `status` thuộc `submitted`, `reviewing`, `interview`, `rejected`. Khi mời phỏng vấn, gửi thêm `interview_at` dạng `YYYY-MM-DDTHH:mm` theo giờ Việt Nam và `interview_format` |
 
 `job_add` giới hạn tiêu đề và tên công ty ở 255 ký tự, mô tả ở 65.535 byte. Lưu lại hoặc bỏ lưu lại cùng một tin giữ trạng thái `saved` đã yêu cầu. Mở khóa thủ công cũng đặt lại số lần đăng nhập sai và thời hạn khóa tạm. Admin đang đăng nhập không thể tự khóa mình.
 
@@ -209,11 +212,13 @@ Trang **Tin đã lưu** lọc theo từ khóa, ngành nghề và hạn nộp. Ti
 
 ### 7.4 API tải CV
 
-`GET server/api.php?a=my_cv` trả `has_cv` cho ứng viên đang đăng nhập. Trong **Hồ sơ**, tab **Tài liệu** hiển thị CV PDF hiện hành và ảnh đại diện đã lưu. Tab này dùng cùng luồng tải và thay thế CV như trang **Tạo CV**.
+`GET server/api.php?a=my_cv` trả `has_cv`, dung lượng và thời điểm cập nhật PDF cho ứng viên đang đăng nhập. Tab **CV của tôi** xem PDF qua `my_cv_file` và xóa qua `remove_cv`. Ảnh đại diện được quản lý trong **Thông tin cá nhân**.
+
+**Kho tài liệu** gọi `GET profile_documents` để liệt kê tài liệu và số hồ sơ đã dùng. `POST profile_documents` nhận `category` và tệp `document` (PDF, JPG, PNG hoặc WebP tối đa 10 MiB), hoặc JSON gồm `category`, `name` và `url` cho liên kết HTTP/HTTPS. `GET profile_document` xem tệp và `POST remove_document` xóa tài liệu theo `id`. Tệp được bảo vệ theo tài khoản. Chọn tài liệu từ kho khi ứng tuyển gửi `library[index]` bằng ID tài liệu. Hồ sơ giữ bản sao của tệp đã gửi, kể cả khi ứng viên xóa bản gốc trong kho.
 
 Ứng viên gửi `POST server/api.php?a=upload_cv` dưới dạng `multipart/form-data` với một tệp trong trường `cv`. Tệp phải có đuôi `.pdf`, MIME `application/pdf` và dung lượng tối đa 5 MiB. API trả `{"has_cv":true}` khi lưu thành công, HTTP 413 khi quá dung lượng và HTTP 415 khi sai loại tệp.
 
-Trong **Tạo CV**, ứng viên chọn mẫu, điền các mục và xem trước trên khổ A4. **Lưu bản nháp** lưu nội dung theo tài khoản trong trình duyệt. **Xuất PDF** mở cửa sổ in để lưu CV dưới dạng PDF.
+Trong **Tạo CV**, ứng viên chọn mẫu, điền các mục và xem trước trên khổ A4. **Lưu bản nháp** lưu nội dung theo tài khoản trong trình duyệt. **CV của tôi** liệt kê các CV web của trình duyệt hiện tại và cho phép chọn CV mặc định khi ứng tuyển. **Xuất PDF** mở cửa sổ in để lưu CV dưới dạng PDF.
 
 Trong **Tạo CV → Cá nhân → Ảnh trên CV**, ứng viên có thể dùng ảnh Hồ sơ hoặc chọn ảnh từ máy. Khung ảnh CV được lưu riêng trong bản nháp. Bản xem trước và PDF dùng phần ảnh đã cắt theo khung này.
 

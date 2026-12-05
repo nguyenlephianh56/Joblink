@@ -1,9 +1,10 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button, Field, fieldStyle } from '../../shared/FormControls.jsx';
 import CvEditor from './CvEditor.jsx';
 import CvPortrait from './CvPortrait.jsx';
 import CvPreview, { CvTemplates } from './CvPreview.jsx';
-import { cvDraftKey, loadCvDraft } from './cvDraft.js';
+import { normalizeCvDraft } from './cvDraft.js';
+import { defaultWebCv, saveWebCv, webCvLibrary } from './cvLibrary.js';
 import { cvFileAccept, useCvUpload } from './useCvUpload.js';
 import './cv.css';
 
@@ -62,13 +63,29 @@ function CvToolbar({ copy, mode, setMode, status, saveDraft, exportPdf }) {
   );
 }
 
-export default function CvPage({ currentUserId, refreshSession, text }) {
-  const draftKey = cvDraftKey(currentUserId);
+export default function CvPage({ currentUserId, refreshSession, text, route = {} }) {
   const copy = text.cvBuilder;
-  const [draft, setDraft] = useState(() => loadCvDraft(draftKey));
-  const [mode, setMode] = useState('build');
+  const [entry] = useState(() => {
+    const library = webCvLibrary(currentUserId);
+    if (route.create) return null;
+    return route.draftId ? library.items.find(({ id }) => id === route.draftId) : defaultWebCv(library);
+  });
+  const [draftId] = useState(() => entry?.id ?? (globalThis.crypto?.randomUUID?.() || `cv-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`));
+  const [draft, setDraft] = useState(() => entry?.draft ?? normalizeCvDraft({ template: route.template }));
+  const [mode, setMode] = useState(route.upload ? 'upload' : 'build');
   const [step, setStep] = useState('personal');
   const [status, setStatus] = useState('');
+
+  useEffect(() => {
+    if (!route.print) return;
+    if (!entry?.draft.sections.personal[0].fullName?.trim()) {
+      setStatus('nameRequired');
+      return;
+    }
+    let active = true;
+    document.fonts.ready.then(() => { if (active) window.print(); });
+    return () => { active = false; };
+  }, [entry, route.print]);
 
   function selectTemplate(template) {
     setStatus('');
@@ -87,7 +104,7 @@ export default function CvPage({ currentUserId, refreshSession, text }) {
 
   function saveDraft() {
     try {
-      localStorage.setItem(draftKey, JSON.stringify(draft));
+      saveWebCv(currentUserId, draftId, draft);
       setStatus('draftSaved');
     } catch {
       setStatus('draftError');

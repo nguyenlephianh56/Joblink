@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Button } from '../../shared/FormControls.jsx';
+import { selectList } from '../../shared/api.js';
 import QueryResult from '../../shared/QueryResult.jsx';
 import { useApiMutation } from '../../shared/useApiMutation.js';
 import { useApiQuery } from '../../shared/useApiQuery.js';
@@ -13,6 +14,7 @@ const maxFileBytes = 5 * 1024 * 1024;
 const fileIcon = 'grid size-10 shrink-0 place-items-center rounded-xl bg-brand-tint text-brand-link';
 const tag = 'shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold';
 const blueTag = `${tag} bg-brand-tint text-brand-link`;
+const readLibrary = selectList('documents');
 
 function readOptions(response) {
   if (!Array.isArray(response?.documents)) throw new Error('Dữ liệu hồ sơ ứng tuyển không hợp lệ.');
@@ -77,7 +79,18 @@ function CvChoice({ draft, file, copy, text, tab, disabled, onUpload }) {
   );
 }
 
-function RequiredAttachment({ document, file, onChange, copy, disabled }) {
+function LibraryPicker({ library, label, onChoose, disabled }) {
+  if (!library.length) return null;
+  return <select value="" aria-label={label} disabled={disabled} onChange={(event) => {
+    const item = library.find(({ id }) => String(id) === event.target.value);
+    if (item) onChoose(item);
+  }} className="min-h-10 w-full min-w-0 rounded-lg border border-brand-line bg-white px-2 text-sm text-brand-link">
+    <option value="">{label}</option>
+    {library.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+  </select>;
+}
+
+function RequiredAttachment({ document, file, onChange, copy, disabled, library, libraryLabel, setLibraryFile }) {
   const picker = useRef(null);
   return (
     <div className="grid min-w-0 gap-2 rounded-xl border border-brand-line p-3">
@@ -93,11 +106,12 @@ function RequiredAttachment({ document, file, onChange, copy, disabled }) {
       }} />
       <span className={document.required ? `${tag} bg-[#fff3da] text-[#765b22]` : blueTag}>{document.required ? copy.required : copy.recommended}</span>
       </div>
+      {!file && <LibraryPicker library={library} label={libraryLabel} disabled={disabled} onChoose={setLibraryFile} />}
     </div>
   );
 }
 
-function Attachments({ documents, selected, setSelected, extras, setExtras, copy, disabled, chooseFile }) {
+function Attachments({ documents, selected, setSelected, extras, setExtras, copy, disabled, chooseFile, library, libraryLabel }) {
   const missing = documents.find((item, index) => item.required && !selected[index]) ?? documents.find((_, index) => !selected[index]);
   const picker = useRef(null);
   return (
@@ -106,7 +120,7 @@ function Attachments({ documents, selected, setSelected, extras, setExtras, copy
       {documents.map((document, index) => {
         const choose = (value) => setSelected((current) => ({ ...current, [index]: value }));
         return <RequiredAttachment key={index} document={document} file={selected[index]} copy={copy} disabled={disabled}
-          onChange={(file) => chooseFile(file, choose)} />;
+          library={library} libraryLabel={libraryLabel} setLibraryFile={choose} onChange={(file) => chooseFile(file, choose)} />;
       })}
       {missing && <div className="flex items-start gap-2.5 rounded-xl border border-[#efd9a3] bg-[#fff8e9] p-3 text-sm text-[#765b22]">
         <HomeIcon name="file" size={17} /><p>{copy.missing} <strong className="wrap-anywhere">{missing.name}</strong></p>
@@ -123,6 +137,8 @@ function Attachments({ documents, selected, setSelected, extras, setExtras, copy
       <button type="button" disabled={disabled} onClick={() => picker.current.click()} className="flex min-h-10 w-fit cursor-pointer items-center gap-2 rounded-md text-sm font-semibold text-brand-link hover:underline">
         <HomeIcon name="upload" size={16} />{copy.addFile}
       </button>
+      <LibraryPicker library={library.filter((item) => !extras.some((file) => file.id === item.id))} label={libraryLabel} disabled={disabled}
+        onChoose={(item) => setExtras((previous) => [...previous, item])} />
     </section>
   );
 }
@@ -132,6 +148,7 @@ function ApplicationForm({ id, documents, job, candidateId, text, mutation }) {
   const [cvs] = useState(() => webCvLibrary(candidateId));
   const [draftId, setDraftId] = useState(() => defaultWebCv(cvs)?.id ?? '');
   const draft = cvs.items.find((item) => item.id === draftId)?.draft ?? normalizeCvDraft(null);
+  const library = useApiQuery('profile_documents', readLibrary);
   const [tab, setTab] = useState('web');
   const [file, setFile] = useState(null);
   const [selected, setSelected] = useState({});
@@ -161,18 +178,18 @@ function ApplicationForm({ id, documents, job, candidateId, text, mutation }) {
       data.set('cv', file);
     }
     for (const [index, attachment] of Object.entries(selected)) {
-      if (attachment) data.set(`attachments[${index}]`, attachment);
+      if (attachment) data.set(attachment.id ? `library[${index}]` : `attachments[${index}]`, attachment.id ?? attachment);
     }
     extras.forEach((attachment, index) => {
       const slot = documents.length + index;
-      data.set(`attachments[${slot}]`, attachment);
+      data.set(attachment.id ? `library[${slot}]` : `attachments[${slot}]`, attachment.id ?? attachment);
     });
     setError(null);
     mutation.submit(data);
   }
 
   const errorKey = error ?? { 400: 'fileType', 413: 'totalLimit', 415: 'fileType', 422: 'requiredError' }[mutation.error?.status];
-  const message = errorKey ? copy[errorKey] : { 404: text.jobUnavailable }[mutation.error?.status] ?? (mutation.error && text.applicationError);
+  const message = errorKey ? copy[errorKey] : { 404: text.jobUnavailable, 412: text.profileWorkspace.documents.libraryError }[mutation.error?.status] ?? (mutation.error && text.applicationError);
   return (
     <form onSubmit={submit} aria-busy={disabled} className="mt-4 grid gap-4">
       <CvTabs id={id} tab={tab} setTab={(next) => { setTab(next); setError(null); mutation.clearError(); }} copy={copy} disabled={disabled} />
@@ -184,7 +201,7 @@ function ApplicationForm({ id, documents, job, candidateId, text, mutation }) {
         <CvChoice tab={tab} draft={draft} file={file} copy={copy} text={text} disabled={disabled} onUpload={(value) => chooseFile(value, setFile)} />
       </div>
       <Attachments documents={documents} selected={selected} setSelected={setSelected} extras={extras} setExtras={setExtras} copy={copy}
-        disabled={disabled} chooseFile={chooseFile} />
+        disabled={disabled} chooseFile={chooseFile} library={library.data ?? []} libraryLabel={text.profileWorkspace.documents.fromLibrary} />
       {message && <p role="alert" className="text-sm text-rose-800">{message}</p>}
       <Button type="submit" disabled={disabled}><span className="flex items-center justify-center gap-2">{disabled ? text.accountWorking : copy.send}<HomeIcon name="send" size={17} /></span></Button>
     </form>

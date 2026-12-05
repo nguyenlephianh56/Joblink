@@ -93,15 +93,44 @@ function save_application_files(array $inputs, array &$stored): void
 {
     foreach ($inputs as $file) {
         $details = ['name' => $file['name'], 'mime' => $file['mime']];
+        if (isset($file['library_id'])) $details['library_id'] = $file['library_id'];
+        if (isset($file['url'])) {
+            $stored[] = $details + ['url' => $file['url']];
+            continue;
+        }
         $name = bin2hex(random_bytes(16)) . '.' . $file['extension'];
         $path = application_upload_path($name);
         $stored[] = $details + ['stored' => $name];
         if (isset($file['draft'])) $saved = file_put_contents($path, $file['draft']) === strlen($file['draft']);
+        elseif (isset($file['source'])) $saved = @copy($file['source'], $path);
         else $saved = move_uploaded_file($file['temp'], $path);
         if (!$saved) {
             throw new RuntimeException('Không thể lưu tài liệu ứng tuyển.');
         }
     }
+}
+
+function application_library_files(int $user_id): ?array
+{
+    $picked = $_POST['library'] ?? [];
+    if (!is_array($picked) || count($picked) > 20) {
+        respond(400, ['error' => 'Danh sách tài liệu đính kèm không hợp lệ.']);
+        return null;
+    }
+    $files = [];
+    foreach ($picked as $slot => $id) {
+        if (($id = request_id($id, 'document_id')) === null) return null;
+        $document = find_profile_document($id, $user_id);
+        if (!$document) {
+            respond(412, ['error' => 'Một tài liệu đã chọn không còn trong kho.']);
+            return null;
+        }
+        $details = ['name' => $document['name'], 'mime' => $document['mime'] ?? 'text/uri-list', 'library_id' => $id, 'size' => (int) $document['size']];
+        $files[$slot] = $document['url'] ? $details + ['url' => $document['url']] : $details + [
+            'source' => profile_document_path($document['stored']), 'extension' => pathinfo($document['stored'], PATHINFO_EXTENSION),
+        ];
+    }
+    return $files;
 }
 
 function application_files_list(mixed $json): array

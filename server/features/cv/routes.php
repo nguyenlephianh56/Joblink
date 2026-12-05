@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/documents.php';
+
 function cv_file_path(string $name): string
 {
     return dirname(__DIR__, 2) . '/uploads/' . $name;
@@ -44,7 +46,7 @@ function remove_stored_cv(?string $name): void
     }
 }
 
-function update_candidate_cv(int $candidate_id, string $name): ?string
+function update_candidate_cv(int $candidate_id, ?string $name): ?string
 {
     $db = db();
     $db->beginTransaction();
@@ -97,12 +99,40 @@ function current_candidate_cv(): void
     if (!require_method('GET') || ($candidate = need('candidate')) === null) {
         return;
     }
-    $query = db()->prepare("SELECT cv IS NOT NULL AND cv <> '' FROM users WHERE id = ?");
-    $query->execute([$candidate['id']]);
-    respond(200, ['has_cv' => (bool) $query->fetchColumn()]);
+    $path = candidate_cv_path($candidate['id']);
+    respond(200, ['has_cv' => $path !== null, 'size' => $path ? filesize($path) : null, 'updated' => $path ? filemtime($path) : null]);
+}
+
+function candidate_cv_path(int $id): ?string
+{
+    $query = db()->prepare('SELECT cv FROM users WHERE id = ?');
+    $query->execute([$id]);
+    $name = $query->fetchColumn();
+    if (!is_string($name) || !preg_match('/^[a-f0-9]{32}\.pdf$/D', $name)) return null;
+    $path = cv_file_path($name);
+    return is_file($path) ? $path : null;
+}
+
+function view_candidate_cv(): void
+{
+    if (!require_method('GET') || ($candidate = need('candidate')) === null) return;
+    send_profile_file(candidate_cv_path($candidate['id']), 'application/pdf', 'CV.pdf');
+}
+
+function delete_candidate_cv(): void
+{
+    if (!require_method('POST') || ($candidate = need('candidate')) === null) return;
+    $previous = update_candidate_cv($candidate['id'], null);
+    remove_stored_cv($previous);
+    respond(200, ['has_cv' => false]);
 }
 
 return [
     'upload_cv' => 'upload_candidate_cv',
     'my_cv' => 'current_candidate_cv',
+    'my_cv_file' => 'view_candidate_cv',
+    'remove_cv' => 'delete_candidate_cv',
+    'profile_documents' => 'profile_documents',
+    'profile_document' => 'view_profile_document',
+    'remove_document' => 'delete_profile_document',
 ];

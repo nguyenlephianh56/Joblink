@@ -1,0 +1,98 @@
+export const profileWorkspaceMessages = {
+  vi: {
+    view: 'Xem', remove: 'Xóa', confirm: 'Xóa mục này khỏi hồ sơ?', edit: 'Chỉnh sửa', close: 'Đóng',
+    cv: {
+      title: 'CV', accent: 'của tôi', intro: 'Tạo CV theo mẫu, đổi mẫu bất cứ lúc nào mà không mất dữ liệu.',
+      web: 'CV trên web', uploaded: 'CV tải lên', templates: 'Mẫu có sẵn', new: 'Tạo CV mới', upload: 'Tải CV lên (PDF)',
+      choose: 'Chọn mẫu để bắt đầu', default: 'Mặc định', makeDefault: 'Đặt làm mặc định', document: 'CV PDF đã tải lên',
+    },
+    documents: {
+      title: 'Kho', accent: 'tài liệu', intro: 'Chứng chỉ, bằng cấp và portfolio sẵn sàng đính kèm khi ứng tuyển.',
+      all: 'Tất cả', documents: 'Tài liệu', label: 'Loại tài liệu', drop: 'Kéo thả file vào đây', limit: 'PDF hoặc ảnh, tối đa 10 MiB', pick: 'Chọn file',
+      addLink: 'Thêm liên kết', name: 'Tên tài liệu', url: 'Liên kết', save: 'Lưu tài liệu', badFile: 'Chọn tệp PDF hoặc ảnh hợp lệ, tối đa 10 MiB.',
+      recommend: 'Hồ sơ nên có', have: 'Đã có', missing: 'Còn thiếu', used: 'Dùng trong {count} hồ sơ',
+      tips: 'Mẹo ứng tuyển', tip: 'Mỗi tin yêu cầu giấy tờ khác nhau. Chuẩn bị sẵn trong kho để đính kèm nhanh khi nộp hồ sơ.',
+      fromLibrary: 'Chọn từ kho tài liệu', libraryError: 'Tài liệu đã chọn không còn trong kho hoặc hồ sơ vượt giới hạn dung lượng.',
+      categories: { language: 'Chứng chỉ ngoại ngữ', degree: 'Bằng cấp', professional: 'Chuyên môn', portfolio: 'Portfolio', reference: 'Thư giới thiệu' },
+    },
+    applications: {
+      title: 'Việc', accent: 'đã ứng tuyển', intro: 'Theo dõi trạng thái từng hồ sơ và trò chuyện với nhà tuyển dụng.',
+      total: 'Hồ sơ đã gửi', all: 'Tất cả', submitted: 'Đã gửi', reviewing: 'Đang xem xét', interview: 'Mời phỏng vấn', rejected: 'Từ chối',
+      progress: 'Tiến trình', next: 'Phỏng vấn sắp tới', noneScheduled: 'Chưa có lịch phỏng vấn sắp tới.', emptyFilter: 'Không có hồ sơ ở trạng thái này.',
+      view: 'Xem hồ sơ', chat: 'Chat', messageRecruiter: 'Nhắn nhà tuyển dụng', attachments: 'Đính kèm {count} tài liệu', noFiles: 'Hồ sơ này không có tệp đính kèm.',
+      status: 'Trạng thái hồ sơ', time: 'Ngày giờ phỏng vấn (giờ Việt Nam)', format: 'Hình thức phỏng vấn', save: 'Cập nhật trạng thái', invalid: 'Kiểm tra trạng thái và lịch phỏng vấn.',
+    },
+  },
+  en: {
+    view: 'View', remove: 'Delete', confirm: 'Delete this item from your profile?', edit: 'Edit', close: 'Close',
+    cv: {
+      title: 'My', accent: 'CVs', intro: 'Build a CV from a template and change its design without losing your content.',
+      web: 'Web CVs', uploaded: 'Uploaded CVs', templates: 'Templates', new: 'Create a CV', upload: 'Upload CV (PDF)',
+      choose: 'Choose a template', default: 'Default', makeDefault: 'Make default', document: 'Uploaded PDF CV',
+    },
+    documents: {
+      title: 'Document', accent: 'library', intro: 'Keep certificates, qualifications and portfolios ready to attach to applications.',
+      all: 'All', documents: 'Documents', label: 'Document type', drop: 'Drop files here', limit: 'PDF or image, up to 10 MiB', pick: 'Choose files',
+      addLink: 'Add a link', name: 'Document name', url: 'Link', save: 'Save document', badFile: 'Choose a valid PDF or image up to 10 MiB.',
+      recommend: 'Suggested documents', have: 'Available', missing: 'Missing', used: 'Used in {count} applications',
+      tips: 'Application tip', tip: 'Requirements vary by job. Keep common documents here so you can attach them quickly.',
+      fromLibrary: 'Choose from your library', libraryError: 'A selected document is unavailable or the application is too large.',
+      categories: { language: 'Language certificates', degree: 'Degrees', professional: 'Professional certificates', portfolio: 'Portfolio', reference: 'References' },
+    },
+    applications: {
+      title: 'Job', accent: 'applications', intro: 'Track your applications and message recruiters.',
+      total: 'Applications sent', all: 'All', submitted: 'Submitted', reviewing: 'In review', interview: 'Interview', rejected: 'Rejected',
+      progress: 'Progress', next: 'Upcoming interview', noneScheduled: 'No upcoming interviews scheduled.', emptyFilter: 'No applications with this status.',
+      view: 'View application', chat: 'Chat', messageRecruiter: 'Message recruiter', attachments: '{count} documents attached', noFiles: 'This application has no attachments.',
+      status: 'Application status', time: 'Interview date and time (Vietnam time)', format: 'Interview format', save: 'Update status', invalid: 'Check the status and interview details.',
+    },
+  },
+  ja: {
+    view: '表示', remove: '削除', confirm: 'プロフィールから削除しますか？', edit: '編集', close: '閉じる',
+    cv: {
+      title: 'マイ', accent: '履歴書', intro: 'テンプレートで履歴書を作り、内容を保ったままデザインを変更できます。',
+      web: 'ウェブ履歴書', uploaded: 'アップロード済み', templates: 'テンプレート', new: '履歴書を作成', upload: 'PDFをアップロード',
+      choose: 'テンプレートを選択', default: '既定', makeDefault: '既定に設定', document: 'アップロードしたPDF履歴書',
+    },
+    documents: {
+      title: '書類', accent: 'ライブラリ', intro: '資格証明書、学位、ポートフォリオを応募で利用できます。',
+      all: 'すべて', documents: '書類', label: '書類の種類', drop: 'ファイルをドロップ', limit: 'PDFまたは画像、最大10 MiB', pick: 'ファイルを選択',
+      addLink: 'リンクを追加', name: '書類名', url: 'リンク', save: '書類を保存', badFile: '10 MiB 以下の有効なPDFまたは画像を選択してください。',
+      recommend: '推奨書類', have: 'あり', missing: '未登録', used: '{count}件の応募で使用',
+      tips: '応募のヒント', tip: 'よく使う書類を保存しておくと、応募時にすぐ添付できます。',
+      fromLibrary: 'ライブラリから選ぶ', libraryError: '選択した書類が見つからないか、容量を超えています。',
+      categories: { language: '語学の資格', degree: '学位', professional: '専門資格', portfolio: 'ポートフォリオ', reference: '推薦状' },
+    },
+    applications: {
+      title: '求人', accent: 'への応募', intro: '応募状況を確認して採用担当者に連絡できます。',
+      total: '送信した応募', all: 'すべて', submitted: '送信済み', reviewing: '選考中', interview: '面接', rejected: '不採用',
+      progress: '進捗', next: '予定されている面接', noneScheduled: '面接の予定はありません。', emptyFilter: 'この状態の応募はありません。',
+      view: '応募内容を見る', chat: 'チャット', messageRecruiter: '採用担当者に連絡', attachments: '添付書類 {count}件', noFiles: '添付書類はありません。',
+      status: '応募状況', time: '面接日時（ベトナム時間）', format: '面接形式', save: '状況を更新', invalid: '状況と面接の詳細を確認してください。',
+    },
+  },
+  ko: {
+    view: '보기', remove: '삭제', confirm: '프로필에서 이 항목을 삭제할까요?', edit: '편집', close: '닫기',
+    cv: {
+      title: '내', accent: '이력서', intro: '템플릿으로 이력서를 만들고 내용을 유지한 채 디자인을 바꿀 수 있습니다.',
+      web: '웹 이력서', uploaded: '업로드한 이력서', templates: '템플릿', new: '새 이력서', upload: 'PDF 업로드',
+      choose: '템플릿 선택', default: '기본', makeDefault: '기본으로 설정', document: '업로드한 PDF 이력서',
+    },
+    documents: {
+      title: '내', accent: '문서함', intro: '증명서, 학위 및 포트폴리오를 저장해 지원서에 첨부하세요.',
+      all: '전체', documents: '문서', label: '문서 유형', drop: '여기로 파일을 드래그하세요', limit: 'PDF 또는 이미지, 최대 10 MiB', pick: '파일 선택',
+      addLink: '링크 추가', name: '문서 이름', url: '링크', save: '문서 저장', badFile: '10 MiB 이하의 유효한 PDF 또는 이미지를 선택하세요.',
+      recommend: '추천 문서', have: '보유', missing: '미등록', used: '지원서 {count}건에 사용',
+      tips: '지원 팁', tip: '자주 쓰는 문서를 저장해 두면 지원할 때 바로 첨부할 수 있습니다.',
+      fromLibrary: '문서함에서 선택', libraryError: '선택한 문서가 없거나 용량 제한을 초과했습니다.',
+      categories: { language: '어학 증명서', degree: '학위', professional: '전문 자격증', portfolio: '포트폴리오', reference: '추천서' },
+    },
+    applications: {
+      title: '내', accent: '지원 내역', intro: '지원 현황을 확인하고 채용 담당자에게 연락하세요.',
+      total: '제출한 지원서', all: '전체', submitted: '제출 완료', reviewing: '검토 중', interview: '면접', rejected: '불합격',
+      progress: '진행 상황', next: '예정된 면접', noneScheduled: '예정된 면접이 없습니다.', emptyFilter: '이 상태의 지원서는 없습니다.',
+      view: '지원서 보기', chat: '채팅', messageRecruiter: '채용 담당자에게 연락', attachments: '첨부 문서 {count}개', noFiles: '첨부 문서가 없습니다.',
+      status: '지원 상태', time: '면접 일시(베트남 시간)', format: '면접 방식', save: '상태 업데이트', invalid: '상태와 면접 정보를 확인하세요.',
+    },
+  },
+};

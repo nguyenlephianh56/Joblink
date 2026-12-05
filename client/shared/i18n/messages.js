@@ -7,6 +7,7 @@ import { homeMessages } from './homeMessages.js';
 import { jobMessages } from './jobMessages.js';
 import { portraitMessages } from './portraitMessages.js';
 import { profileMessages } from './profileMessages.js';
+import { profileWorkspaceMessages } from './profileWorkspaceMessages.js';
 
 export const languageNames = {
   vi: 'Tiếng Việt',
@@ -30,6 +31,7 @@ export const messages = {
     chatPage: chatMessages.vi,
     portrait: portraitMessages.vi,
     profilePage: profileMessages.vi,
+    profileWorkspace: profileWorkspaceMessages.vi,
     messages: 'Tin nhắn',
     'my-jobs': 'Tin đã đăng',
     'post-job': 'Đăng tin',
@@ -69,6 +71,7 @@ export const messages = {
     chatPage: chatMessages.en,
     portrait: portraitMessages.en,
     profilePage: profileMessages.en,
+    profileWorkspace: profileWorkspaceMessages.en,
     messages: 'Messages',
     'my-jobs': 'My postings',
     'post-job': 'Post a job',
@@ -108,6 +111,7 @@ export const messages = {
     chatPage: chatMessages.ja,
     portrait: portraitMessages.ja,
     profilePage: profileMessages.ja,
+    profileWorkspace: profileWorkspaceMessages.ja,
     messages: 'メッセージ',
     'my-jobs': '掲載した求人',
     'post-job': '求人を掲載',
@@ -147,6 +151,7 @@ export const messages = {
     chatPage: chatMessages.ko,
     portrait: portraitMessages.ko,
     profilePage: profileMessages.ko,
+    profileWorkspace: profileWorkspaceMessages.ko,
     messages: '메시지',
     'my-jobs': '등록한 공고',
     'post-job': '공고 등록',

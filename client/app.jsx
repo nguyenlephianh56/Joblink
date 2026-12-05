@@ -14,7 +14,7 @@ import RecruiterJobsPage from './features/jobs/RecruiterJobsPage.jsx';
 import { ApiError } from './shared/api.js';
 import AppHeader from './shared/AppHeader.jsx';
 import { useLanguage } from './shared/i18n/useLanguage.js';
-import { getApplicantJobId, getConversationPeerId, getPublicJobId, knownPages, readPage, rolePages, usePage } from './shared/navigation.js';
+import { getApplicantJobId, getConversationPeerId, getCvRoute, getProfileTab, getPublicJobId, knownPages, readPage, rolePages, usePage } from './shared/navigation.js';
 import { selectPortrait } from './shared/portrait.js';
 import RetryNotice from './shared/RetryNotice.jsx';
 import { useApiQuery } from './shared/useApiQuery.js';
@@ -67,10 +67,10 @@ function AppPage({ page, route, jobId, applicantJobId, peerId, pages, user, avat
   }
   if (page === 'login') return <AuthPage text={text} language={language} onSignedIn={returnToJobs} />;
   if (route === 'profile') {
-    return <ProfilePage key={user.id} user={user} avatar={avatar} text={text} language={language} settings={page === 'profile/settings'} onProfileChange={refreshSession} onProfileSaved={onProfileSaved} onSignedOut={returnToJobs} />;
+    return <ProfilePage key={user.id} user={user} avatar={avatar} text={text} language={language} tab={getProfileTab(page)} onProfileChange={refreshSession} onProfileSaved={onProfileSaved} onSignedOut={returnToJobs} />;
   }
-  if (page === 'cv') {
-    return <CvPage key={user.id} currentUserId={user.id} refreshSession={refreshSession} text={text} />;
+  if (route === 'cv') {
+    return <CvPage key={`${user.id}:${page}`} route={getCvRoute(page)} currentUserId={user.id} refreshSession={refreshSession} text={text} />;
   }
   if (route === 'messages') return <ChatPage peerId={peerId} text={text} language={language} />;
   if (route === 'my-jobs') {
@@ -94,12 +94,15 @@ function App() {
   const applicantJobId = getApplicantJobId(page);
   const peerId = getConversationPeerId(page);
   const isHome = page === 'jobs';
-  const isCvBuilder = page === 'cv' && pages.includes('cv');
-  const profilePage = page === 'profile/settings' ? 'profile' : page;
-  const navigationPage = peerId ? 'messages' : (jobId ? 'jobs' : (applicantJobId ? 'my-jobs' : profilePage));
+  const cvRoute = getCvRoute(page);
+  const isCvBuilder = cvRoute && pages.includes('cv');
+  const profilePage = getProfileTab(page) ? 'profile' : page;
+  const navigationPage = cvRoute ? 'cv' : (peerId ? 'messages' : (jobId ? 'jobs' : (applicantJobId ? 'my-jobs' : profilePage)));
   const chatUserId = pages.includes('messages') ? Number(user.id) : null;
   const isMessagesPage = navigationPage === 'messages' && chatUserId !== null;
-  const pageSpacing = jobId ? 'pt-5 pb-16 sm:pt-7 sm:pb-[90px]' : page === 'favorites' ? 'pt-5 pb-16 sm:pt-6 sm:pb-20' : 'py-10 sm:py-14';
+  const profileWorkspace = navigationPage === 'profile';
+  const regularSpacing = page === 'favorites' || profileWorkspace ? 'pt-5 pb-16 sm:pt-6 sm:pb-20' : 'py-10 sm:py-14';
+  const pageSpacing = jobId ? 'pt-5 pb-16 sm:pt-7 sm:pb-[90px]' : regularSpacing;
   const { language, changeLanguage, text } = useLanguage(user?.lang);
 
   function returnToJobs() {

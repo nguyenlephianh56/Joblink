@@ -38,7 +38,7 @@ function JobSuggestions({ copy, refreshSession }) {
         {mutation.pending ? copy.aiPending : copy.viewSuggestions}
       </button>
       {mutation.error && <p role="alert" className="mt-3 text-sm text-[#fbe2b8]">{mutation.error.status === 404
-        ? <a className="underline underline-offset-4" href="#/cv">{copy.aiNeedsCv}</a>
+        ? <a className="underline underline-offset-4" href="#/cv/upload">{copy.aiNeedsCv}</a>
         : copy.aiError}</p>}
       {suggestions && !mutation.pending && !mutation.error && (
         suggestions.length ? <ul aria-live="polite" className="mt-4 grid gap-3 border-t border-white/20 pt-3">

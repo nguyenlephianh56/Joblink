@@ -22,7 +22,7 @@ export default function ProfileAvatar({ name, text, refreshSession, query }) {
   }
 
   return (
-    <section aria-labelledby="profile-avatar-heading" className="grid gap-3 rounded-2xl border border-brand-line bg-brand-background p-4 sm:p-5">
+    <section aria-labelledby="profile-avatar-heading" className="grid min-w-0 gap-3 rounded-[20px] border border-brand-line bg-white p-5 shadow-[0_8px_24px_rgba(11,37,64,.06)] sm:p-6">
       <div className="flex flex-wrap items-start gap-4">
         {query.data ? (
           <PortraitFrame photo={query.data} alt={copy.profile} className="size-20 ring-2 ring-white" />
@@ -30,7 +30,7 @@ export default function ProfileAvatar({ name, text, refreshSession, query }) {
           <span aria-hidden="true" className="grid size-20 place-items-center rounded-full bg-brand-tint font-serif text-3xl font-semibold text-brand-link">{name.charAt(0).toUpperCase()}</span>
         )}
         <div className="grid min-w-0 flex-1 basis-42 gap-2">
-          <h2 id="profile-avatar-heading" className="text-lg font-semibold">{copy.profile}</h2>
+          <h2 id="profile-avatar-heading" className="font-serif text-xl font-semibold">{copy.profile}</h2>
           <p className="text-sm text-brand-muted">{copy.fileHelp}</p>
           <div className="flex flex-wrap items-start gap-2">
             <PortraitPicker label={query.data ? copy.replace : copy.chooseFile} copy={copy} onSelect={open} />

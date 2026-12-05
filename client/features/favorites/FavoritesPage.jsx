@@ -1,4 +1,3 @@
-import { JobGrid } from '../jobs/JobCard.jsx';
 import { useState } from 'react';
 import { selectList } from '../../shared/api.js';
 import { Button } from '../../shared/FormControls.jsx';
@@ -7,6 +6,7 @@ import { useApiMutation } from '../../shared/useApiMutation.js';
 import { useApiQuery } from '../../shared/useApiQuery.js';
 import ApplyButton from '../applications/ApplyButton.jsx';
 import ProfileOverview from '../auth/ProfileOverview.jsx';
+import ProfileTabs from '../auth/ProfileTabs.jsx';
 import { useChat } from '../chat/ChatProvider.jsx';
 import { webCvLibrary } from '../cv/cvLibrary.js';
 import HomeIcon from '../jobs/HomeIcon.jsx';
@@ -175,6 +175,7 @@ export default function FavoritesPage({ language, refreshSession, text, currentU
   return (
     <section className="mx-auto grid w-full max-w-[1184px] min-w-0 gap-4 sm:gap-6" aria-labelledby="favorites-heading">
       <SavedHeader totals={totals} language={language} text={text} />
+      <ProfileTabs active="favorites" text={text} />
       <FavoriteError error={mutation.error} text={text} />
       <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(16rem,26%)] xl:grid-cols-[minmax(0,1fr)_20rem] xl:gap-8">
         <QueryResult query={query} text={text} errorMessage={text.recordsError} onPermissionError={refreshSession}>
@@ -184,25 +185,5 @@ export default function FavoritesPage({ language, refreshSession, text, currentU
         <FavoritesSidebar upcoming={upcoming} loading={!ready} showCv={cv.data === false && !savedDraft} text={text} numbers={numbers} refreshSession={refreshSession} />
       </div>
     </section>
-  );
-}
-
-export function SavedJobs({ favorites, language, refreshSession, text }) {
-  const { query, mutation } = favorites;
-  return (
-    <>
-      <FavoriteError error={mutation.error} text={text} />
-      <QueryResult query={query} text={text} errorMessage={text.recordsError} onPermissionError={refreshSession}>
-        {(jobs) => jobs.length ? (
-          <JobGrid jobs={jobs} language={language} text={text} publicLinks renderActions={(job) => (
-            <div>
-              <Button secondary disabled={mutation.pending} onClick={() => mutation.submit({ job_id: job.id, saved: false })}>
-                {text.unsaveJob}
-              </Button>
-            </div>
-          )} />
-        ) : <p role="status" className="text-brand-muted">{text.favoritesEmpty}</p>}
-      </QueryResult>
-    </>
   );
 }

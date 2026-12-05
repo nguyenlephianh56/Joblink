@@ -38,8 +38,8 @@ export default function ProfileDetailsForm({ user, text, language, onProfileSave
   }
 
   return (
-    <form onSubmit={save} aria-busy={request.pending} aria-labelledby="profile-details-heading" className="grid gap-4 rounded-2xl border border-brand-line p-4 sm:p-5">
-      <h3 id="profile-details-heading" className="text-lg font-semibold">{text.personalDetails}</h3>
+    <form onSubmit={save} aria-busy={request.pending} aria-labelledby="profile-details-heading" className="grid min-w-0 gap-5 rounded-[20px] border border-brand-line bg-white p-5 shadow-[0_8px_24px_rgba(11,37,64,.06)] sm:p-6">
+      <h2 id="profile-details-heading" className="font-serif text-xl font-semibold">{text.profilePage.editProfile}</h2>
       <fieldset disabled={request.pending} className="grid min-w-0 gap-4 sm:grid-cols-2">
         <Field label={text.fullName} autoComplete="name" maxLength={100} {...input('full_name')} />
         <BirthFields birthDate={edits.birth_date ?? user.birth_date ?? ''} onChange={(value) => change('birth_date', value)}

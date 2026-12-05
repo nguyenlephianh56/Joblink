@@ -1,15 +1,17 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { apiUrl, selectList } from '../../shared/api.js';
-import { Button } from '../../shared/FormControls.jsx';
+import { Button, Field, fieldStyle } from '../../shared/FormControls.jsx';
 import { languageNames } from '../../shared/i18n/messages.js';
 import QueryResult from '../../shared/QueryResult.jsx';
 import ServerTime from '../../shared/ServerTime.jsx';
+import { useApiMutation } from '../../shared/useApiMutation.js';
 import { useApiQuery } from '../../shared/useApiQuery.js';
 import CvPreview from '../cv/CvPreview.jsx';
 import { readSubmittedCv } from '../cv/cvDraft.js';
 import '../cv/cv.css';
 
 const readApplicants = selectList('applicants');
+export const applicationStatuses = ['submitted', 'reviewing', 'interview', 'rejected'];
 
 function SubmittedCv({ params, text, onClose, refreshSession }) {
   const dialog = useRef(null);
@@ -59,7 +61,29 @@ export function ApplicantFiles({ files, jobId, userId, text, refreshSession }) {
   );
 }
 
-function ApplicantCard({ applicant, jobId, language, text, refreshSession }) {
+function ApplicantReview({ applicant, jobId, text, onReviewed, refreshSession }) {
+  const copy = text.profileWorkspace.applications;
+  const [status, setStatus] = useState(applicant.review_status || 'submitted');
+  const mutation = useApiMutation('review_application', (result) => onReviewed(applicant.user_id, result), refreshSession);
+  return <form className="grid gap-2 border-t border-brand-line pt-3" onSubmit={(event) => {
+    event.preventDefault();
+    mutation.submit({ ...Object.fromEntries(new FormData(event.currentTarget)), job_id: jobId, user_id: applicant.user_id });
+  }}>
+    <label className="grid gap-1 text-sm font-semibold">{copy.status}
+      <select className={fieldStyle} name="status" value={status} disabled={mutation.pending} onChange={(event) => setStatus(event.target.value)}>
+        {applicationStatuses.map((value) => <option value={value} key={value}>{copy[value]}</option>)}
+      </select>
+    </label>
+    {status === 'interview' && <>
+      <Field label={copy.time} type="datetime-local" name="interview_at" defaultValue={applicant.interview_at?.replace(' ', 'T').slice(0, 16)} required />
+      <Field label={copy.format} name="interview_format" defaultValue={applicant.interview_format ?? ''} maxLength={100} required />
+    </>}
+    <div><Button secondary type="submit" disabled={mutation.pending}>{mutation.pending ? text.accountWorking : copy.save}</Button></div>
+    {mutation.error && <p role="alert" className="text-sm text-rose-800">{mutation.error.status === 400 ? copy.invalid : text.recordsError}</p>}
+  </form>;
+}
+
+function ApplicantCard({ applicant, jobId, language, text, refreshSession, onReviewed }) {
   const hasCv = Number(applicant.has_cv) === 1;
 
   return (
@@ -81,6 +105,7 @@ function ApplicantCard({ applicant, jobId, language, text, refreshSession }) {
         </div>
       </dl>
       {applicant.files?.length > 0 && <ApplicantFiles files={applicant.files} jobId={jobId} userId={applicant.user_id} text={text} refreshSession={refreshSession} />}
+      <ApplicantReview applicant={applicant} jobId={jobId} text={text} refreshSession={refreshSession} onReviewed={onReviewed} />
     </li>
   );
 }
@@ -88,6 +113,10 @@ function ApplicantCard({ applicant, jobId, language, text, refreshSession }) {
 export default function ApplicantsPage({ job, language, refreshSession, text }) {
   const params = useMemo(() => ({ job_id: job.id }), [job.id]);
   const query = useApiQuery('applicants', readApplicants, params);
+
+  function onReviewed(id, fields) {
+    query.updateData((rows) => rows.map((row) => row.user_id === id ? { ...row, ...fields } : row));
+  }
 
   return (
     <>
@@ -99,7 +128,7 @@ export default function ApplicantsPage({ job, language, refreshSession, text }) 
       <QueryResult query={query} text={text} errorMessage={query.error?.status === 404 ? text.jobUnavailable : text.recordsError} onPermissionError={refreshSession}>
         {(applicants) => applicants.length ? (
           <ul className="grid gap-4 sm:grid-cols-2">
-            {applicants.map((applicant) => <ApplicantCard key={applicant.user_id} applicant={applicant} jobId={job.id} language={language} text={text} refreshSession={refreshSession} />)}
+            {applicants.map((applicant) => <ApplicantCard key={applicant.user_id} applicant={applicant} jobId={job.id} language={language} text={text} refreshSession={refreshSession} onReviewed={onReviewed} />)}
           </ul>
         ) : <p role="status" className="text-brand-muted">{text.applicantsEmpty}</p>}
       </QueryResult>

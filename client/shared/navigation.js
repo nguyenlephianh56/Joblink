@@ -17,6 +17,19 @@ export function getApplicantJobId(page) {
   return /^my-jobs\/([1-9]\d*)\/applicants$/.exec(page)?.[1] ?? null;
 }
 
+export function getProfileTab(page) {
+  return /^profile\/(settings|cv|documents|applications)$/.exec(page)?.[1];
+}
+
+export function getCvRoute(page) {
+  if (page === 'cv') return {};
+  if (page === 'cv/upload') return { upload: true };
+  const create = /^cv\/new(?:\/([a-z]+))?$/.exec(page);
+  if (create) return { create: true, template: create[1] };
+  const edit = /^cv\/(edit|pdf)\/([\w-]{1,40})$/.exec(page);
+  return edit ? { draftId: edit[2], print: edit[1] === 'pdf' } : null;
+}
+
 export function getConversationPeerId(page) {
   const id = Number(/^messages\/([1-9]\d{0,9})$/.exec(page)?.[1]);
   return id > 0 && id <= 4294967295 ? id : null;
