@@ -12,9 +12,10 @@ export function useApiMutation(action, onSuccess, onPermissionError) {
     setPending(true);
     setError(null);
     try {
-      if (body instanceof FormData) await requestApi(action, { method: 'POST', body });
-      else await postJson(action, body);
-      onSuccess();
+      const result = body instanceof FormData
+        ? await requestApi(action, { method: 'POST', body })
+        : await postJson(action, body);
+      onSuccess(result);
     } catch (requestError) {
       if ([401, 403].includes(requestError.status)) onPermissionError();
       else setError(requestError);

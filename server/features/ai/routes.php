@@ -192,13 +192,32 @@ function ai_cv_document(mixed $name): ?array
 function ai_applicant_cv(?int $job_id, int $candidate_id, int $recruiter_id): ?array
 {
     $query = db()->prepare(
-        "SELECT u.cv FROM users u WHERE u.id = ? AND u.role = 'candidate' AND EXISTS (
-            SELECT 1 FROM applications a JOIN jobs j ON j.id = a.job_id
-            WHERE a.user_id = u.id AND j.recruiter_id = ? AND (? IS NULL OR j.id = ?)
-         )"
+        "SELECT a.files, u.cv FROM applications a JOIN jobs j ON j.id = a.job_id JOIN users u ON u.id = a.user_id
+         WHERE u.id = ? AND u.role = 'candidate' AND j.recruiter_id = ? AND (? IS NULL OR j.id = ?)
+         ORDER BY a.files IS NOT NULL DESC, a.created DESC, a.job_id DESC LIMIT 1"
     );
     $query->execute([$candidate_id, $recruiter_id, $job_id, $job_id]);
-    return ai_cv_document($query->fetchColumn());
+    $application = $query->fetch(PDO::FETCH_ASSOC);
+    $cv = application_files_list($application['files'] ?? null)[0] ?? null;
+    return $cv ? ai_submitted_cv($cv) : ai_cv_document($application['cv'] ?? null);
+}
+
+function ai_submitted_cv(array $cv): ?array
+{
+    if ($cv['mime'] === 'application/pdf') {
+        return ai_cv_document($cv['stored']);
+    }
+    $path = application_upload_path($cv['stored']);
+    if (!is_file($path)) return null;
+    if ($cv['mime'] === 'application/json') {
+        $draft = json_decode(file_get_contents($path), true);
+        $sections = $draft['sections'] ?? [];
+        unset($sections['personal']['0']['email'], $sections['personal']['0']['phone'], $sections['personal']['0']['address']);
+        $text = json_encode($sections, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+    } else {
+        $text = application_docx_text($path);
+    }
+    return ai_nonempty_text($text) ? ['type' => 'text', 'text' => $text] : null;
 }
 
 function ai_cv_summary(array $document, string $language): ?array

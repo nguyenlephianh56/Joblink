@@ -67,6 +67,7 @@ CREATE TABLE IF NOT EXISTS `favorites` (
 CREATE TABLE IF NOT EXISTS `applications` (
     `job_id` INT UNSIGNED NOT NULL,
     `user_id` INT UNSIGNED NOT NULL,
+    `files` JSON DEFAULT NULL,
     `created` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (`job_id`, `user_id`),
     KEY `idx_applications_user_id` (`user_id`),

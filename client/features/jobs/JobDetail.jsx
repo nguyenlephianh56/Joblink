@@ -100,8 +100,9 @@ function JobDocuments({ value, text }) {
   );
 }
 
-function JobActions({ jobId, recruiterId, candidateId, viewerRole, text, refreshSession }) {
+function JobActions({ job, candidateId, viewerRole, text, refreshSession }) {
   const chat = useChat();
+  const { id: jobId, recruiter_id: recruiterId } = job;
   const canApply = candidateId !== null;
   if (!canApply && viewerRole !== 'guest') return null;
   const loginStyle = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2 text-center font-semibold';
@@ -110,7 +111,7 @@ function JobActions({ jobId, recruiterId, candidateId, viewerRole, text, refresh
   return (
     <div className="mt-5 grid gap-2.5 border-t border-brand-line pt-5 [&_button]:inline-flex [&_button]:w-full [&_button]:items-center [&_button]:justify-center [&_button]:gap-2">
       {canApply ? (
-        <ApplyButton jobId={jobId} refreshSession={refreshSession} text={text}>{text.applyNow}<HomeIcon name="arrow" size={18} /></ApplyButton>
+        <ApplyButton job={job} candidateId={candidateId} refreshSession={refreshSession} text={text}>{text.applyNow}<HomeIcon name="arrow" size={18} /></ApplyButton>
       ) : (
         <a href="#/login" className={`${loginStyle} bg-brand-blue text-brand-navy hover:bg-brand-blue-hover`}>{text.loginToApply}<HomeIcon name="arrow" size={18} /></a>
       )}
@@ -141,7 +142,7 @@ function JobSidebar({ entry, sections, language, text, candidateId, viewerRole, 
         </dl>
         <JobFacts entry={entry} text={text} language={language} />
         <JobDocuments value={sections.documents} text={text} />
-        <JobActions key={`${candidateId}:${job.id}`} jobId={job.id} recruiterId={job.recruiter_id} candidateId={candidateId} viewerRole={viewerRole} text={text} refreshSession={refreshSession} />
+        <JobActions key={`${candidateId}:${job.id}`} job={job} candidateId={candidateId} viewerRole={viewerRole} text={text} refreshSession={refreshSession} />
       </div>
       <div className={`${cardStyle} flex items-start gap-3 p-5`}>
         <span aria-hidden="true" className="grid size-12 shrink-0 place-items-center rounded-full bg-brand-tint text-sm font-bold text-brand-link">{companyInitials(job.company)}</span>

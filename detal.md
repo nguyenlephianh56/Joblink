@@ -78,7 +78,7 @@ Chữ ký xác thực chính nội dung hiển thị trong bong bóng chat. Khi 
 | `user_avatars` | user_id, image (JPEG), crop (JSON gồm x, y và zoom) |
 | `jobs` | id, recruiter_id, title, company, description, cover_image (tên ảnh tùy chọn), is_demo, status (pending/approved/rejected) |
 | `favorites` | user_id, job_id |
-| `applications` | job_id, user_id |
+| `applications` | job_id, user_id, files (CV và tài liệu đã nộp), created |
 | `messages` | from_id, to_id, text, ts, sig |
 | `login_logs` | username, method (password/face), ok, ip, created |
 
@@ -89,7 +89,7 @@ Chữ ký xác thực chính nội dung hiển thị trong bong bóng chat. Khi 
 | Tài khoản (`auth`) | `register`, `login`, `face_login`, `me`, `update_profile`, `avatar`, `enroll_face`, `logout`, `set_key` |
 | Việc làm (`jobs`) | `jobs`, `my_jobs`, `job_add` |
 | Tin yêu thích (`favorites`) | `fav` |
-| Ứng tuyển (`applications`) | `apply`, `applicants`, `my_applications` |
+| Ứng tuyển (`applications`) | `apply`, `apply_options`, `application_file`, `applicants`, `my_applications` |
 | CV (`cv`) | `upload_cv`, `my_cv` |
 | AI (`ai`) | `summarize_cv`, `suggest_jobs`, `translate`, `translate_draft` |
 | Chat (`chat`) | `users`, `history` |
@@ -188,8 +188,10 @@ Các action vẫn dùng `server/api.php?a=<action>`. API theo vai trò dùng coo
 | `fav` | GET | Ứng viên | `jobs` gồm tin đã duyệt mà ứng viên đã lưu |
 | `fav` | POST | Ứng viên | Gửi `job_id` và `saved` (mặc định `true`; gửi `false` để bỏ lưu). Trả `job_id` và `saved` |
 | `apply` | POST | Ứng viên | Gửi `job_id` của tin đã duyệt. Trả HTTP 201 với `job_id` và `applied: true`. Ứng tuyển trùng trả HTTP 409 |
+| `apply_options` | GET | Ứng viên | Gửi `job_id`. Trả `applied` và `documents` (tên tài liệu và trạng thái `required`) |
+| `application_file` | GET | Ứng viên đã nộp hoặc nhà tuyển dụng sở hữu tin | Gửi `job_id`, `user_id` và `file` (vị trí bắt đầu từ 1). Trả đúng tệp đã lưu trong hồ sơ |
 | `applicants` | GET | Nhà tuyển dụng sở hữu tin | Gửi `job_id` trên URL. `applicants` gồm `user_id`, `username`, `lang`, `created` và `has_cv` (0 hoặc 1) |
-| `my_applications` | GET | Ứng viên | `applications` của tài khoản hiện tại gồm `job_id`, `title`, `company`, `created` và `available` (0 hoặc 1) |
+| `my_applications` | GET | Ứng viên | Trả CV và tài liệu đã gửi cùng thông tin việc làm của tài khoản hiện tại |
 
 `job_add` giới hạn tiêu đề và tên công ty ở 255 ký tự, mô tả ở 65.535 byte. Lưu lại hoặc bỏ lưu lại cùng một tin giữ trạng thái `saved` đã yêu cầu. Mở khóa thủ công cũng đặt lại số lần đăng nhập sai và thời hạn khóa tạm. Admin đang đăng nhập không thể tự khóa mình.
 
@@ -199,7 +201,9 @@ Trang **Việc làm** tìm theo từ khóa và địa điểm trong danh sách t
 
 Danh sách do `jobs`, `my_jobs`, `admin_jobs` và `fav` trả về có thêm `cover_image` và `is_demo`. Giao diện dùng hai trường này để hiển thị ảnh minh họa và nhãn **Tin mẫu**.
 
-Ứng viên lưu tin và nộp đơn từ trang chi tiết. Trang **Tin đã lưu** hiển thị các tin đã lưu còn được duyệt và cho phép bỏ lưu. Nếu server trả HTTP 409 khi nộp đơn, giao diện báo ứng viên đã ứng tuyển trước đó. Nhà tuyển dụng mở **Xem ứng viên** trong **Tin đã đăng** để xem ngày ứng tuyển, ngôn ngữ tài khoản và trạng thái CV của từng ứng viên.
+Ứng viên mở **Ứng tuyển ngay** để dùng CV đã lưu trên web hoặc chọn PDF/DOCX từ máy, đính kèm tài liệu theo tin rồi gửi. Khi gửi `multipart/form-data`, `apply` nhận `job_id` cùng `draft` (bản CV web JSON) hoặc `cv` (tệp). Tài liệu thêm vào `attachments[index]`. Tài liệu có nhãn **Bắt buộc** cần tệp tương ứng, nếu thiếu trả HTTP 422. Mỗi tệp PDF/DOCX tối đa 5 MiB, toàn yêu cầu tối đa 32 MiB.
+
+Hồ sơ được lưu riêng theo từng lần ứng tuyển. Nhà tuyển dụng sở hữu tin mở **Xem ứng viên** để xem CV web hoặc tải các tệp ứng viên đã nộp. Trang **Tin đã lưu** hiển thị các tin còn được duyệt và cho phép bỏ lưu. Nếu server trả HTTP 409 khi nộp đơn, giao diện báo ứng viên đã ứng tuyển trước đó.
 
 ### 7.4 API tải CV
 

@@ -52,11 +52,20 @@ export function loadCvDraft(key) {
     saved = null;
   }
 
+  return normalizeCvDraft(saved);
+}
+
+export function normalizeCvDraft(saved) {
   const portrait = readPortrait(saved?.portrait);
+  const draft = readSubmittedCv(saved);
+  return { ...draft, portrait: portrait && draft.portrait ? { ...portrait, ...draft.portrait } : null };
+}
+
+export function readSubmittedCv(saved) {
   const preview = saved?.portrait?.preview;
   return {
     template: cvTemplates.includes(saved?.template) ? saved.template : cvTemplates[0],
     sections: Object.fromEntries(cvSections.map(({ id, fields }) => [id, readDraftSection(saved?.sections?.[id], fields)])),
-    portrait: portrait && isPortraitJpeg(preview) ? { ...portrait, preview } : null,
+    portrait: isPortraitJpeg(preview) ? { preview } : null,
   };
 }

@@ -5,13 +5,16 @@ export class ApiError extends Error {
   }
 }
 
-export async function requestApi(action, { query, ...options } = {}) {
+export function apiUrl(action, query) {
   // Bản build nằm trong client/dist/, cách API PHP hai cấp thư mục.
   const url = new URL('../../server/api.php', window.location.href);
   for (const [name, value] of new URLSearchParams(query)) url.searchParams.set(name, value);
   url.searchParams.set('a', action);
+  return url;
+}
 
-  const response = await fetch(url, { credentials: 'same-origin', ...options });
+export async function requestApi(action, { query, ...options } = {}) {
+  const response = await fetch(apiUrl(action, query), { credentials: 'same-origin', ...options });
   const data = await response.json().catch((error) => {
     if (response.ok || error.name === 'AbortError') throw error;
     return null;
