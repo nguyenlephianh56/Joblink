@@ -57,7 +57,45 @@ function list_chat_history(): void
     respond(200, ['messages' => $query->fetchAll(PDO::FETCH_ASSOC)]);
 }
 
+function count_unread_system_messages(int $recipient_id): int
+{
+    $query = db()->prepare('SELECT COUNT(*) FROM system_messages WHERE recipient_id = ? AND read_at IS NULL');
+    $query->execute([$recipient_id]);
+    return (int) $query->fetchColumn();
+}
+
+function list_system_messages(): void
+{
+    if (!require_method('GET') || ($user = need('recruiter')) === null) {
+        return;
+    }
+
+    $data = ['unread' => count_unread_system_messages($user['id'])];
+    if (($_GET['history'] ?? null) === '1') {
+        $query = db()->prepare(
+            'SELECT id, job_id, job_title, reason, created, read_at FROM system_messages WHERE recipient_id = ? ORDER BY id DESC'
+        );
+        $query->execute([$user['id']]);
+        $data['messages'] = $query->fetchAll(PDO::FETCH_ASSOC);
+    }
+    respond(200, $data);
+}
+
+function mark_system_messages_read(): void
+{
+    if (!require_method('POST') || ($user = need('recruiter')) === null || ($body = json_body()) === null ||
+        ($through = request_id($body['through_id'] ?? null, 'through_id')) === null) {
+        return;
+    }
+
+    $query = db()->prepare('UPDATE system_messages SET read_at = CURRENT_TIMESTAMP WHERE recipient_id = ? AND id <= ? AND read_at IS NULL');
+    $query->execute([$user['id'], $through]);
+    respond(200, ['unread' => count_unread_system_messages($user['id'])]);
+}
+
 return [
     'users' => 'list_chat_users',
     'history' => 'list_chat_history',
+    'system_messages' => 'list_system_messages',
+    'read_system_messages' => 'mark_system_messages_read',
 ];

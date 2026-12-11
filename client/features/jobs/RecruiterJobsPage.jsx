@@ -10,9 +10,10 @@ function RecruiterJobList({ jobs, text, language }) {
   if (!jobs.length) return <p role="status" className="text-brand-muted">{text.myJobsEmpty}</p>;
 
   return <JobGrid jobs={jobs} text={text} language={language} renderActions={(job) => (
-    <a className="w-fit rounded-sm font-semibold text-brand-link underline-offset-4 hover:underline" href={`#/my-jobs/${job.id}/applicants`}>
-      {text.viewApplicants}
-    </a>
+    <div className="flex flex-wrap gap-x-5 gap-y-2">
+      <a className="rounded-sm font-semibold text-brand-link underline-offset-4 hover:underline" href={`#/my-jobs/${job.id}/applicants`}>{text.viewApplicants}</a>
+      {job.status === 'hidden' && <a className="rounded-sm font-semibold text-brand-link underline-offset-4 hover:underline" href="#/messages/system">{text.chatPage.system}</a>}
+    </div>
   )} />;
 }
 

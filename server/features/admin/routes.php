@@ -18,7 +18,8 @@ function admin_overview(): void
                       COUNT(CASE WHEN locked = 1 THEN 1 END) AS locked_count FROM users) accounts
          CROSS JOIN (SELECT COUNT(*) AS job_count, COUNT(CASE WHEN status = 'pending' THEN 1 END) AS pending_count,
                             COUNT(CASE WHEN status = 'approved' THEN 1 END) AS approved_count,
-                            COUNT(CASE WHEN status = 'rejected' THEN 1 END) AS rejected_count FROM jobs) postings
+                            COUNT(CASE WHEN status = 'rejected' THEN 1 END) AS rejected_count,
+                            COUNT(CASE WHEN status = 'hidden' THEN 1 END) AS hidden_count FROM jobs) postings
          CROSS JOIN (SELECT COUNT(*) AS application_count FROM applications) submissions
          CROSS JOIN (SELECT COUNT(DISTINCT from_id) AS report_count FROM messages WHERE violation_number > ?) reports
          CROSS JOIN (SELECT COUNT(CASE WHEN ok = 1 THEN 1 END) AS successful_logins,
@@ -36,9 +37,9 @@ function admin_list_jobs(): void
     }
 
     $query = db()->prepare(
-        'SELECT j.id, j.recruiter_id, u.username AS recruiter_username, j.title, j.company,
+        "SELECT j.id, j.recruiter_id, u.username AS recruiter_username, j.title, j.company,
                 j.description, j.cover_image, j.is_demo, j.status, j.created
-         FROM jobs j JOIN users u ON u.id = j.recruiter_id ORDER BY j.id DESC'
+         FROM jobs j JOIN users u ON u.id = j.recruiter_id WHERE j.status <> 'hidden' ORDER BY j.id DESC"
     );
     $query->execute();
     respond(200, ['jobs' => $query->fetchAll(PDO::FETCH_ASSOC)]);
@@ -60,20 +61,87 @@ function admin_change_job_status(): void
         return;
     }
 
-    $update = db()->prepare('UPDATE jobs SET status = ? WHERE id = ?');
+    $update = db()->prepare("UPDATE jobs SET status = ? WHERE id = ? AND status <> 'hidden'");
     $update->execute([$status, $job_id]);
-    if ($update->rowCount() === 0 && !admin_job_exists($job_id)) {
-        respond(404, ['error' => 'Không tìm thấy tin tuyển dụng.']);
-        return;
+    if ($update->rowCount() === 0) {
+        $query = db()->prepare('SELECT status FROM jobs WHERE id = ?');
+        $query->execute([$job_id]);
+        $current = $query->fetchColumn();
+        if ($current !== $status) {
+            respond($current === false ? 404 : 409, ['error' => $current === false
+                ? 'Không tìm thấy tin tuyển dụng.' : 'Trạng thái tin đã thay đổi. Vui lòng tải lại danh sách.']);
+            return;
+        }
     }
     respond(200, ['job_id' => $job_id, 'status' => $status]);
 }
 
-function admin_job_exists(int $job_id): bool
+function admin_list_postings(): void
 {
-    $query = db()->prepare('SELECT 1 FROM jobs WHERE id = ?');
+    if (!require_method('GET') || need('admin') === null) {
+        return;
+    }
+
+    $query = db()->prepare(
+        "SELECT j.id, j.recruiter_id, u.username AS recruiter_username, j.title, j.company, j.description,
+                j.cover_image, j.is_demo, j.status, j.created, notice.reason AS hidden_reason, notice.created AS hidden_at
+         FROM jobs j JOIN users u ON u.id = j.recruiter_id
+         LEFT JOIN system_messages notice ON j.status = 'hidden' AND notice.id = (
+             SELECT id FROM system_messages WHERE job_id = j.id ORDER BY id DESC LIMIT 1
+         )
+         WHERE j.status IN ('approved', 'hidden') ORDER BY j.id DESC"
+    );
+    $query->execute();
+    respond(200, ['jobs' => $query->fetchAll(PDO::FETCH_ASSOC)]);
+}
+
+function update_posting_visibility(PDO $db, int $job_id, bool $hidden, string $reason): int
+{
+    $query = $db->prepare('SELECT recruiter_id, title, status FROM jobs WHERE id = ? FOR UPDATE');
     $query->execute([$job_id]);
-    return $query->fetchColumn() !== false;
+    $job = $query->fetch(PDO::FETCH_ASSOC);
+    if (!$job) return 404;
+
+    $status = $hidden ? 'hidden' : 'approved';
+    if ($job['status'] === $status) return 200;
+    if (!in_array($job['status'], ['approved', 'hidden'], true)) return 409;
+
+    $update = $db->prepare('UPDATE jobs SET status = ? WHERE id = ?');
+    $update->execute([$status, $job_id]);
+    if ($hidden) {
+        $message = $db->prepare('INSERT INTO system_messages (recipient_id, job_id, job_title, reason) VALUES (?, ?, ?, ?)');
+        $message->execute([$job['recruiter_id'], $job_id, $job['title'], $reason]);
+    }
+    return 200;
+}
+
+function admin_change_posting_visibility(): void
+{
+    if (!require_method('POST') || need('admin') === null || ($body = json_body()) === null ||
+        ($job_id = request_id($body['job_id'] ?? null, 'job_id')) === null) {
+        return;
+    }
+    $hidden = $body['hidden'] ?? null;
+    $reason = is_string($body['reason'] ?? null) ? trim($body['reason']) : '';
+    if (!is_bool($hidden) || ($hidden && (preg_match('/\S/u', $reason) !== 1 || mb_strlen($reason, 'UTF-8') > 1000))) {
+        respond(400, ['error' => 'Tin bị ẩn cần lý do từ 1 đến 1.000 ký tự.']);
+        return;
+    }
+
+    $db = db();
+    $db->beginTransaction();
+    try {
+        $result = update_posting_visibility($db, $job_id, $hidden, $reason);
+        $db->commit();
+    } catch (Throwable $error) {
+        $db->rollBack();
+        throw $error;
+    }
+    if ($result !== 200) {
+        respond($result, ['error' => $result === 404 ? 'Không tìm thấy tin tuyển dụng.' : 'Chỉ quản lý hiển thị cho tin đã duyệt.']);
+        return;
+    }
+    respond(200, ['job_id' => $job_id, 'status' => $hidden ? 'hidden' : 'approved']);
 }
 
 function admin_list_users(): void
@@ -180,7 +248,9 @@ function admin_list_chat_violations(): void
 return [
     'admin_overview' => 'admin_overview',
     'admin_jobs' => 'admin_list_jobs',
+    'admin_postings' => 'admin_list_postings',
     'job_status' => 'admin_change_job_status',
+    'job_visibility' => 'admin_change_posting_visibility',
     'admin_users' => 'admin_list_users',
     'admin_lock' => 'admin_lock_user',
     'admin_logs' => 'admin_list_login_logs',

@@ -84,6 +84,12 @@ export function AdminJobCard({ job, text, language, children }) {
           </div>
           <div className="text-sm sm:col-span-2 lg:col-span-1">{children}</div>
         </div>
+        {job.hidden_reason && (
+          <div className="mt-3 rounded-xl bg-brand-background px-4 py-3 text-sm text-brand-muted">
+            <p className="font-semibold text-brand-navy">{text.adminDashboard.visibility.reason} · <ServerTime value={job.hidden_at} language={language} showTime /></p>
+            <p className="mt-1 wrap-anywhere whitespace-pre-wrap">{job.hidden_reason}</p>
+          </div>
+        )}
         <details className="group mt-3 border-t border-brand-line">
           <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-sm text-sm font-semibold text-brand-link hover:underline [&::-webkit-details-marker]:hidden">
             {text.jobDescription}

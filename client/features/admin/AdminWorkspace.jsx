@@ -7,9 +7,11 @@ import { WorkspaceTabs } from '../auth/ProfileTabs.jsx';
 import { useChat } from '../chat/ChatProvider.jsx';
 import HomeIcon from '../jobs/HomeIcon.jsx';
 import { AdminChatReportsPage, AdminLogsPage, AdminUsersPage, JobReviewPage } from './AdminPages.jsx';
+import JobManagementPage from './JobManagementPage.jsx';
 
 const panels = {
   'admin/jobs': JobReviewPage,
+  'admin/postings': JobManagementPage,
   'admin/users': AdminUsersPage,
   'admin/chat-reports': AdminChatReportsPage,
   'admin/logs': AdminLogsPage,
@@ -97,8 +99,9 @@ function AdminOverview({ stats, text, language }) {
             [text.pending, stats.pending_count, 'bg-[#d7ae61]'],
             [text.approved, stats.approved_count, 'bg-brand-blue'],
             [text.rejected, stats.rejected_count, 'bg-rose-300'],
+            [text.hidden, stats.hidden_count, 'bg-slate-400'],
           ]} />
-          <ManagementLink page="admin/jobs" title={text['admin/jobs']} />
+          <ManagementLink page="admin/postings" title={text['admin/postings']} />
         </DashboardCard>
         <DashboardCard title={copy.accounts} icon="people">
           <StatisticsList numbers={numbers} rows={[
@@ -135,11 +138,15 @@ export default function AdminWorkspace({ page, text, language, currentUserId, re
   const { data: stats } = query;
   const copy = text.adminDashboard;
   const review = page === 'admin/jobs';
+  const postings = page === 'admin/postings';
   let heading = copy.heading;
   let counts = [[text['admin/users'], stats?.user_count], [text.pending, stats?.pending_count, true], [copy.applications, stats?.application_count]];
   if (review) {
     heading = text.reviewHeading;
     counts = [[text.pending, stats?.pending_count, true], [text.approved, stats?.approved_count], [text.rejected, stats?.rejected_count]];
+  } else if (postings) {
+    heading = copy.visibility.heading;
+    counts = [[copy.total, stats && stats.approved_count + stats.hidden_count], [copy.visibility.visible, stats?.approved_count], [text.hidden, stats?.hidden_count, true]];
   }
   const tabs = adminPages.map((target) => [target, target === 'admin' ? copy.overview : text[target], `#/${target}`]);
   const Panel = panels[page];

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-export const adminPages = ['admin', 'admin/jobs', 'admin/users', 'admin/chat-reports', 'admin/logs'];
+export const adminPages = ['admin', 'admin/jobs', 'admin/postings', 'admin/users', 'admin/chat-reports', 'admin/logs'];
 
 export const rolePages = {
   guest: ['jobs', 'login'],
@@ -33,6 +33,7 @@ export function getCvRoute(page) {
 }
 
 export function getConversationPeerId(page) {
+  if (page === 'messages/system') return 'system';
   const id = Number(/^messages\/([1-9]\d{0,9})$/.exec(page)?.[1]);
   return id > 0 && id <= 4294967295 ? id : null;
 }

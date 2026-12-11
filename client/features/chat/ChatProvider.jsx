@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useEffectEvent, useR
 import { ApiError, requestApi } from '../../shared/api.js';
 import { isChatTextValid, signChatMessage } from './chatCrypto.js';
 import { connectChat } from './connectChat.js';
+import { useSystemMessages } from './useSystemMessages.js';
 
 const ChatContext = createContext(null);
 const closedWidget = { open: false, peerId: null };
@@ -47,6 +48,7 @@ export function ChatProvider({ userId, role, isFullPage, peerId, refreshSession,
   const unsent = useRef(new Map());
   const activePeer = isFullPage ? peerId : widget.peerId;
   const notifySessionChange = useEffectEvent(refreshSession);
+  const systemInbox = useSystemMessages(Boolean(userId && role === 'recruiter'), activePeer === 'system', refreshSession);
 
   const addMessages = useCallback((id, incoming) => {
     setMessages((current) => ({ ...current, [id]: mergeMessages(current[id] ?? emptyMessages, incoming) }));
@@ -114,7 +116,7 @@ export function ChatProvider({ userId, role, isFullPage, peerId, refreshSession,
   }, [isFullPage]);
 
   useEffect(() => {
-    if (!activePeer) return;
+    if (!activePeer || activePeer === 'system') return;
     function markRead() {
       if (!document.hidden) setUnread((current) => current[activePeer] ? { ...current, [activePeer]: 0 } : current);
     }
@@ -164,7 +166,7 @@ export function ChatProvider({ userId, role, isFullPage, peerId, refreshSession,
   }
 
   const value = userId ? {
-    userId, role, widget, peers, online, typing, messages, unread, status, publicKey, cvSummaries,
+    userId, role, widget, peers, online, typing, messages, unread, status, publicKey, cvSummaries, systemInbox,
     updateCvSummary: (id, summary) => setCvSummaries((current) => ({ ...current, [id]: summary })),
     openWidget: (id = null) => setWidget({ open: true, peerId: id }),
     closeWidget: () => setWidget(closedWidget),

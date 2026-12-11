@@ -5,6 +5,7 @@ const statusStyles = {
   pending: 'bg-amber-50 text-amber-900',
   approved: 'bg-emerald-50 text-emerald-900',
   rejected: 'bg-rose-50 text-rose-900',
+  hidden: 'bg-slate-100 text-slate-700',
 };
 
 export function JobStatusBadge({ status, text }) {

@@ -77,11 +77,12 @@ Chữ ký xác thực chính nội dung hiển thị trong bong bóng chat. Khi 
 |---|---|
 | `users` | id, username, full_name, birth_date, email, phone, pass (bcrypt), role, lang, face (JSON 128 số), pubkey, cv, fails, locked_until, locked |
 | `user_avatars` | user_id, image (JPEG), crop (JSON gồm x, y và zoom) |
-| `jobs` | id, recruiter_id, title, company, description, cover_image (tên ảnh tùy chọn), is_demo, status (pending/approved/rejected) |
+| `jobs` | id, recruiter_id, title, company, description, cover_image (tên ảnh tùy chọn), is_demo, status (pending/approved/rejected/hidden) |
 | `favorites` | user_id, job_id, saved_at (thời điểm lưu, có thể trống với tin đã lưu trước migration) |
 | `applications` | job_id, user_id, files (CV và tài liệu đã nộp), review_status, interview_at, interview_format, created |
 | `profile_documents` | id, user_id, category, name, stored, mime, url, size, created |
 | `messages` | from_id, to_id, text, ts, sig, recalled, violation_number |
+| `system_messages` | recipient_id, job_id, job_title, reason, created, read_at |
 | `login_logs` | username, method (password/face), ok, ip, created |
 
 ## 6. Các API (`api.php?a=...`)
@@ -94,8 +95,8 @@ Chữ ký xác thực chính nội dung hiển thị trong bong bóng chat. Khi 
 | Ứng tuyển (`applications`) | `apply`, `apply_options`, `application_file`, `applicants`, `my_applications`, `review_application` |
 | CV và tài liệu (`cv`) | `upload_cv`, `my_cv`, `my_cv_file`, `remove_cv`, `profile_documents`, `profile_document`, `remove_document` |
 | AI (`ai`) | `summarize_cv`, `suggest_jobs`, `translate`, `translate_draft`, `moderate_chat` (nội bộ) |
-| Chat (`chat`) | `users`, `history` |
-| Quản trị (`admin`) | `admin_overview`, `admin_jobs`, `job_status`, `admin_users`, `admin_lock`, `admin_logs`, `admin_chat_reports`, `admin_chat_violations` |
+| Chat (`chat`) | `users`, `history`, `system_messages`, `read_system_messages` |
+| Quản trị (`admin`) | `admin_overview`, `admin_jobs`, `job_status`, `admin_postings`, `job_visibility`, `admin_users`, `admin_lock`, `admin_logs`, `admin_chat_reports`, `admin_chat_violations` |
 
 Action yêu cầu đăng nhập hoặc vai trò gọi `need(...)` trước khi xử lý. Đăng ký, đăng nhập và xem tin đã duyệt là các action công khai.
 
@@ -183,7 +184,9 @@ Các action vẫn dùng `server/api.php?a=<action>`. API theo vai trò dùng coo
 | `my_jobs` | GET | Nhà tuyển dụng | `jobs` gồm các tin do tài khoản này đăng |
 | `job_add` | POST | Nhà tuyển dụng | Gửi `title`, `company`, `description`. Trả HTTP 201 với `job_id` và `status` là `pending` |
 | `admin_overview` | GET | Admin | `stats` gồm số tài khoản theo vai trò, tài khoản khóa thủ công, tin theo trạng thái, hồ sơ ứng tuyển, tài khoản bị báo cáo và lượt đăng nhập trong 7 ngày qua |
-| `admin_jobs` | GET | Admin | `jobs` gồm tin ở mọi trạng thái và `recruiter_username` |
+| `admin_jobs` | GET | Admin | `jobs` gồm tin chờ duyệt, đã duyệt và đã từ chối cùng `recruiter_username` |
+| `admin_postings` | GET | Admin | Danh sách tin đang hiển thị và tin đã ẩn. Tin đã ẩn có thêm lý do và thời điểm ẩn |
+| `job_visibility` | POST | Admin | Gửi `job_id`, `hidden` và `reason` từ 1 đến 1.000 ký tự khi ẩn. Trả trạng thái `hidden` hoặc `approved` |
 | `job_status` | POST | Admin | Gửi `job_id` và `status` (`approved` hoặc `rejected`). Trả trạng thái sau khi cập nhật |
 | `admin_users` | GET | Admin | `users` gồm tên đăng nhập, họ và tên, vai trò, ngôn ngữ và trạng thái khóa |
 | `admin_lock` | POST | Admin | Gửi `user_id` và `locked` (`true`, `false`, `1` hoặc `0`). Trả `user_id` và `locked` |
@@ -203,7 +206,9 @@ API cần đăng nhập trả HTTP 401 khi phiên thiếu hoặc hết hiệu l�
 
 Trang **Việc làm** tìm theo từ khóa và địa điểm trong danh sách tin đã duyệt. Bộ lọc và thông tin trên thẻ dùng các trường có trong mô tả tin. Trang hiện sáu kết quả đầu tiên và cho phép xem thêm. Tuyến `#/jobs/<id>` mở chi tiết của một tin trong danh sách đó. Nhà tuyển dụng gửi tin từ **Đăng tin** và theo dõi kết quả trong **Tin đã đăng**.
 
-Trang **Quản lý** (`#/admin`) có các tab **Tổng quan**, **Duyệt tin**, **Tài khoản**, **Vi phạm chat** và **Nhật ký**. Tổng quan hiển thị số liệu hệ thống. Tab **Tài khoản** lọc theo vai trò và tìm theo họ tên hoặc tên đăng nhập. Các đường dẫn quản trị mở trực tiếp tab tương ứng.
+Trang **Quản lý** (`#/admin`) có các tab **Tổng quan**, **Duyệt tin**, **Tin hiện có**, **Tài khoản**, **Vi phạm chat** và **Nhật ký**. Tổng quan hiển thị số liệu hệ thống. Tab **Tài khoản** lọc theo vai trò và tìm theo họ tên hoặc tên đăng nhập. Các đường dẫn quản trị mở trực tiếp tab tương ứng.
+
+Admin có thể ẩn tin đã duyệt tại **Tin hiện có** và nhập lý do. Hệ thống lưu trạng thái tin và thông báo cho nhà tuyển dụng trong cùng một giao dịch. Tin đã ẩn ngừng xuất hiện trên trang việc làm, tin đã lưu và gợi ý việc làm. Hồ sơ đã nộp vẫn xem được. Admin có thể hiện lại tin từ danh sách **Đã ẩn**.
 
 Danh sách do `jobs`, `my_jobs`, `admin_jobs` và `fav` trả về có thêm `cover_image` và `is_demo`. Giao diện dùng hai trường này để hiển thị ảnh minh họa và nhãn **Tin mẫu**.
 
@@ -234,8 +239,12 @@ Mỗi ứng viên có một CV hiện hành, tải lên qua **Tạo CV → Tải
 | `set_key` | POST | Gửi `pubkey` là khóa công khai ECDSA P-256 xuất dạng SPKI, mã hóa base64url không đệm. Trả `ok: true` |
 | `users` | GET | Trả `users` gồm tài khoản thuộc vai trò khác và chưa bị khóa, `pubkey` của từng tài khoản, `socket_token` và `socket_expires` (Unix giây) |
 | `history` | GET | Gửi `user_id` trên URL. Trả `messages` của đúng hai người, theo thứ tự lưu |
+| `system_messages` | GET | Trả số tin hệ thống chưa đọc của nhà tuyển dụng. Thêm `history=1` để xem nội dung |
+| `read_system_messages` | POST | Gửi `through_id` là mã tin mới nhất đã mở. Đánh dấu các tin thuộc tài khoản đến mã đó là đã đọc |
 
 Ba API dùng cookie phiên của ứng viên, nhà tuyển dụng hoặc quản trị viên. Các tài khoản thuộc vai trò khác nhau có thể nhắn trực tiếp. Lịch sử chỉ mở cho người tham gia cuộc trò chuyện. Kết nối Socket.IO tới `http://127.0.0.1:3000` với `auth: { token: socket_token }`. Token hết hạn sau 5 phút. Khi hết hạn, client lấy token mới từ `users` rồi kết nối lại. Khi đăng xuất, client ngắt kết nối chat.
+
+Nhà tuyển dụng mở **Tin nhắn → Hệ thống JobLink** để xem tên tin bị ẩn và lý do. Thông báo được lưu khi người nhận ngoại tuyến. Trình duyệt cập nhật hộp thư mỗi 10 giây khi trang đang hiển thị và lấy nội dung ngay khi mở hộp thư.
 
 | Sự kiện | Dữ liệu |
 |---|---|

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import HomeIcon from '../jobs/HomeIcon.jsx';
 import ChatConversation, { ChatAvatar, ChatConnectionNotice, chatIconButton, chatMessageText, ChatTime } from './ChatConversation.jsx';
 import { useChat } from './ChatProvider.jsx';
+import SystemConversation, { SystemContact } from './SystemMessages.jsx';
 
 function contactName(value) {
   return value.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '').replaceAll('đ', 'd');
@@ -33,10 +34,11 @@ function ContactRow({ peer, selected, text, language, onSelect }) {
 }
 
 function ContactList({ selected, text, language, onSelect, onClose, className = '' }) {
-  const { peers, messages, status } = useChat();
+  const { peers, messages, status, role } = useChat();
   const [search, setSearch] = useState('');
   const copy = text.chatPage;
   const query = contactName(search.trim());
+  const showSystem = role === 'recruiter' && contactName(copy.system).includes(query);
   const results = peers?.filter((peer) => contactName(peer.username).includes(query)) ?? [];
   results.sort((left, right) => (messages[right.id]?.at(-1)?.ts ?? 0) - (messages[left.id]?.at(-1)?.ts ?? 0));
   const Title = onClose ? 'h2' : 'h1';
@@ -52,8 +54,9 @@ function ContactList({ selected, text, language, onSelect, onClose, className = 
         <input type="search" aria-label={copy.search} placeholder={copy.search} value={search} onChange={(event) => setSearch(event.target.value)} className="w-full min-w-0 rounded-sm py-2 text-sm text-brand-navy placeholder:text-brand-muted" />
       </label>
       {!peers && <div className="px-4 py-3"><ChatConnectionNotice text={text} /></div>}
-      {peers && results.length === 0 && <p role="status" className="px-5 py-4 text-sm text-brand-muted">{query ? copy.noResults : copy.noPeers}</p>}
+      {peers && !showSystem && results.length === 0 && <p role="status" className="px-5 py-4 text-sm text-brand-muted">{query ? copy.noResults : copy.noPeers}</p>}
       <ul className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+        {showSystem && <SystemContact selected={selected === 'system'} text={text} onSelect={onSelect} />}
         {results.map((peer) => <ContactRow key={peer.id} peer={peer} selected={peer.id === selected} text={text} language={language} onSelect={onSelect} />)}
       </ul>
       {peers && status !== 'ready' && !selected && <div className="px-4 pb-4"><ChatConnectionNotice text={text} /></div>}
@@ -67,12 +70,13 @@ function ContactList({ selected, text, language, onSelect, onClose, className = 
 }
 
 function OpenConversation({ peerId, text, language, back, close }) {
-  const { peers, status } = useChat();
+  const { peers, status, role } = useChat();
+  if (peerId === 'system' && role === 'recruiter') return <SystemConversation text={text} language={language} back={back} close={close} />;
   const peer = peers?.find(({ id }) => id === peerId);
   if (peer) return <ChatConversation key={peerId} peer={peer} text={text} language={language} back={back} close={close} />;
 
   return (
-    <div className="relative grid min-h-0 flex-1 place-items-center bg-[#fbfdff] p-6">
+    <div className="relative grid min-h-0 flex-1 place-items-center bg-brand-background p-6">
       {peerId && <button type="button" onClick={back} aria-label={text.chatPage.back} className={`${chatIconButton} absolute top-3 left-3`}><span className="rotate-180"><HomeIcon name="arrow" /></span></button>}
       {close && <button type="button" onClick={close} aria-label={text.chatPage.close} className={`${chatIconButton} absolute top-3 right-3`}><HomeIcon name="close" /></button>}
       <div className="grid max-w-xs justify-items-center gap-3 text-center text-sm text-brand-muted">
@@ -110,8 +114,8 @@ export function ChatWidget({ text, language }) {
   }, [open]);
 
   if (!chat) return null;
-  const { widget, unread, openWidget, closeWidget } = chat;
-  const count = Object.values(unread).reduce((total, current) => total + current, 0);
+  const { widget, unread, systemInbox, openWidget, closeWidget } = chat;
+  const count = Object.values(unread).reduce((total, current) => total + current, systemInbox.unread);
   if (!open) return (
     <button ref={launcher} type="button" aria-label={`${text.chatPage.open}${count ? ` (${count} ${text.chatPage.unread})` : ''}`} onClick={() => openWidget()}
       className="fixed right-4 bottom-4 z-40 grid size-15 cursor-pointer place-items-center rounded-full bg-brand-blue text-brand-navy shadow-[0_12px_30px_rgba(38,110,160,.35)] transition-transform hover:-translate-y-1 motion-reduce:transform-none sm:right-7 sm:bottom-7">

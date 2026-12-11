@@ -1,5 +1,6 @@
 export const chatMessages = {
   vi: {
+    system: 'Hệ thống JobLink', systemHidden: 'Tin tuyển dụng đã bị ẩn', systemEmpty: 'Chưa có tin nhắn từ hệ thống.',
     search: 'Tìm người trò chuyện', open: 'Mở tin nhắn', close: 'Đóng tin nhắn',
     back: 'Về danh sách tin nhắn', seeAll: 'Xem tất cả tin nhắn',
     select: 'Chọn một người để trò chuyện', noPeers: 'Chưa có người để trò chuyện.',
@@ -42,6 +43,7 @@ export const chatMessages = {
     education: 'Học vấn', skills: 'Kỹ năng', experience: 'Kinh nghiệm', noCvInformation: 'CV chưa có thông tin này.',
   },
   en: {
+    system: 'JobLink system', systemHidden: 'Posting hidden', systemEmpty: 'No system messages yet.',
     search: 'Find someone to message', open: 'Open messages', close: 'Close messages',
     back: 'Back to conversations', seeAll: 'View all messages',
     select: 'Choose someone to chat with', noPeers: 'There is no one to message yet.',
@@ -84,6 +86,7 @@ export const chatMessages = {
     education: 'Education', skills: 'Skills', experience: 'Experience', noCvInformation: 'The CV has no information for this section.',
   },
   ja: {
+    system: 'JobLink システム', systemHidden: '求人が非表示になりました', systemEmpty: 'システムメッセージはまだありません。',
     search: '相手を検索', open: 'メッセージを開く', close: 'メッセージを閉じる',
     back: '会話一覧に戻る', seeAll: 'すべてのメッセージを見る',
     select: '会話する相手を選んでください', noPeers: 'メッセージを送れる相手がまだいません。',
@@ -126,6 +129,7 @@ export const chatMessages = {
     education: '学歴', skills: 'スキル', experience: '職務経験', noCvInformation: '履歴書に該当する情報がありません。',
   },
   ko: {
+    system: 'JobLink 시스템', systemHidden: '채용 공고가 숨겨졌습니다', systemEmpty: '아직 시스템 메시지가 없습니다.',
     search: '대화 상대 찾기', open: '메시지 열기', close: '메시지 닫기',
     back: '대화 목록으로 돌아가기', seeAll: '모든 메시지 보기',
     select: '대화할 사람을 선택해 주세요', noPeers: '아직 메시지를 보낼 상대가 없습니다.',
