@@ -39,7 +39,7 @@ Website tìm việc làm trực tuyến. Ứng viên và nhà tuyển dụng cha
 - Khóa hoặc mở khóa người dùng
 - Xem nhật ký đăng nhập
 
-Admin được tạo sẵn trong `database.sql` (`admin` / `admin123`), không đăng ký được từ giao diện.
+Admin được tạo sẵn trong `database.sql` (`admin` / `admin123`). Quản trị viên có thể xác nhận cấp vai trò admin cho tài khoản ứng viên hoặc nhà tuyển dụng trong tab **Tài khoản**. Đăng ký công khai hỗ trợ vai trò ứng viên và nhà tuyển dụng.
 
 ## 4. Chức năng chính
 
@@ -96,7 +96,7 @@ Chữ ký xác thực chính nội dung hiển thị trong bong bóng chat. Khi 
 | CV và tài liệu (`cv`) | `upload_cv`, `my_cv`, `my_cv_file`, `remove_cv`, `profile_documents`, `profile_document`, `remove_document` |
 | AI (`ai`) | `summarize_cv`, `suggest_jobs`, `translate`, `translate_draft`, `moderate_chat` (nội bộ) |
 | Chat (`chat`) | `users`, `history`, `system_messages`, `read_system_messages` |
-| Quản trị (`admin`) | `admin_overview`, `admin_jobs`, `job_status`, `admin_postings`, `job_visibility`, `admin_users`, `admin_lock`, `admin_logs`, `admin_chat_reports`, `admin_chat_violations` |
+| Quản trị (`admin`) | `admin_overview`, `admin_jobs`, `job_status`, `admin_postings`, `job_visibility`, `admin_users`, `admin_grant_role`, `admin_lock`, `admin_logs`, `admin_chat_reports`, `admin_chat_violations` |
 
 Action yêu cầu đăng nhập hoặc vai trò gọi `need(...)` trước khi xử lý. Đăng ký, đăng nhập và xem tin đã duyệt là các action công khai.
 
@@ -189,6 +189,7 @@ Các action vẫn dùng `server/api.php?a=<action>`. API theo vai trò dùng coo
 | `job_visibility` | POST | Admin | Gửi `job_id`, `hidden` và `reason` từ 1 đến 1.000 ký tự khi ẩn. Trả trạng thái `hidden` hoặc `approved` |
 | `job_status` | POST | Admin | Gửi `job_id` và `status` (`approved` hoặc `rejected`). Trả trạng thái sau khi cập nhật |
 | `admin_users` | GET | Admin | `users` gồm tên đăng nhập, họ và tên, vai trò, ngôn ngữ và trạng thái khóa |
+| `admin_grant_role` | POST | Admin | Gửi `user_id` để chuyển tài khoản sang vai trò `admin`. Trả `user_id` và `role` |
 | `admin_lock` | POST | Admin | Gửi `user_id` và `locked` (`true`, `false`, `1` hoặc `0`). Trả `user_id` và `locked` |
 | `admin_logs` | GET | Admin | `logs` gồm nhật ký đăng nhập mới nhất trước |
 | `fav` | GET | Ứng viên | `jobs` gồm tin đã duyệt mà ứng viên đã lưu và `saved_at`, sắp xếp theo thời điểm lưu mới nhất |
@@ -239,12 +240,12 @@ Mỗi ứng viên có một CV hiện hành, tải lên qua **Tạo CV → Tải
 | `set_key` | POST | Gửi `pubkey` là khóa công khai ECDSA P-256 xuất dạng SPKI, mã hóa base64url không đệm. Trả `ok: true` |
 | `users` | GET | Trả `users` gồm tài khoản thuộc vai trò khác và chưa bị khóa, `pubkey` của từng tài khoản, `socket_token` và `socket_expires` (Unix giây) |
 | `history` | GET | Gửi `user_id` trên URL. Trả `messages` của đúng hai người, theo thứ tự lưu |
-| `system_messages` | GET | Trả số tin hệ thống chưa đọc của nhà tuyển dụng. Thêm `history=1` để xem nội dung |
+| `system_messages` | GET | Trả số tin hệ thống chưa đọc của nhà tuyển dụng hoặc admin. Thêm `history=1` để xem nội dung |
 | `read_system_messages` | POST | Gửi `through_id` là mã tin mới nhất đã mở. Đánh dấu các tin thuộc tài khoản đến mã đó là đã đọc |
 
 Ba API dùng cookie phiên của ứng viên, nhà tuyển dụng hoặc quản trị viên. Các tài khoản thuộc vai trò khác nhau có thể nhắn trực tiếp. Lịch sử chỉ mở cho người tham gia cuộc trò chuyện. Kết nối Socket.IO tới `http://127.0.0.1:3000` với `auth: { token: socket_token }`. Token hết hạn sau 5 phút. Khi hết hạn, client lấy token mới từ `users` rồi kết nối lại. Khi đăng xuất, client ngắt kết nối chat.
 
-Nhà tuyển dụng mở **Tin nhắn → Hệ thống JobLink** để xem tên tin bị ẩn và lý do. Thông báo được lưu khi người nhận ngoại tuyến. Trình duyệt cập nhật hộp thư mỗi 10 giây khi trang đang hiển thị và lấy nội dung ngay khi mở hộp thư.
+Nhà tuyển dụng mở **Tin nhắn → Hệ thống JobLink** để xem tên tin bị ẩn và lý do. Thông báo được lưu khi người nhận ngoại tuyến. Sau khi được cấp quyền admin, tài khoản vẫn đọc được các thông báo đã gửi cho mình. Trình duyệt cập nhật hộp thư mỗi 10 giây khi trang đang hiển thị và lấy nội dung ngay khi mở hộp thư.
 
 | Sự kiện | Dữ liệu |
 |---|---|

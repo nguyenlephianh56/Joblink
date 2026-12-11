@@ -66,7 +66,7 @@ function count_unread_system_messages(int $recipient_id): int
 
 function list_system_messages(): void
 {
-    if (!require_method('GET') || ($user = need('recruiter')) === null) {
+    if (!require_method('GET') || ($user = need('recruiter', 'admin')) === null) {
         return;
     }
 
@@ -83,7 +83,7 @@ function list_system_messages(): void
 
 function mark_system_messages_read(): void
 {
-    if (!require_method('POST') || ($user = need('recruiter')) === null || ($body = json_body()) === null ||
+    if (!require_method('POST') || ($user = need('recruiter', 'admin')) === null || ($body = json_body()) === null ||
         ($through = request_id($body['through_id'] ?? null, 'through_id')) === null) {
         return;
     }

@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useMemo, useState } from 'react';
+import { useEffect, useEffectEvent, useId, useMemo, useRef, useState } from 'react';
 import { selectList } from '../../shared/api.js';
 import { Button } from '../../shared/FormControls.jsx';
 import QueryResult from '../../shared/QueryResult.jsx';
@@ -142,17 +142,20 @@ export function JobReviewPage({ text, language, refreshSession, onChange }) {
   );
 }
 
-function UserActions({ account, currentUserId, mutation, text, locked }) {
+function UserActions({ account, currentUserId, mutation, text, locked, onGrant }) {
   if (String(account.id) === String(currentUserId)) return <span className="text-brand-muted">{text.currentAccount}</span>;
   return (
     <div className="flex flex-wrap gap-2" aria-busy={mutation.pending}>
+      {onGrant && account.role !== 'admin' && (
+        <Button secondary aria-haspopup="dialog" disabled={mutation.pending} onClick={() => onGrant(account)}>{text.adminDashboard.promotion.action}</Button>
+      )}
       {!locked && <Button secondary disabled={mutation.pending} onClick={() => mutation.submit({ user_id: account.id, locked: true })}>{text.lockAccount}</Button>}
       {(locked || account.locked_until) && <Button secondary disabled={mutation.pending} onClick={() => mutation.submit({ user_id: account.id, locked: false })}>{text.unlockAccount}</Button>}
     </div>
   );
 }
 
-function AccountRow({ account, currentUserId, mutation, text, language }) {
+function AccountRow({ account, currentUserId, mutation, text, language, onGrant }) {
   const locked = Number(account.locked) === 1;
   return (
     <tr>
@@ -167,7 +170,7 @@ function AccountRow({ account, currentUserId, mutation, text, language }) {
           <p className="mt-1 text-brand-muted">{text.lockedUntil} <ServerTime value={account.locked_until} language={language} showTime /></p>
         )}
       </td>
-      <td><UserActions account={account} currentUserId={currentUserId} mutation={mutation} text={text} locked={locked} /></td>
+      <td><UserActions account={account} currentUserId={currentUserId} mutation={mutation} text={text} locked={locked} onGrant={onGrant} /></td>
     </tr>
   );
 }
@@ -189,27 +192,81 @@ function AccountFilters({ keyword, role, onSearch, onRole, text }) {
   );
 }
 
+function GrantAdminDialog({ account, mutation, text, onClose }) {
+  const dialog = useRef(null);
+  const title = useId();
+  const description = useId();
+  const copy = text.adminDashboard.promotion;
+
+  useEffect(() => {
+    const element = dialog.current;
+    element.showModal();
+    return () => element.close();
+  }, []);
+
+  function submit(event) {
+    event.preventDefault();
+    mutation.submit({ user_id: account.id });
+  }
+
+  return (
+    <dialog ref={dialog} aria-labelledby={title} aria-describedby={description}
+      onCancel={(event) => { event.preventDefault(); if (!mutation.pending) onClose(); }}
+      className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-[20px] border border-brand-line bg-white p-5 text-brand-navy shadow-2xl backdrop:bg-brand-navy/55 sm:p-6">
+      <h3 id={title} className="font-serif text-2xl font-semibold">{copy.title}</h3>
+      <div className="mt-3 rounded-xl bg-brand-background p-3 text-sm wrap-anywhere">
+        <p className="font-semibold">{account.full_name || account.username}</p>
+        {account.full_name && account.full_name !== account.username && <p className="mt-0.5 text-xs text-brand-muted">{account.username}</p>}
+      </div>
+      <p id={description} className="mt-3 text-sm leading-relaxed text-brand-muted">{copy.description.replace('{role}', text[account.role])}</p>
+      <form onSubmit={submit} aria-busy={mutation.pending} className="mt-4 grid gap-3">
+        <SaveError error={mutation.error} text={text} />
+        <div className="flex flex-wrap justify-end gap-2 text-sm">
+          <Button secondary autoFocus onClick={onClose} disabled={mutation.pending}>{copy.cancel}</Button>
+          <Button type="submit" disabled={mutation.pending}>{mutation.pending ? text.accountWorking : copy.action}</Button>
+        </div>
+      </form>
+    </dialog>
+  );
+}
+
 export function AdminUsersPage({ text, language, currentUserId, refreshSession, onChange }) {
   const query = useApiQuery('admin_users', readUsers);
   const mutation = useApiMutation('admin_lock', () => { query.retry(); onChange(); }, refreshSession);
   const [keyword, setKeyword] = useState('');
   const [role, setRole] = useState('');
+  const [grantTarget, setGrantTarget] = useState(null);
+  const [granted, setGranted] = useState(null);
+  const grant = useApiMutation('admin_grant_role', ({ user_id, role: updatedRole }) => {
+    query.updateData((users) => users.map((account) => String(account.id) === String(user_id) ? { ...account, role: updatedRole } : account));
+    setGranted(grantTarget.username);
+    setGrantTarget(null);
+    onChange();
+  }, refreshSession);
   const term = searchText(keyword);
+
+  function openGrant(account) {
+    grant.clearError();
+    setGranted(null);
+    setGrantTarget(account);
+  }
 
   return (
     <AdminSection title={text['admin/users']}>
       <AccountFilters keyword={keyword} role={role} onSearch={setKeyword} onRole={setRole} text={text} />
       <SaveError error={mutation.error} text={text} />
+      {granted && <p role="status" className="rounded-xl bg-emerald-50 p-3 text-sm wrap-anywhere text-emerald-900">{text.adminDashboard.promotion.success.replace('{username}', granted)}</p>}
       <QueryResult query={query} text={text} errorMessage={text.recordsError} onPermissionError={refreshSession}>
         {(users) => {
           const visible = users.filter((account) => (!role || account.role === role) && searchText(`${account.full_name ?? ''} ${account.username}`).includes(term));
           return visible.length ? (
             <AdminTable label={text['admin/users']} columns={[text['admin/users'], text.role, text.accountLock, text.actions]}>
-              {visible.map((account) => <AccountRow key={account.id} account={account} currentUserId={currentUserId} mutation={mutation} text={text} language={language} />)}
+              {visible.map((account) => <AccountRow key={account.id} account={account} currentUserId={currentUserId} mutation={mutation} text={text} language={language} onGrant={openGrant} />)}
             </AdminTable>
           ) : <p role="status" className={`${reviewPanel} text-sm text-brand-muted`}>{users.length ? text.adminDashboard.emptyAccounts : text.noAccounts}</p>;
         }}
       </QueryResult>
+      {grantTarget && <GrantAdminDialog account={grantTarget} mutation={grant} text={text} onClose={() => setGrantTarget(null)} />}
     </AdminSection>
   );
 }

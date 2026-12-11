@@ -48,7 +48,8 @@ export function ChatProvider({ userId, role, isFullPage, peerId, refreshSession,
   const unsent = useRef(new Map());
   const activePeer = isFullPage ? peerId : widget.peerId;
   const notifySessionChange = useEffectEvent(refreshSession);
-  const systemInbox = useSystemMessages(Boolean(userId && role === 'recruiter'), activePeer === 'system', refreshSession);
+  const canReadSystemMessages = role === 'recruiter' || role === 'admin';
+  const systemInbox = useSystemMessages(Boolean(userId && canReadSystemMessages), activePeer === 'system', refreshSession);
 
   const addMessages = useCallback((id, incoming) => {
     setMessages((current) => ({ ...current, [id]: mergeMessages(current[id] ?? emptyMessages, incoming) }));
@@ -166,7 +167,7 @@ export function ChatProvider({ userId, role, isFullPage, peerId, refreshSession,
   }
 
   const value = userId ? {
-    userId, role, widget, peers, online, typing, messages, unread, status, publicKey, cvSummaries, systemInbox,
+    userId, role, widget, peers, online, typing, messages, unread, status, publicKey, cvSummaries, systemInbox, canReadSystemMessages,
     updateCvSummary: (id, summary) => setCvSummaries((current) => ({ ...current, [id]: summary })),
     openWidget: (id = null) => setWidget({ open: true, peerId: id }),
     closeWidget: () => setWidget(closedWidget),

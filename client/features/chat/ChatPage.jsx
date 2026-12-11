@@ -34,11 +34,11 @@ function ContactRow({ peer, selected, text, language, onSelect }) {
 }
 
 function ContactList({ selected, text, language, onSelect, onClose, className = '' }) {
-  const { peers, messages, status, role } = useChat();
+  const { peers, messages, status, canReadSystemMessages } = useChat();
   const [search, setSearch] = useState('');
   const copy = text.chatPage;
   const query = contactName(search.trim());
-  const showSystem = role === 'recruiter' && contactName(copy.system).includes(query);
+  const showSystem = canReadSystemMessages && contactName(copy.system).includes(query);
   const results = peers?.filter((peer) => contactName(peer.username).includes(query)) ?? [];
   results.sort((left, right) => (messages[right.id]?.at(-1)?.ts ?? 0) - (messages[left.id]?.at(-1)?.ts ?? 0));
   const Title = onClose ? 'h2' : 'h1';
@@ -70,8 +70,8 @@ function ContactList({ selected, text, language, onSelect, onClose, className = 
 }
 
 function OpenConversation({ peerId, text, language, back, close }) {
-  const { peers, status, role } = useChat();
-  if (peerId === 'system' && role === 'recruiter') return <SystemConversation text={text} language={language} back={back} close={close} />;
+  const { peers, status, canReadSystemMessages } = useChat();
+  if (peerId === 'system' && canReadSystemMessages) return <SystemConversation text={text} language={language} back={back} close={close} />;
   const peer = peers?.find(({ id }) => id === peerId);
   if (peer) return <ChatConversation key={peerId} peer={peer} text={text} language={language} back={back} close={close} />;
 

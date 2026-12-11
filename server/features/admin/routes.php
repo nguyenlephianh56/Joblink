@@ -155,6 +155,32 @@ function admin_list_users(): void
     respond(200, ['users' => $query->fetchAll(PDO::FETCH_ASSOC)]);
 }
 
+function admin_grant_role(): void
+{
+    if (!require_method('POST') || ($admin = need('admin')) === null || ($body = json_body()) === null ||
+        ($user_id = request_id($body['user_id'] ?? null, 'user_id')) === null) {
+        return;
+    }
+
+    $db = db();
+    $update = $db->prepare(
+        "UPDATE users u JOIN users grantor ON grantor.id = ? AND grantor.role = 'admin' AND grantor.locked = 0
+         SET u.role = 'admin' WHERE u.id = ? AND u.role IN ('candidate', 'recruiter')"
+    );
+    $update->execute([$admin['id'], $user_id]);
+    if ($update->rowCount() === 0) {
+        $query = $db->prepare('SELECT role FROM users WHERE id = ?');
+        $query->execute([$user_id]);
+        $role = $query->fetchColumn();
+        if ($role !== 'admin') {
+            respond($role === false ? 404 : 403, ['error' => $role === false
+                ? 'Không tìm thấy tài khoản.' : 'Bạn không còn quyền cấp quyền quản trị.']);
+            return;
+        }
+    }
+    respond(200, ['user_id' => $user_id, 'role' => 'admin']);
+}
+
 function admin_update_lock(int $user_id, bool $locked): bool
 {
     $update = db()->prepare(
@@ -252,6 +278,7 @@ return [
     'job_status' => 'admin_change_job_status',
     'job_visibility' => 'admin_change_posting_visibility',
     'admin_users' => 'admin_list_users',
+    'admin_grant_role' => 'admin_grant_role',
     'admin_lock' => 'admin_lock_user',
     'admin_logs' => 'admin_list_login_logs',
     'admin_chat_reports' => 'admin_list_chat_reports',
