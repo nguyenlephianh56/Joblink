@@ -48,6 +48,7 @@ Admin được tạo sẵn trong `database.sql` (`admin` / `admin123`). Quản t
 - Đăng nhập bằng tên đăng nhập và **mật khẩu**. Hệ thống lấy vai trò từ tài khoản đã lưu.
 - **Hồ sơ** mở vào **Thông tin cá nhân**. Ứng viên dùng hàng tab để chuyển giữa thông tin cá nhân, CV, tài liệu, việc đã lưu và việc đã ứng tuyển.
 - Trong **Thông tin cá nhân → Đăng ký khuôn mặt**, người dùng có thể bật phương thức **khuôn mặt** cho các lần đăng nhập sau. Camera chạy trên localhost hoặc HTTPS. Trình duyệt gửi vector 128 số và PHP xác minh khoảng cách Euclid nhỏ hơn 0,5 với mẫu đã lưu.
+- Khi đăng nhập bằng khuôn mặt, khung hình có vùng căn mặt. Trong khoảng 5–6 giây, trình duyệt kiểm tra số khuôn mặt trong hình và chỉ tạo vector từ vùng trong khung nếu có đúng một khuôn mặt ở đúng vị trí. Mỗi lượt quét gửi tối đa một yêu cầu xác thực.
 - Trong **Thông tin cá nhân → Ảnh đại diện**, người dùng chọn ảnh JPG, PNG hoặc WebP tối đa 10 MiB và căn khung trước khi lưu vào tài khoản.
 - Trong **Chỉnh sửa hồ sơ**, người dùng có thể cập nhật họ và tên, ngày sinh, email và số điện thoại. Tuổi hiển thị theo ngày sinh. Họ và tên đã lưu hiển thị trên thẻ tài khoản.
 - Nhập sai 5 lần thì khóa 5 phút. Mọi lần đăng nhập đều ghi vào `login_logs`.

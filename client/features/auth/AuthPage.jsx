@@ -81,7 +81,7 @@ function LoginForm({ text, request, registeredUsername, onSignedIn }) {
   return (
     <form onSubmit={signIn} className="grid gap-4">
       <FormSwitch options={['password', 'faceLogin']} value={method} onChange={changeMethod} disabled={request.pending} text={text} />
-      <Field name="username" label={text.username} autoComplete="username" maxLength={50} required value={username} onChange={(event) => setUsername(event.target.value)} />
+      <Field name="username" label={text.username} autoComplete="username" maxLength={50} required value={username} disabled={request.pending} onChange={(event) => setUsername(event.target.value)} />
       {method === 'password' ? (
         <>
           <Field name="password" label={text.password} type="password" autoComplete="current-password" maxLength={72} required />
@@ -91,8 +91,11 @@ function LoginForm({ text, request, registeredUsername, onSignedIn }) {
         <>
           <p className="text-sm text-brand-muted">{text.faceLoginHint}</p>
           <FaceCapture
+            key={username.trim()}
+            guided
             text={text}
             startLabel={text.openCamera}
+            onOpen={() => request.setError('')}
             disabled={request.pending || !username.trim()}
             onCapture={(face) => request.submit('face_login', { username: username.trim(), face }, onSignedIn)}
           />
