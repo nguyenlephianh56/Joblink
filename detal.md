@@ -71,6 +71,12 @@ Chữ ký xác thực chính nội dung hiển thị trong bong bóng chat. Khi 
 - Giao diện tiếng Việt với nút chuyển chế độ sáng và tối trên thanh điều hướng
 - Nhật ký bảo mật cho admin
 
+### 4.5 Đánh giá việc làm
+
+Khách có thể đọc đánh giá trên tin đã duyệt và lọc theo số sao. Mỗi mức sao hiển thị tổng số đánh giá tương ứng. Ứng viên, nhà tuyển dụng và quản trị viên có thể đăng một đánh giá gồm 1–5 sao và bình luận cho mỗi tin. Đánh giá hiển thị tên, ảnh và vai trò hiện tại của người viết.
+
+Người viết có thể đổi số sao, sửa bình luận hoặc xóa đánh giá của mình. Gemini kiểm tra nội dung khi đăng hoặc khi nội dung bình luận thay đổi. Chủ tin có thể gửi lý do báo cáo. Tab **Xử lý bình luận** hiển thị nội dung và lý do cho quản trị viên, với thao tác bỏ qua báo cáo hoặc xóa bình luận. Quản trị viên cũng có thể xóa đánh giá của người khác từ trang chi tiết.
+
 ## 5. Cơ sở dữ liệu
 
 | Bảng | Nội dung |
@@ -78,6 +84,8 @@ Chữ ký xác thực chính nội dung hiển thị trong bong bóng chat. Khi 
 | `users` | id, username, full_name, birth_date, email, phone, pass (bcrypt), role, lang, face (JSON 128 số), pubkey, cv, fails, locked_until, locked |
 | `user_avatars` | user_id, image (JPEG), crop (JSON gồm x, y và zoom) |
 | `jobs` | id, recruiter_id, title, company, description, cover_image (tên ảnh tùy chọn), is_demo, status (pending/approved/rejected/hidden) |
+| `job_reviews` | id, job_id, author_id, rating (1–5), comment, created. Mỗi tài khoản có tối đa một đánh giá trên một tin. |
+| `job_review_reports` | review_id, reporter_id, reason, created, dismissed_at. Báo cáo thuộc về bình luận và được xóa cùng bình luận. |
 | `favorites` | user_id, job_id, saved_at (thời điểm lưu, có thể trống với tin đã lưu trước migration) |
 | `applications` | job_id, user_id, files (CV và tài liệu đã nộp), review_status, interview_at, interview_format, created |
 | `profile_documents` | id, user_id, category, name, stored, mime, url, size, created |
@@ -97,6 +105,7 @@ Chữ ký xác thực chính nội dung hiển thị trong bong bóng chat. Khi 
 | AI (`ai`) | `summarize_cv`, `suggest_jobs`, `translate`, `translate_draft`, `moderate_chat` (nội bộ) |
 | Chat (`chat`) | `users`, `history`, `system_messages`, `read_system_messages` |
 | Quản trị (`admin`) | `admin_overview`, `admin_jobs`, `job_status`, `admin_postings`, `job_visibility`, `admin_users`, `admin_grant_role`, `admin_lock`, `admin_logs`, `admin_chat_reports`, `admin_chat_violations` |
+| Đánh giá việc làm (`reviews`) | `job_reviews`, `job_review_avatar`, `post_job_review`, `update_job_review`, `remove_job_review`, `report_job_review`, `admin_job_review_reports`, `admin_delete_job_review`, `admin_dismiss_job_review_report` |
 
 Action yêu cầu đăng nhập hoặc vai trò gọi `need(...)` trước khi xử lý. Đăng ký, đăng nhập và xem tin đã duyệt là các action công khai.
 
@@ -143,7 +152,8 @@ joblink/
         ├── chat/
         │   ├── routes.php
         │   └── socket-server/  tiến trình Socket.IO
-        └── admin/routes.php
+        ├── admin/routes.php
+        └── reviews/routes.php
 ```
 
 Component và logic giao diện của mỗi tính năng nằm trong `client/features/<tính-năng>/`. Phần PHP tương ứng nằm trong `server/features/<tính-năng>/`. Apache chặn truy cập trực tiếp đến `server/features/` và `server/uploads/`.
@@ -279,6 +289,21 @@ Client gửi POST với `Content-Type: application/json` và cookie phiên. `tra
 API dịch đọc tin gốc từ MySQL và trả bản dịch riêng. Hai tác vụ CV gửi PDF đến Gemini theo quyền truy cập của người gọi. Gợi ý việc làm xét tối đa 50 tin đã duyệt mới nhất, dùng tối đa 1.000 ký tự mô tả mỗi tin và kiểm tra lại trạng thái duyệt trước khi trả kết quả.
 
 API trả HTTP 400 khi tham số sai, 401 khi thiếu phiên, 403 khi sai vai trò và 404 khi tài khoản không có quyền xem đối tượng cụ thể hoặc chưa có CV. Các lỗi từ Gemini được trả qua `error` bằng tiếng Việt, với HTTP 502 cho phản hồi lỗi hoặc sai định dạng, 503 khi thiếu cấu hình hay hết hạn mức, và 504 khi quá thời gian chờ.
+
+### 7.7 API đánh giá việc làm
+
+| Phương thức và action | Quyền | Tham số |
+|---|---|---|
+| GET `job_reviews` | Công khai khi tin đã duyệt | `job_id`, `page` và `rating` (1–5) tùy chọn. Trả tối đa 10 đánh giá theo bộ lọc, điểm trung bình và số lượng của từng mức sao. Nếu tài khoản đăng nhập có đánh giá, `my_review` luôn trả đánh giá đó để chỉnh sửa. |
+| GET `job_review_avatar` | Công khai khi đánh giá còn hiển thị | `id` của đánh giá. Trả ảnh JPEG hiện tại nếu có. |
+| POST `post_job_review` | Tài khoản đã đăng nhập | `job_id`, `rating` (1–5), `comment` (tối đa 2.000 ký tự) |
+| POST `update_job_review` | Người viết đánh giá trên tin đang hiển thị | `review_id`, `rating` (1–5), `comment` (tối đa 2.000 ký tự) |
+| POST `remove_job_review` | Người viết đánh giá | `review_id` |
+| POST `report_job_review` | Chủ tin đang hiển thị | `review_id`, `reason` (tối đa 1.000 ký tự) |
+| GET `admin_job_review_reports` | Quản trị viên | `page` tùy chọn. Trả các báo cáo đang chờ xử lý. |
+| POST `admin_delete_job_review` hoặc `admin_dismiss_job_review_report` | Quản trị viên | `review_id` |
+
+Các yêu cầu POST gửi JSON và dùng cookie phiên. `post_job_review` trả HTTP 201 khi đăng và HTTP 409 khi tài khoản đã đánh giá tin. Khi đăng hoặc đổi nội dung bình luận, API trả HTTP 422 nếu Gemini phát hiện nội dung không phù hợp. Nếu kiểm tra AI gặp lỗi, giao diện giữ bản nháp để người viết thử lại.
 
 ## 8. Cách chạy
 

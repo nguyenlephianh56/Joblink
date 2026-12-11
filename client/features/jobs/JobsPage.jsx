@@ -8,7 +8,7 @@ import JobsHome from './JobsHome.jsx';
 
 const readJobs = selectList('jobs');
 
-export default function JobsPage({ text, language, jobId, candidateId, viewerRole, refreshSession }) {
+export default function JobsPage({ text, language, jobId, candidateId, viewerId, viewerRole, refreshSession }) {
   const query = useApiQuery('jobs', readJobs);
   const [search, setSearch] = useState(initialJobSearch);
 
@@ -19,7 +19,7 @@ export default function JobsPage({ text, language, jobId, candidateId, viewerRol
   return (
     <section className="grid gap-5" aria-label={text.jobs}>
       <QueryResult query={query} text={text} errorMessage={text.jobsError} loadingMessage={text.jobsLoading}>
-        {(jobs) => <JobDetail job={jobs.find((job) => String(job.id) === jobId)} text={text} language={language} candidateId={candidateId} viewerRole={viewerRole} refreshSession={refreshSession} />}
+        {(jobs) => <JobDetail job={jobs.find((job) => String(job.id) === jobId)} text={text} language={language} candidateId={candidateId} viewerId={viewerId} viewerRole={viewerRole} refreshSession={refreshSession} />}
       </QueryResult>
     </section>
   );

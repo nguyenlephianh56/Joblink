@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-export const adminPages = ['admin', 'admin/jobs', 'admin/postings', 'admin/users', 'admin/chat-reports', 'admin/logs'];
+export const adminPages = ['admin', 'admin/jobs', 'admin/postings', 'admin/users', 'admin/reviews', 'admin/chat-reports', 'admin/logs'];
 
 export const rolePages = {
   guest: ['jobs', 'login'],

@@ -4,6 +4,7 @@ import { useChat } from '../chat/ChatProvider.jsx';
 import { FavoriteJobButton } from '../favorites/FavoritesPage.jsx';
 import HomeIcon from './HomeIcon.jsx';
 import { companyInitials, DemoJobLabel, JobCover } from './JobMedia.jsx';
+import JobReviews from './JobReviews.jsx';
 import { describeJob, readJobSections } from './jobDiscovery.js';
 
 const cardStyle = 'min-w-0 rounded-2xl border border-brand-line bg-brand-surface';
@@ -155,7 +156,7 @@ function JobSidebar({ entry, sections, language, text, candidateId, viewerRole, 
   );
 }
 
-export default function JobDetail({ job, text, ...props }) {
+export default function JobDetail({ job, text, viewerId, ...props }) {
   const entry = job && describeJob(job);
   if (!entry) {
     return (
@@ -174,6 +175,8 @@ export default function JobDetail({ job, text, ...props }) {
         <JobContent sections={sections} text={text} />
         <JobSidebar entry={entry} sections={sections} text={text} {...props} />
       </div>
+      <JobReviews key={`${job.id}:${viewerId ?? 'guest'}`} job={job} text={text} viewerId={viewerId}
+        viewerRole={props.viewerRole} refreshSession={props.refreshSession} />
     </article>
   );
 }

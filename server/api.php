@@ -15,7 +15,7 @@ if (!is_string($action) || $action === '') {
     return;
 }
 
-$features = ['auth', 'jobs', 'favorites', 'applications', 'cv', 'ai', 'chat', 'admin'];
+$features = ['auth', 'jobs', 'favorites', 'applications', 'cv', 'ai', 'chat', 'admin', 'reviews'];
 foreach ($features as $feature) {
     $routes = require __DIR__ . "/features/$feature/routes.php";
     if (!array_key_exists($action, $routes)) {

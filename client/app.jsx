@@ -53,7 +53,7 @@ function AppPage({ page, route, jobId, applicantJobId, peerId, pages, user, avat
   if (page === 'jobs' || jobId) {
     const candidateId = user?.role === 'candidate' ? user.id : null;
     const viewerRole = sessionStatus === 'ready' ? user?.role ?? 'guest' : null;
-    return <JobsPage text={text} language={language} jobId={jobId} candidateId={candidateId} viewerRole={viewerRole} refreshSession={refreshSession} />;
+    return <JobsPage text={text} language={language} jobId={jobId} candidateId={candidateId} viewerId={user?.id} viewerRole={viewerRole} refreshSession={refreshSession} />;
   }
   if (!knownPages.has(route)) {
     return <PageMessage title={text.pageNotFound}><PageLink page="jobs">{text.backToJobs}</PageLink></PageMessage>;

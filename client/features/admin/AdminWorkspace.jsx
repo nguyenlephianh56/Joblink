@@ -7,12 +7,14 @@ import { WorkspaceTabs } from '../auth/ProfileTabs.jsx';
 import { useChat } from '../chat/ChatProvider.jsx';
 import HomeIcon from '../jobs/HomeIcon.jsx';
 import { AdminChatReportsPage, AdminLogsPage, AdminUsersPage, JobReviewPage } from './AdminPages.jsx';
+import AdminReviewReports from './AdminReviewReports.jsx';
 import JobManagementPage from './JobManagementPage.jsx';
 
 const panels = {
   'admin/jobs': JobReviewPage,
   'admin/postings': JobManagementPage,
   'admin/users': AdminUsersPage,
+  'admin/reviews': AdminReviewReports,
   'admin/chat-reports': AdminChatReportsPage,
   'admin/logs': AdminLogsPage,
 };
@@ -24,7 +26,7 @@ function readStats({ stats }) {
 
 function DashboardCard({ title, icon, summary, children }) {
   return (
-    <section className="grid min-w-0 content-start gap-4 rounded-[20px] border border-brand-line bg-white p-5 shadow-[0_8px_24px_rgba(11,37,64,.06)] sm:p-6">
+    <section className="grid min-w-0 content-start gap-4 rounded-[20px] border border-brand-line bg-brand-surface p-5 shadow-[0_8px_24px_rgba(11,37,64,.06)] sm:p-6">
       <div className="flex flex-wrap items-center gap-3">
         <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-tint text-brand-link"><HomeIcon name={icon} size={19} /></span>
         <h2 className="min-w-0 flex-1 font-serif text-xl font-semibold">{title}</h2>
@@ -107,7 +109,7 @@ function AdminOverview({ stats, text, language }) {
           <StatisticsList numbers={numbers} rows={[
             [text.candidate, stats.candidate_count, 'bg-brand-blue'],
             [text.recruiter, stats.recruiter_count, 'bg-brand-link'],
-            [text.admin, stats.admin_count, 'bg-brand-navy'],
+            [text.admin, stats.admin_count, 'bg-brand-selection'],
           ]} />
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-brand-line pt-1">
             <p className="text-sm font-medium text-brand-muted">{text.lockedState} · {numbers.format(stats.locked_count)}</p>
@@ -147,6 +149,9 @@ export default function AdminWorkspace({ page, text, language, currentUserId, re
   } else if (postings) {
     heading = copy.visibility.heading;
     counts = [[copy.total, stats && stats.approved_count + stats.hidden_count], [copy.visibility.visible, stats?.approved_count], [text.hidden, stats?.hidden_count, true]];
+  } else if (page === 'admin/reviews') {
+    heading = { title: 'Xử lý', accent: 'bình luận', intro: 'Xem báo cáo từ chủ tin tuyển dụng và quyết định giữ hay xóa bình luận.' };
+    counts = [];
   }
   const tabs = adminPages.map((target) => [target, target === 'admin' ? copy.overview : text[target], `#/${target}`]);
   const Panel = panels[page];
