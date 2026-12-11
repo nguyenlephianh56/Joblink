@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 
+export const adminPages = ['admin', 'admin/jobs', 'admin/users', 'admin/chat-reports', 'admin/logs'];
+
 export const rolePages = {
   guest: ['jobs', 'login'],
   candidate: ['jobs', 'favorites', 'cv', 'messages', 'profile'],
   recruiter: ['jobs', 'my-jobs', 'post-job', 'messages', 'profile'],
-  admin: ['jobs', 'admin/jobs', 'admin/users', 'admin/logs', 'admin/chat-reports', 'messages', 'profile'],
+  admin: ['jobs', ...adminPages, 'messages', 'profile'],
 };
 
 export const knownPages = new Set(Object.values(rolePages).flat());

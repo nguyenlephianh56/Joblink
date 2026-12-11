@@ -1,20 +1,25 @@
 import { useEffect, useEffectEvent, useMemo, useState } from 'react';
 import { selectList } from '../../shared/api.js';
-import { Button, fieldStyle } from '../../shared/FormControls.jsx';
+import { Button } from '../../shared/FormControls.jsx';
 import QueryResult from '../../shared/QueryResult.jsx';
 import ServerTime from '../../shared/ServerTime.jsx';
 import { useApiMutation } from '../../shared/useApiMutation.js';
 import { useApiQuery } from '../../shared/useApiQuery.js';
 import { ChatTime } from '../chat/ChatConversation.jsx';
 import { useChat } from '../chat/ChatProvider.jsx';
-import { JobGrid } from '../jobs/JobCard.jsx';
+import HomeIcon from '../jobs/HomeIcon.jsx';
+import { JobStatusBadge } from '../jobs/JobCard.jsx';
+import { searchText } from '../jobs/jobDiscovery.js';
+import { DemoJobLabel, JobCover } from '../jobs/JobMedia.jsx';
 
 const readJobs = selectList('jobs');
 const readUsers = selectList('users');
 const readLogs = selectList('logs');
 const readReports = selectList('reports');
 const readViolations = selectList('violations');
-const reviewStatuses = ['allStatuses', 'pending', 'approved', 'rejected'];
+const reviewStatuses = ['pending', 'approved', 'rejected'];
+const accountRoles = ['candidate', 'recruiter', 'admin'];
+const reviewPanel = 'min-w-0 rounded-[20px] border border-brand-line bg-white p-4 shadow-[0_8px_24px_rgba(11,37,64,.06)] sm:p-5';
 
 function AdminTable({ label, columns, children }) {
   return (
@@ -32,7 +37,7 @@ function AdminTable({ label, columns, children }) {
 function AdminSection({ title, children }) {
   return (
     <section className="grid min-w-0 gap-5">
-      <h1 className="font-serif text-3xl font-bold sm:text-4xl">{title}</h1>
+      <h2 className="font-serif text-2xl font-semibold sm:text-3xl">{title}</h2>
       {children}
     </section>
   );
@@ -55,28 +60,79 @@ function ReviewActions({ job, mutation, text }) {
   );
 }
 
-export function JobReviewPage({ text, language, refreshSession }) {
+export function AdminJobCard({ job, text, language, children }) {
+  return (
+    <li>
+      <article className={reviewPanel}>
+        <div className="grid min-w-0 items-center gap-3 sm:grid-cols-[minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,1fr)_minmax(9rem,auto)_auto] lg:gap-5">
+          <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+            <div className="h-18 w-20 shrink-0 overflow-hidden rounded-xl bg-brand-tint sm:h-20 sm:w-26 [&>img]:rounded-none">
+              <JobCover file={job.cover_image} fallback="joblink-workplace.jpg" className="h-full" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs wrap-anywhere text-brand-muted">{job.company}</p>
+              <h2 className="mt-0.5 font-semibold leading-snug wrap-anywhere">{job.title}</h2>
+              <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-brand-muted">
+                {job.recruiter_username && <span className="wrap-anywhere">{text.postedBy} {job.recruiter_username}</span>}
+                <ServerTime value={job.created} language={language} />
+              </div>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 sm:justify-self-end lg:justify-self-start">
+            <JobStatusBadge status={job.status} text={text} />
+            <DemoJobLabel job={job} text={text} />
+          </div>
+          <div className="text-sm sm:col-span-2 lg:col-span-1">{children}</div>
+        </div>
+        <details className="group mt-3 border-t border-brand-line">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-sm text-sm font-semibold text-brand-link hover:underline [&::-webkit-details-marker]:hidden">
+            {text.jobDescription}
+            <span className="motion-safe:transition-transform group-open:rotate-180"><HomeIcon name="chevron" size={16} /></span>
+          </summary>
+          <p className="pb-1 text-sm leading-7 wrap-anywhere whitespace-pre-wrap text-brand-muted">{job.description}</p>
+        </details>
+      </article>
+    </li>
+  );
+}
+
+function JobReviewFilters({ selected, onSelect, count, text, language }) {
+  const total = count == null ? '' : ` (${new Intl.NumberFormat(language).format(count)})`;
+  return (
+    <div role="group" aria-label={text.jobStatus} className="flex flex-wrap gap-2">
+      {['allStatuses', ...reviewStatuses].map((status) => (
+        <button key={status} type="button" aria-pressed={selected === status} onClick={() => onSelect(status)}
+          className="min-h-11 cursor-pointer rounded-full border border-brand-line bg-white px-3 text-sm font-semibold hover:border-brand-blue aria-pressed:border-brand-navy aria-pressed:bg-brand-navy aria-pressed:text-white sm:px-4">
+          {text[status]}{status === 'allStatuses' && total}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function JobReviewPage({ text, language, refreshSession, onChange }) {
   const query = useApiQuery('admin_jobs', readJobs);
-  const mutation = useApiMutation('job_status', query.retry, refreshSession);
+  const mutation = useApiMutation('job_status', ({ job_id, status }) => {
+    query.updateData((jobs) => jobs.map((job) => String(job.id) === String(job_id) ? { ...job, status } : job));
+    onChange();
+  }, refreshSession);
   const [selected, setSelected] = useState('allStatuses');
 
-  function renderJobs(jobs) {
-    const visible = selected === 'allStatuses' ? jobs : jobs.filter((job) => job.status === selected);
-    if (!visible.length) return <p role="status" className="text-brand-muted">{text.jobsNoMatch}</p>;
-    return <JobGrid jobs={visible} text={text} language={language} renderActions={(job) => <ReviewActions job={job} mutation={mutation} text={text} />} />;
-  }
-
   return (
-    <AdminSection title={text['admin/jobs']}>
-      <label className="grid w-full max-w-xs gap-1.5 text-sm font-medium">
-        <span>{text.jobStatus}</span>
-        <select className={fieldStyle} value={selected} onChange={(event) => setSelected(event.target.value)}>
-          {reviewStatuses.map((status) => <option key={status} value={status}>{text[status]}</option>)}
-        </select>
-      </label>
+    <div className="grid min-w-0 gap-4 sm:gap-6">
+      <JobReviewFilters selected={selected} onSelect={setSelected} count={query.data?.length} text={text} language={language} />
       <SaveError error={mutation.error} text={text} />
-      <QueryResult query={query} text={text} errorMessage={text.recordsError} onPermissionError={refreshSession}>{renderJobs}</QueryResult>
-    </AdminSection>
+      <QueryResult query={query} text={text} errorMessage={text.recordsError} onPermissionError={refreshSession}>
+        {(jobs) => {
+          const visible = selected === 'allStatuses' ? jobs : jobs.filter((job) => job.status === selected);
+          return visible.length ? (
+            <ul className="grid gap-3 sm:gap-4">
+              {visible.map((job) => <AdminJobCard key={job.id} job={job} text={text} language={language}><ReviewActions job={job} mutation={mutation} text={text} /></AdminJobCard>)}
+            </ul>
+          ) : <p role="status" className={`${reviewPanel} text-sm text-brand-muted`}>{text.jobsNoMatch}</p>;
+        }}
+      </QueryResult>
+    </div>
   );
 }
 
@@ -94,8 +150,11 @@ function AccountRow({ account, currentUserId, mutation, text, language }) {
   const locked = Number(account.locked) === 1;
   return (
     <tr>
-      <td className="max-w-48 font-semibold wrap-anywhere">{account.username}</td>
-      <td>{text[account.role]}</td>
+      <td className="max-w-48 wrap-anywhere">
+        <p className="font-semibold">{account.full_name || account.username}</p>
+        {account.full_name && account.full_name !== account.username && <p className="text-xs text-brand-muted">{account.username}</p>}
+      </td>
+      <td>{account.role === 'admin' ? <span className="inline-flex rounded-full bg-brand-tint px-2.5 py-1 text-xs font-semibold text-brand-link">{text.admin}</span> : text[account.role]}</td>
       <td>
         <p className={locked ? 'font-semibold text-rose-800' : 'text-brand-muted'}>{locked ? text.lockedState : text.unlockedState}</p>
         {account.locked_until && (
@@ -107,19 +166,43 @@ function AccountRow({ account, currentUserId, mutation, text, language }) {
   );
 }
 
-export function AdminUsersPage({ text, language, currentUserId, refreshSession }) {
+function AccountFilters({ keyword, role, onSearch, onRole, text }) {
+  const copy = text.adminDashboard;
+  return (
+    <div className="flex min-w-0 flex-wrap gap-2.5">
+      <label className="flex min-h-11 min-w-0 grow basis-64 items-center gap-2 rounded-full border border-brand-line bg-white px-4 text-brand-muted focus-within:border-brand-blue sm:max-w-md">
+        <HomeIcon name="search" size={17} />
+        <input type="search" aria-label={copy.searchAccounts} placeholder={copy.searchAccounts} value={keyword} onChange={(event) => onSearch(event.target.value)}
+          className="min-w-0 flex-1 rounded-md py-2 text-sm text-brand-navy" />
+      </label>
+      <select aria-label={text.role} className="min-h-11 max-w-full cursor-pointer rounded-full border border-brand-line bg-white px-4 text-sm" value={role} onChange={(event) => onRole(event.target.value)}>
+        <option value="">{copy.allRoles}</option>
+        {accountRoles.map((key) => <option key={key} value={key}>{text[key]}</option>)}
+      </select>
+    </div>
+  );
+}
+
+export function AdminUsersPage({ text, language, currentUserId, refreshSession, onChange }) {
   const query = useApiQuery('admin_users', readUsers);
-  const mutation = useApiMutation('admin_lock', query.retry, refreshSession);
+  const mutation = useApiMutation('admin_lock', () => { query.retry(); onChange(); }, refreshSession);
+  const [keyword, setKeyword] = useState('');
+  const [role, setRole] = useState('');
+  const term = searchText(keyword);
 
   return (
     <AdminSection title={text['admin/users']}>
+      <AccountFilters keyword={keyword} role={role} onSearch={setKeyword} onRole={setRole} text={text} />
       <SaveError error={mutation.error} text={text} />
       <QueryResult query={query} text={text} errorMessage={text.recordsError} onPermissionError={refreshSession}>
-        {(users) => users.length > 0 ? (
-          <AdminTable label={text['admin/users']} columns={[text.username, text.role, text.accountLock, text.actions]}>
-            {users.map((account) => <AccountRow key={account.id} account={account} currentUserId={currentUserId} mutation={mutation} text={text} language={language} />)}
-          </AdminTable>
-        ) : <p role="status" className="text-brand-muted">{text.noAccounts}</p>}
+        {(users) => {
+          const visible = users.filter((account) => (!role || account.role === role) && searchText(`${account.full_name ?? ''} ${account.username}`).includes(term));
+          return visible.length ? (
+            <AdminTable label={text['admin/users']} columns={[text['admin/users'], text.role, text.accountLock, text.actions]}>
+              {visible.map((account) => <AccountRow key={account.id} account={account} currentUserId={currentUserId} mutation={mutation} text={text} language={language} />)}
+            </AdminTable>
+          ) : <p role="status" className={`${reviewPanel} text-sm text-brand-muted`}>{users.length ? text.adminDashboard.emptyAccounts : text.noAccounts}</p>;
+        }}
       </QueryResult>
     </AdminSection>
   );
@@ -154,17 +237,6 @@ export function AdminLogsPage({ text, language, refreshSession }) {
   );
 }
 
-export function AdminChatReportNotice({ page, text }) {
-  const chat = useChat();
-  if (chat?.role !== 'admin' || !chat.hasNewReport || page === 'admin/chat-reports') return null;
-  return (
-    <div className="mx-auto mt-3 flex max-w-320 flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
-      <p role="status">{text.chatPage.newReport}</p>
-      <a className="font-semibold underline underline-offset-4" href="#/admin/chat-reports">{text.chatPage.reviewReports}</a>
-    </div>
-  );
-}
-
 function ViolationHistory({ userId, text, language, refreshSession }) {
   const params = useMemo(() => ({ user_id: userId }), [userId]);
   const query = useApiQuery('admin_chat_violations', readViolations, params);
@@ -189,9 +261,9 @@ function ViolationHistory({ userId, text, language, refreshSession }) {
   );
 }
 
-export function AdminChatReportsPage({ text, language, currentUserId, refreshSession }) {
+export function AdminChatReportsPage({ text, language, currentUserId, refreshSession, onChange }) {
   const query = useApiQuery('admin_chat_reports', readReports);
-  const mutation = useApiMutation('admin_lock', query.retry, refreshSession);
+  const mutation = useApiMutation('admin_lock', () => { query.retry(); onChange(); }, refreshSession);
   const { reportVersion, connectionCount, markReportsSeen } = useChat();
   const [expanded, setExpanded] = useState(null);
   const copy = text.chatPage;

@@ -1,9 +1,8 @@
-import { StrictMode } from 'react';
+import { lazy, StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
-import { AdminChatReportNotice, AdminChatReportsPage, AdminLogsPage, AdminUsersPage, JobReviewPage } from './features/admin/AdminPages.jsx';
 import AuthPage from './features/auth/AuthPage.jsx';
 import ProfilePage from './features/auth/ProfilePage.jsx';
-import ChatPage, { ChatWidget } from './features/chat/ChatPage.jsx';
+import ChatPage, { AdminChatReportNotice, ChatWidget } from './features/chat/ChatPage.jsx';
 import { ChatProvider } from './features/chat/ChatProvider.jsx';
 import CvPage from './features/cv/CvPage.jsx';
 import FavoritesPage from './features/favorites/FavoritesPage.jsx';
@@ -14,19 +13,17 @@ import RecruiterJobsPage from './features/jobs/RecruiterJobsPage.jsx';
 import { ApiError } from './shared/api.js';
 import AppHeader from './shared/AppHeader.jsx';
 import { useLanguage } from './shared/i18n/useLanguage.js';
-import { getApplicantJobId, getConversationPeerId, getCvRoute, getProfileTab, getPublicJobId, knownPages, readPage, rolePages, usePage } from './shared/navigation.js';
+import { adminPages, getApplicantJobId, getConversationPeerId, getCvRoute, getProfileTab, getPublicJobId, knownPages, readPage, rolePages, usePage } from './shared/navigation.js';
 import { selectPortrait } from './shared/portrait.js';
 import RetryNotice from './shared/RetryNotice.jsx';
 import { useApiQuery } from './shared/useApiQuery.js';
 import './shared/style.css';
 
+const AdminWorkspace = lazy(() => import('./features/admin/AdminWorkspace.jsx'));
+
 const protectedPages = {
   favorites: FavoritesPage,
   'post-job': PostJobPage,
-  'admin/jobs': JobReviewPage,
-  'admin/users': AdminUsersPage,
-  'admin/logs': AdminLogsPage,
-  'admin/chat-reports': AdminChatReportsPage,
 };
 
 function readUser(data) {
@@ -77,6 +74,13 @@ function AppPage({ page, route, jobId, applicantJobId, peerId, pages, user, avat
   if (route === 'my-jobs') {
     return <RecruiterJobsPage applicantJobId={applicantJobId} text={text} language={language} refreshSession={refreshSession} />;
   }
+  if (adminPages.includes(route)) {
+    return (
+      <Suspense fallback={<p role="status">{text.loadingData}</p>}>
+        <AdminWorkspace key={user.id} page={route} text={text} language={language} currentUserId={user.id} refreshSession={refreshSession} />
+      </Suspense>
+    );
+  }
   const FeaturePage = protectedPages[page];
   if (FeaturePage) return <FeaturePage text={text} language={language} refreshSession={refreshSession} currentUserId={user.id} />;
 
@@ -101,8 +105,8 @@ function App() {
   const navigationPage = cvRoute ? 'cv' : (peerId ? 'messages' : (jobId ? 'jobs' : (applicantJobId ? 'my-jobs' : profilePage)));
   const chatUserId = pages.includes('messages') ? Number(user.id) : null;
   const isMessagesPage = navigationPage === 'messages' && chatUserId !== null;
-  const profileWorkspace = navigationPage === 'profile';
-  const regularSpacing = page === 'favorites' || profileWorkspace ? 'pt-5 pb-16 sm:pt-6 sm:pb-20' : 'py-10 sm:py-14';
+  const workspacePage = ['favorites', 'profile', ...adminPages].includes(navigationPage);
+  const regularSpacing = workspacePage ? 'pt-5 pb-16 sm:pt-6 sm:pb-20' : 'py-10 sm:py-14';
   const pageSpacing = jobId ? 'pt-5 pb-16 sm:pt-7 sm:pb-[90px]' : regularSpacing;
   const { language, changeLanguage, text } = useLanguage(user?.lang);
 

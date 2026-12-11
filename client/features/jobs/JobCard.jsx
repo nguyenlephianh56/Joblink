@@ -7,6 +7,10 @@ const statusStyles = {
   rejected: 'bg-rose-50 text-rose-900',
 };
 
+export function JobStatusBadge({ status, text }) {
+  return <span className={`rounded-full px-3 py-1 text-xs font-semibold ${statusStyles[status]}`}>{text[status]}</span>;
+}
+
 export default function JobCard({ job, text, language, publicLink, children }) {
   return (
     <article className="grid gap-3 rounded-2xl border border-brand-line bg-white p-5 shadow-xs sm:p-6">
@@ -16,7 +20,7 @@ export default function JobCard({ job, text, language, publicLink, children }) {
           <h2 className="text-lg font-semibold wrap-anywhere">{job.title}</h2>
           <p className="mt-1 text-sm wrap-anywhere text-brand-muted">{job.company}</p>
         </div>
-        {!publicLink && <span className={`rounded-full px-3 py-1 text-xs font-semibold ${statusStyles[job.status]}`}>{text[job.status]}</span>}
+        {!publicLink && <JobStatusBadge status={job.status} text={text} />}
       </div>
       <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-brand-muted">
         <DemoJobLabel job={job} text={text} />

@@ -2,6 +2,33 @@
 
 declare(strict_types=1);
 
+const ADMIN_CHAT_REPORT_THRESHOLD = 3;
+
+function admin_overview(): void
+{
+    if (!require_method('GET') || need('admin') === null) {
+        return;
+    }
+
+    $query = db()->prepare(
+        "SELECT accounts.*, postings.*, submissions.*, reports.*, logins.*
+         FROM (SELECT COUNT(*) AS user_count, COUNT(CASE WHEN role = 'candidate' THEN 1 END) AS candidate_count,
+                      COUNT(CASE WHEN role = 'recruiter' THEN 1 END) AS recruiter_count,
+                      COUNT(CASE WHEN role = 'admin' THEN 1 END) AS admin_count,
+                      COUNT(CASE WHEN locked = 1 THEN 1 END) AS locked_count FROM users) accounts
+         CROSS JOIN (SELECT COUNT(*) AS job_count, COUNT(CASE WHEN status = 'pending' THEN 1 END) AS pending_count,
+                            COUNT(CASE WHEN status = 'approved' THEN 1 END) AS approved_count,
+                            COUNT(CASE WHEN status = 'rejected' THEN 1 END) AS rejected_count FROM jobs) postings
+         CROSS JOIN (SELECT COUNT(*) AS application_count FROM applications) submissions
+         CROSS JOIN (SELECT COUNT(DISTINCT from_id) AS report_count FROM messages WHERE violation_number > ?) reports
+         CROSS JOIN (SELECT COUNT(CASE WHEN ok = 1 THEN 1 END) AS successful_logins,
+                            COUNT(CASE WHEN ok = 0 THEN 1 END) AS failed_logins FROM login_logs
+                     WHERE created >= CURRENT_TIMESTAMP - INTERVAL 7 DAY) logins"
+    );
+    $query->execute([ADMIN_CHAT_REPORT_THRESHOLD]);
+    respond(200, ['stats' => array_map('intval', $query->fetch(PDO::FETCH_ASSOC))]);
+}
+
 function admin_list_jobs(): void
 {
     if (!require_method('GET') || need('admin') === null) {
@@ -55,7 +82,7 @@ function admin_list_users(): void
         return;
     }
 
-    $query = db()->prepare('SELECT id, username, role, lang, fails, locked_until, locked FROM users ORDER BY id');
+    $query = db()->prepare('SELECT id, username, full_name, role, lang, fails, locked_until, locked FROM users ORDER BY id');
     $query->execute();
     respond(200, ['users' => $query->fetchAll(PDO::FETCH_ASSOC)]);
 }
@@ -123,11 +150,11 @@ function admin_list_chat_reports(): void
     $query = db()->prepare(
         'SELECT u.id, u.username, u.role, u.locked, report.violations
          FROM (SELECT from_id, MAX(violation_number) AS violations, MAX(id) AS latest
-               FROM messages WHERE violation_number IS NOT NULL GROUP BY from_id HAVING violations > 3) report
+               FROM messages WHERE violation_number IS NOT NULL GROUP BY from_id HAVING violations > ?) report
          JOIN users u ON u.id = report.from_id
          ORDER BY u.locked, report.latest DESC'
     );
-    $query->execute();
+    $query->execute([ADMIN_CHAT_REPORT_THRESHOLD]);
     respond(200, ['reports' => $query->fetchAll(PDO::FETCH_ASSOC)]);
 }
 
@@ -143,14 +170,15 @@ function admin_list_chat_violations(): void
     $query = db()->prepare(
         'SELECT CAST(id AS CHAR) AS id, text, ts, recalled, violation_number FROM messages
          WHERE from_id = ? AND violation_number IS NOT NULL
-           AND EXISTS (SELECT 1 FROM messages WHERE from_id = ? AND violation_number > 3)
+           AND EXISTS (SELECT 1 FROM messages WHERE from_id = ? AND violation_number > ?)
          ORDER BY violation_number DESC'
     );
-    $query->execute([$user_id, $user_id]);
+    $query->execute([$user_id, $user_id, ADMIN_CHAT_REPORT_THRESHOLD]);
     respond(200, ['violations' => $query->fetchAll(PDO::FETCH_ASSOC)]);
 }
 
 return [
+    'admin_overview' => 'admin_overview',
     'admin_jobs' => 'admin_list_jobs',
     'job_status' => 'admin_change_job_status',
     'admin_users' => 'admin_list_users',

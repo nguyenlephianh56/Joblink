@@ -95,7 +95,7 @@ Chữ ký xác thực chính nội dung hiển thị trong bong bóng chat. Khi 
 | CV và tài liệu (`cv`) | `upload_cv`, `my_cv`, `my_cv_file`, `remove_cv`, `profile_documents`, `profile_document`, `remove_document` |
 | AI (`ai`) | `summarize_cv`, `suggest_jobs`, `translate`, `translate_draft`, `moderate_chat` (nội bộ) |
 | Chat (`chat`) | `users`, `history` |
-| Quản trị (`admin`) | `admin_jobs`, `job_status`, `admin_users`, `admin_lock`, `admin_logs`, `admin_chat_reports`, `admin_chat_violations` |
+| Quản trị (`admin`) | `admin_overview`, `admin_jobs`, `job_status`, `admin_users`, `admin_lock`, `admin_logs`, `admin_chat_reports`, `admin_chat_violations` |
 
 Action yêu cầu đăng nhập hoặc vai trò gọi `need(...)` trước khi xử lý. Đăng ký, đăng nhập và xem tin đã duyệt là các action công khai.
 
@@ -182,9 +182,10 @@ Các action vẫn dùng `server/api.php?a=<action>`. API theo vai trò dùng coo
 | `jobs` | GET | Công khai | `jobs` gồm các tin đã duyệt |
 | `my_jobs` | GET | Nhà tuyển dụng | `jobs` gồm các tin do tài khoản này đăng |
 | `job_add` | POST | Nhà tuyển dụng | Gửi `title`, `company`, `description`. Trả HTTP 201 với `job_id` và `status` là `pending` |
+| `admin_overview` | GET | Admin | `stats` gồm số tài khoản theo vai trò, tài khoản khóa thủ công, tin theo trạng thái, hồ sơ ứng tuyển, tài khoản bị báo cáo và lượt đăng nhập trong 7 ngày qua |
 | `admin_jobs` | GET | Admin | `jobs` gồm tin ở mọi trạng thái và `recruiter_username` |
 | `job_status` | POST | Admin | Gửi `job_id` và `status` (`approved` hoặc `rejected`). Trả trạng thái sau khi cập nhật |
-| `admin_users` | GET | Admin | `users` gồm tài khoản, vai trò, ngôn ngữ và trạng thái khóa |
+| `admin_users` | GET | Admin | `users` gồm tên đăng nhập, họ và tên, vai trò, ngôn ngữ và trạng thái khóa |
 | `admin_lock` | POST | Admin | Gửi `user_id` và `locked` (`true`, `false`, `1` hoặc `0`). Trả `user_id` và `locked` |
 | `admin_logs` | GET | Admin | `logs` gồm nhật ký đăng nhập mới nhất trước |
 | `fav` | GET | Ứng viên | `jobs` gồm tin đã duyệt mà ứng viên đã lưu và `saved_at`, sắp xếp theo thời điểm lưu mới nhất |
@@ -200,7 +201,9 @@ Các action vẫn dùng `server/api.php?a=<action>`. API theo vai trò dùng coo
 
 API cần đăng nhập trả HTTP 401 khi phiên thiếu hoặc hết hiệu lực và HTTP 403 khi sai vai trò. `applicants` trả HTTP 404 nếu tin không tồn tại hoặc thuộc nhà tuyển dụng khác. `apply` và thao tác lưu mới qua `fav` trả HTTP 404 nếu tin không còn được duyệt.
 
-Trang **Việc làm** tìm theo từ khóa và địa điểm trong danh sách tin đã duyệt. Bộ lọc và thông tin trên thẻ dùng các trường có trong mô tả tin. Trang hiện sáu kết quả đầu tiên và cho phép xem thêm. Tuyến `#/jobs/<id>` mở chi tiết của một tin trong danh sách đó. Nhà tuyển dụng gửi tin từ **Đăng tin** và theo dõi kết quả trong **Tin đã đăng**. Quản trị viên dùng ba trang **Duyệt tin**, **Tài khoản** và **Nhật ký** để cập nhật trạng thái tin, khóa hoặc mở khóa tài khoản và xem kết quả đăng nhập.
+Trang **Việc làm** tìm theo từ khóa và địa điểm trong danh sách tin đã duyệt. Bộ lọc và thông tin trên thẻ dùng các trường có trong mô tả tin. Trang hiện sáu kết quả đầu tiên và cho phép xem thêm. Tuyến `#/jobs/<id>` mở chi tiết của một tin trong danh sách đó. Nhà tuyển dụng gửi tin từ **Đăng tin** và theo dõi kết quả trong **Tin đã đăng**.
+
+Trang **Quản lý** (`#/admin`) có các tab **Tổng quan**, **Duyệt tin**, **Tài khoản**, **Vi phạm chat** và **Nhật ký**. Tổng quan hiển thị số liệu hệ thống. Tab **Tài khoản** lọc theo vai trò và tìm theo họ tên hoặc tên đăng nhập. Các đường dẫn quản trị mở trực tiếp tab tương ứng.
 
 Danh sách do `jobs`, `my_jobs`, `admin_jobs` và `fav` trả về có thêm `cover_image` và `is_demo`. Giao diện dùng hai trường này để hiển thị ảnh minh họa và nhãn **Tin mẫu**.
 

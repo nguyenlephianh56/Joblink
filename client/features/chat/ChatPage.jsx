@@ -137,3 +137,14 @@ export function ChatWidget({ text, language }) {
     </section>
   );
 }
+
+export function AdminChatReportNotice({ page, text }) {
+  const chat = useChat();
+  if (chat?.role !== 'admin' || !chat.hasNewReport || page === 'admin/chat-reports') return null;
+  return (
+    <div className="mx-auto mt-3 flex max-w-320 flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+      <p role="status">{text.chatPage.newReport}</p>
+      <a className="font-semibold underline underline-offset-4" href="#/admin/chat-reports">{text.chatPage.reviewReports}</a>
+    </div>
+  );
+}
