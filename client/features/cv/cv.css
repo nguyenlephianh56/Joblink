@@ -35,11 +35,11 @@
 }
 
 .cv-document {
-  --cv-accent: var(--color-brand-link);
+  --cv-accent: #266ea0;
   --cv-aside-bg: var(--color-brand-navy);
   --cv-aside-ink: #edf6fd;
   --cv-aside-line: #ffffff4f;
-  --cv-rule: var(--color-brand-line);
+  --cv-rule: #dbe7f0;
   --cv-inset: clamp(0.75rem, 6cqw, 2.375rem);
   --cv-inset-aside: clamp(0.6rem, 4.3cqw, 1.5rem);
   --cv-top: clamp(1.5rem, 9cqw, 3.625rem);
@@ -50,6 +50,7 @@
     'aside content' 1fr / minmax(0, 34fr) minmax(0, 66fr);
   aspect-ratio: 210 / 297;
   background: white;
+  color-scheme: light;
   box-shadow: 0 10px 30px #0b254020;
   color: #263746;
   font-size: var(--cv-font-size);

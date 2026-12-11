@@ -15,7 +15,7 @@ const sectorIcons = {
 
 export function CompanyStrip({ companies, text }) {
   return (
-    <section aria-label={text.homeHiringCompanies} className="mt-6 border-y border-brand-line bg-white">
+    <section aria-label={text.homeHiringCompanies} className="mt-6 border-y border-brand-line bg-brand-surface">
       <div className="job-home-shell flex flex-col gap-4 py-5 xl:flex-row xl:items-center xl:gap-8">
         <h2 className="shrink-0 text-xs font-bold tracking-wider text-brand-muted uppercase">{text.homeHiringCompanies}</h2>
         <ul className="grid flex-1 grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3 lg:grid-cols-6">
@@ -43,8 +43,8 @@ export function JobCategories({ categories, active, language, text, onSelect }) 
       <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {categories.map(([sector, count]) => (
           <li key={sector} className="min-w-0">
-            <button type="button" aria-pressed={active === sector} onClick={() => onSelect(sector)} className="group flex h-full min-h-24 w-full cursor-pointer items-center gap-3 rounded-2xl border border-brand-line bg-white p-4 text-start shadow-sm transition hover:border-brand-blue hover:bg-brand-tint aria-pressed:border-brand-link aria-pressed:bg-brand-tint">
-              <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-full bg-brand-tint text-brand-link group-hover:bg-white group-aria-pressed:bg-white">
+            <button type="button" aria-pressed={active === sector} onClick={() => onSelect(sector)} className="group flex h-full min-h-24 w-full cursor-pointer items-center gap-3 rounded-2xl border border-brand-line bg-brand-surface p-4 text-start shadow-sm transition hover:border-brand-blue hover:bg-brand-tint aria-pressed:border-brand-link aria-pressed:bg-brand-tint">
+              <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-full bg-brand-tint text-brand-link group-hover:bg-brand-surface group-aria-pressed:bg-brand-surface">
                 <HomeIcon name={Object.hasOwn(sectorIcons, sector) ? sectorIcons[sector] : 'briefcase'} />
               </span>
               <span className="flex min-w-0 flex-1 flex-col gap-1">
@@ -97,15 +97,15 @@ export function RecruiterCallout({ viewerRole, text }) {
   const recruiter = viewerRole === 'recruiter';
 
   return (
-    <section aria-labelledby="recruiter-heading" className="job-home-shell job-home-recruiter relative mb-12 overflow-hidden rounded-[1.75rem] border border-white bg-brand-blue px-6 py-9 sm:mb-20 sm:px-10 sm:py-12 lg:px-14">
+    <section aria-labelledby="recruiter-heading" className="job-home-shell job-home-recruiter relative mb-12 overflow-hidden rounded-[1.75rem] border border-brand-surface bg-brand-blue px-6 py-9 sm:mb-20 sm:px-10 sm:py-12 lg:px-14">
       <div className="relative z-1 max-w-132">
         <h2 id="recruiter-heading" className="font-serif text-3xl leading-tight font-semibold sm:text-4xl">{text.homeRecruiter}</h2>
-        <p className="mt-3 text-sm leading-relaxed text-brand-navy sm:text-base">{text.homeRecruiterIntro}</p>
-        <a href={recruiter ? '#/post-job' : '#/login'} className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl bg-brand-navy px-5 text-sm font-bold text-white transition hover:bg-brand-link focus-visible:outline-brand-navy">
+        <p className="mt-3 text-sm leading-relaxed text-brand-ink sm:text-base">{text.homeRecruiterIntro}</p>
+        <a href={recruiter ? '#/post-job' : '#/login'} className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl bg-brand-navy px-5 text-sm font-bold text-white transition hover:bg-brand-link hover:text-brand-link-contrast focus-visible:outline-brand-link">
           {recruiter ? text['post-job'] : text.login}<HomeIcon name="arrow" size={18} />
         </a>
       </div>
-      <div className="job-home-recruiter-mark absolute hidden place-items-center rounded-full bg-white text-brand-link shadow-lg lg:grid" aria-hidden="true"><HomeIcon name="briefcase" size={36} /></div>
+      <div className="job-home-recruiter-mark absolute hidden place-items-center rounded-full bg-brand-surface text-brand-link shadow-lg lg:grid" aria-hidden="true"><HomeIcon name="briefcase" size={36} /></div>
     </section>
   );
 }

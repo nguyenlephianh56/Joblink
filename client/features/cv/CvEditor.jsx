@@ -48,7 +48,7 @@ function CvEditorFields({ section, entries, copy, onChange, stepIndex, children 
 export default function CvEditor({ step, setStep, sections, copy, onChange, children }) {
   const stepIndex = cvSections.findIndex(({ id }) => id === step);
   return (
-    <section className="cv-editor min-w-0 bg-white lg:border-r lg:border-brand-line">
+    <section className="cv-editor min-w-0 bg-brand-surface lg:border-r lg:border-brand-line">
       <div role="group" aria-label={copy.editor} className="flex gap-2 overflow-x-auto border-b border-brand-line px-3 pt-1 sm:px-6">
         {cvSections.map(({ id }) => (
           <button key={id} type="button" aria-pressed={step === id} aria-controls="cv-editor-fields" className="min-h-13 shrink-0 cursor-pointer border-b-2 border-transparent px-2 text-sm font-semibold text-brand-muted hover:text-brand-link focus-visible:outline-offset-[-4px] aria-pressed:border-brand-blue aria-pressed:text-brand-link" onClick={() => setStep(id)}>

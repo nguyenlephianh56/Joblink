@@ -76,14 +76,14 @@ export default function AccountMenu({ user, pages, page, avatar, text, open, set
       onBlur={(event) => { if (open && !event.currentTarget.contains(event.relatedTarget)) close(); }}>
       <button type="button" ref={trigger} aria-label={fullName ? `${text.accountLinks} · ${fullName}` : text.accountLinks} aria-expanded={open} aria-controls="account-dropdown"
         onClick={() => setOpen(!open)} data-active={adminPageInMenu || undefined}
-        className="group flex min-h-11 min-w-0 cursor-pointer items-center gap-1.5 rounded-2xl border border-brand-line bg-white px-1.5 py-1.5 text-brand-navy shadow-[0_3px_12px_rgba(11,37,64,0.09)] transition-[background-color,border-color,box-shadow] duration-200 hover:border-brand-blue/70 hover:bg-brand-tint/45 hover:shadow-[0_6px_18px_rgba(11,37,64,0.13)] aria-expanded:border-brand-blue aria-expanded:bg-brand-tint/45 data-active:border-brand-blue data-active:bg-brand-tint/45 min-[448px]:gap-2.5 min-[448px]:px-2.5 sm:pr-3">
+        className="group flex min-h-11 min-w-0 cursor-pointer items-center gap-1.5 rounded-2xl border border-brand-line bg-brand-surface px-1.5 py-1.5 text-brand-ink shadow-[0_3px_12px_rgba(11,37,64,0.09)] transition-[background-color,border-color,box-shadow] duration-200 hover:border-brand-blue/70 hover:bg-brand-tint/45 hover:shadow-[0_6px_18px_rgba(11,37,64,0.13)] aria-expanded:border-brand-blue aria-expanded:bg-brand-tint/45 data-active:border-brand-blue data-active:bg-brand-tint/45 min-[448px]:gap-2.5 min-[448px]:px-2.5 sm:pr-3">
         {avatar ? <PortraitFrame photo={avatar} className="size-8 sm:size-9" /> : (
           <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-tint font-serif text-xs font-bold text-brand-link sm:size-9">{companyInitials(displayName)}</span>
         )}
         <AccountIdentity name={displayName} role={role} className="hidden w-20 min-[448px]:block sm:w-28 xl:w-32" />
         <span className="hidden text-brand-link motion-safe:transition-transform group-aria-expanded:rotate-180 min-[360px]:block"><HomeIcon name="chevron" size={14} /></span>
       </button>
-      <div id="account-dropdown" hidden={!open} className="absolute top-full -right-3 z-20 mt-2 max-h-[calc(100dvh-5.5rem)] w-56 max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain rounded-2xl border border-brand-line bg-white p-1.5 shadow-[0_14px_32px_rgba(11,37,64,0.17)] sm:right-0">
+      <div id="account-dropdown" hidden={!open} className="absolute top-full -right-3 z-20 mt-2 max-h-[calc(100dvh-5.5rem)] w-56 max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain rounded-2xl border border-brand-line bg-brand-surface p-1.5 shadow-[0_14px_32px_rgba(11,37,64,0.17)] sm:right-0">
         <AccountIdentity name={displayName} role={role} className="block border-b border-brand-line px-3 py-2 min-[448px]:hidden" />
         {managementLinks.length > 0 && (
           <div className="mb-1.5 border-b border-brand-line pb-1.5">

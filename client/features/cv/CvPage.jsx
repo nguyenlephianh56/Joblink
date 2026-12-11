@@ -20,7 +20,7 @@ function CvUpload({ refreshSession, text }) {
   return (
     <section className="grid w-full max-w-2xl gap-5" aria-labelledby="cv-upload-heading">
       <h2 id="cv-upload-heading" className="font-serif text-2xl font-semibold sm:text-3xl">{text.cvBuilder.upload}</h2>
-      <form ref={form} onSubmit={submit} aria-busy={upload.pending} className="grid gap-4 rounded-2xl border border-brand-line bg-white p-5 sm:p-7">
+      <form ref={form} onSubmit={submit} aria-busy={upload.pending} className="grid gap-4 rounded-2xl border border-brand-line bg-brand-surface p-5 sm:p-7">
         <p className="text-sm text-brand-muted">{text.cvHelp}</p>
         <Field
           name="cv" type="file" accept={cvFileAccept} label={text.cvFile}
@@ -36,7 +36,7 @@ function CvUpload({ refreshSession, text }) {
 }
 
 function CvToolbar({ copy, mode, setMode, status, saveDraft, exportPdf }) {
-  const modeStyle = 'min-h-11 cursor-pointer rounded-lg px-3 text-sm font-semibold text-brand-link hover:bg-white aria-pressed:bg-white aria-pressed:text-brand-navy aria-pressed:shadow-sm';
+  const modeStyle = 'min-h-11 cursor-pointer rounded-lg px-3 text-sm font-semibold text-brand-link hover:bg-brand-surface aria-pressed:bg-brand-surface aria-pressed:text-brand-ink aria-pressed:shadow-sm';
 
   return (
     <div className="cv-toolbar cv-shell py-7 sm:py-8">

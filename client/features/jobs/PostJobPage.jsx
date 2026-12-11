@@ -27,7 +27,7 @@ export default function PostJobPage({ text, refreshSession }) {
   return (
     <section className="grid w-full max-w-3xl gap-5" aria-labelledby="post-job-heading">
       <h1 id="post-job-heading" className="font-serif text-3xl font-bold sm:text-4xl">{text['post-job']}</h1>
-      <form ref={form} onSubmit={submitPosting} aria-busy={mutation.pending} className="grid gap-4 rounded-2xl border border-brand-line bg-white p-5 shadow-xs sm:p-7">
+      <form ref={form} onSubmit={submitPosting} aria-busy={mutation.pending} className="grid gap-4 rounded-2xl border border-brand-line bg-brand-surface p-5 shadow-xs sm:p-7">
         <div className="grid gap-4 sm:grid-cols-2">
           <Field name="title" label={text.jobTitle} required maxLength={255} disabled={mutation.pending} />
           <Field name="company" label={text.company} required maxLength={255} disabled={mutation.pending} />

@@ -26,7 +26,7 @@ function SubmittedCv({ params, text, language, onClose, refreshSession }) {
 
   return (
     <dialog ref={dialog} aria-labelledby={title} onCancel={(event) => { event.preventDefault(); onClose(); }}
-      className="fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-1.5rem)] max-w-4xl overflow-y-auto rounded-2xl bg-white text-brand-navy shadow-xl backdrop:bg-brand-navy/55">
+      className="fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-1.5rem)] max-w-4xl overflow-y-auto rounded-2xl bg-brand-surface text-brand-ink shadow-xl backdrop:bg-brand-navy/55">
       <header className="flex items-center justify-between gap-3 p-4">
         <h2 id={title} className="font-serif text-xl font-semibold">{text.applyDialog.viewWebCv}</h2>
         <Button secondary onClick={onClose}>{text.applyDialog.close}</Button>
@@ -87,7 +87,7 @@ function ApplicantCard({ applicant, jobId, language, text, refreshSession, onRev
   const hasCv = Number(applicant.has_cv) === 1;
 
   return (
-    <li className="grid min-w-0 gap-3 rounded-2xl border border-brand-line bg-white p-5">
+    <li className="grid min-w-0 gap-3 rounded-2xl border border-brand-line bg-brand-surface p-5">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <h2 className="font-semibold wrap-anywhere">{applicant.username}</h2>
         <span className={`rounded-full px-3 py-1 text-xs font-semibold ${hasCv ? 'bg-emerald-50 text-emerald-900' : 'bg-slate-100 text-brand-muted'}`}>

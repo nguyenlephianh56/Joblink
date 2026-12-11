@@ -44,7 +44,7 @@ Admin được tạo sẵn trong `database.sql` (`admin` / `admin123`). Quản t
 ## 4. Chức năng chính
 
 ### 4.1 Đăng ký và đăng nhập
-- Đăng ký bằng họ và tên, ngày sinh, tên đăng nhập, mật khẩu tối thiểu 6 ký tự, email và số điện thoại. Người dùng chọn vai trò ứng viên hoặc nhà tuyển dụng. Tuổi được tính từ ngày sinh theo ngày hiện tại tại Việt Nam và hiển thị trong Hồ sơ. Giao diện lấy ngôn ngữ tài khoản từ lựa chọn ngôn ngữ hiện tại.
+- Đăng ký bằng họ và tên, ngày sinh, tên đăng nhập, mật khẩu tối thiểu 6 ký tự, email và số điện thoại. Người dùng chọn vai trò ứng viên hoặc nhà tuyển dụng. Tuổi được tính từ ngày sinh theo ngày hiện tại tại Việt Nam và hiển thị trong Hồ sơ. Tài khoản mới dùng tiếng Việt theo mặc định.
 - Đăng nhập bằng tên đăng nhập và **mật khẩu**. Hệ thống lấy vai trò từ tài khoản đã lưu.
 - **Hồ sơ** mở vào **Thông tin cá nhân**. Ứng viên dùng hàng tab để chuyển giữa thông tin cá nhân, CV, tài liệu, việc đã lưu và việc đã ứng tuyển.
 - Trong **Thông tin cá nhân → Đăng ký khuôn mặt**, người dùng có thể bật phương thức **khuôn mặt** cho các lần đăng nhập sau. Camera chạy trên localhost hoặc HTTPS. Trình duyệt gửi vector 128 số và PHP xác minh khoảng cách Euclid nhỏ hơn 0,5 với mẫu đã lưu.
@@ -68,7 +68,7 @@ Chữ ký xác thực chính nội dung hiển thị trong bong bóng chat. Khi 
 
 ### 4.4 Chức năng nhỏ
 - Lưu tin yêu thích
-- Giao diện đa ngôn ngữ (Việt, Anh, Nhật, Hàn)
+- Giao diện tiếng Việt với nút chuyển chế độ sáng và tối trên thanh điều hướng
 - Nhật ký bảo mật cho admin
 
 ## 5. Cơ sở dữ liệu
@@ -112,7 +112,7 @@ joblink/
 │   ├── public/job-covers/       ảnh minh họa cho tin mẫu
 │   ├── shared/
 │   │   ├── api.js              gọi API PHP
-│   │   ├── AppHeader.jsx       menu theo vai trò và chọn ngôn ngữ
+│   │   ├── AppHeader.jsx       menu theo vai trò và nút sáng/tối
 │   │   ├── navigation.js       tuyến hash và danh sách quyền giao diện
 │   │   ├── style.css           Tailwind CSS và kiểu dùng chung
 │   │   └── i18n/               bản dịch giao diện
@@ -150,7 +150,7 @@ Component và logic giao diện của mỗi tính năng nằm trong `client/feat
 
 Frontend gọi `server/api.php?a=<action>` qua `client/shared/api.js`. Vite chuyển tiếp yêu cầu tới Apache khi phát triển. Bản build trong `client/dist/` gọi PHP trực tiếp qua cùng origin. `api.php` đọc `routes.php` của từng tính năng để tìm hàm xử lý. Action đang chờ triển khai trả HTTP 501. Bộ điều phối trả HTTP 400 nếu thiếu tên action và HTTP 404 nếu tên action không tồn tại. Phần chat thời gian thực kết nối đến Socket.IO ở cổng 3000.
 
-Khi mở frontend, API `me` xác định menu theo vai trò. HTTP 401 hiển thị menu dành cho khách. Các tuyến dùng URL hash như `#/jobs` và `#/admin/jobs` để mở trực tiếp hoặc dùng lịch sử trình duyệt. PHP tiếp tục kiểm tra quyền cho từng API. Ngôn ngữ giao diện ưu tiên lựa chọn đã lưu trong trình duyệt, sau đó dùng ngôn ngữ tài khoản nếu đã đăng nhập, mặc định là tiếng Việt.
+Khi mở frontend, API `me` xác định menu theo vai trò. HTTP 401 hiển thị menu dành cho khách. Các tuyến dùng URL hash như `#/jobs` và `#/admin/jobs` để mở trực tiếp hoặc dùng lịch sử trình duyệt. PHP tiếp tục kiểm tra quyền cho từng API. Giao diện dùng tiếng Việt. Chế độ sáng hoặc tối được lưu theo trình duyệt.
 
 ### 7.1 Cách triển khai một tính năng
 

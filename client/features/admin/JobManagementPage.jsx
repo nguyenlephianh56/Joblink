@@ -29,7 +29,7 @@ function HidePostingDialog({ job, mutation, text, onClose }) {
 
   return (
     <dialog ref={dialog} aria-labelledby={title} onCancel={(event) => { event.preventDefault(); if (!mutation.pending) onClose(); }}
-      className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-[20px] border border-brand-line bg-white p-5 text-brand-navy shadow-2xl backdrop:bg-brand-navy/55 sm:p-6">
+      className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-[20px] border border-brand-line bg-brand-surface p-5 text-brand-ink shadow-2xl backdrop:bg-brand-navy/55 sm:p-6">
       <h3 id={title} className="font-serif text-2xl font-semibold">{copy.hide}</h3>
       <p className="mt-2 text-sm font-semibold wrap-anywhere">{job.title}</p>
       <p className="mt-1 text-sm text-brand-muted">{copy.notice}</p>
@@ -68,12 +68,12 @@ export default function JobManagementPage({ text, language, refreshSession, onCh
         <div role="group" aria-label={text.jobStatus} className="flex flex-wrap gap-2">
           {[['approved', copy.visible], ['hidden', text.hidden]].map(([key, label]) => (
             <button key={key} type="button" aria-pressed={status === key} onClick={() => setStatus(key)}
-              className="min-h-11 cursor-pointer rounded-full border border-brand-line bg-white px-4 text-sm font-semibold hover:border-brand-blue aria-pressed:border-brand-navy aria-pressed:bg-brand-navy aria-pressed:text-white">{label}</button>
+              className="min-h-11 cursor-pointer rounded-full border border-brand-line bg-brand-surface px-4 text-sm font-semibold hover:border-brand-blue aria-pressed:border-brand-selection aria-pressed:bg-brand-selection aria-pressed:text-white">{label}</button>
           ))}
         </div>
-        <label className="flex min-h-11 min-w-0 grow basis-56 items-center gap-2 rounded-full border border-brand-line bg-white px-4 text-brand-muted focus-within:border-brand-blue sm:max-w-sm">
+        <label className="flex min-h-11 min-w-0 grow basis-56 items-center gap-2 rounded-full border border-brand-line bg-brand-surface px-4 text-brand-muted focus-within:border-brand-blue sm:max-w-sm">
           <HomeIcon name="search" size={17} />
-          <input type="search" aria-label={copy.search} placeholder={copy.search} value={keyword} onChange={(event) => setKeyword(event.target.value)} className="min-w-0 flex-1 rounded-md py-2 text-sm text-brand-navy" />
+          <input type="search" aria-label={copy.search} placeholder={copy.search} value={keyword} onChange={(event) => setKeyword(event.target.value)} className="min-w-0 flex-1 rounded-md py-2 text-sm text-brand-ink" />
         </label>
       </div>
       {mutation.error && !selectedJob && <p role="alert" className="text-sm text-rose-800">{text.saveError}</p>}
@@ -88,7 +88,7 @@ export default function JobManagementPage({ text, language, refreshSession, onCh
                   : <Button secondary disabled={mutation.pending} aria-haspopup="dialog" onClick={() => { mutation.clearError(); setSelectedJob(job); }}>{copy.hide}</Button>}
               </AdminJobCard>
             ))}
-          </ul> : <p role="status" className="rounded-[20px] border border-brand-line bg-white p-5 text-sm text-brand-muted">{text.jobsNoMatch}</p>;
+          </ul> : <p role="status" className="rounded-[20px] border border-brand-line bg-brand-surface p-5 text-sm text-brand-muted">{text.jobsNoMatch}</p>;
         }}
       </QueryResult>
       {selectedJob && <HidePostingDialog job={selectedJob} mutation={mutation} text={text} onClose={() => setSelectedJob(null)} />}

@@ -12,7 +12,7 @@ import ProfileTabs from './ProfileTabs.jsx';
 import { useAuthRequest } from './useAuthRequest.js';
 
 const CandidateProfile = lazy(() => import('./CandidateProfile.jsx'));
-const panel = 'grid min-w-0 gap-4 rounded-[20px] border border-brand-line bg-white p-5 shadow-[0_8px_24px_rgba(11,37,64,.06)] sm:p-6';
+const panel = 'grid min-w-0 gap-4 rounded-[20px] border border-brand-line bg-brand-surface p-5 shadow-[0_8px_24px_rgba(11,37,64,.06)] sm:p-6';
 
 function AccountDetails({ user, text, onSignedOut }) {
   const request = useAuthRequest();
@@ -42,7 +42,7 @@ function AccountDetails({ user, text, onSignedOut }) {
 
 function ProfileIdentity({ name, role, photo }) {
   return (
-    <div className="flex w-full min-w-0 items-center gap-3 rounded-[19px] border border-white/70 bg-white/95 p-3 shadow-[0_7px_20px_rgba(11,37,64,.05)] sm:w-fit sm:max-w-xs sm:min-w-50 sm:px-4">
+    <div className="flex w-full min-w-0 items-center gap-3 rounded-[19px] border border-brand-surface/70 bg-brand-surface/95 p-3 shadow-[0_7px_20px_rgba(11,37,64,.05)] sm:w-fit sm:max-w-xs sm:min-w-50 sm:px-4">
       {photo ? (
         <PortraitFrame photo={photo} className="size-12" />
       ) : (

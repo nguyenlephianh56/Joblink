@@ -29,6 +29,18 @@
   pointer-events: none;
 }
 
+:root[data-theme='dark'] .job-home-hero {
+  background:
+    radial-gradient(ellipse at 80% 15%, #244963 0, transparent 40%),
+    radial-gradient(ellipse at 13% 95%, #1d3952 0, transparent 37%),
+    linear-gradient(125deg, #182b3d, #131f2e 62%, #172b3e);
+  box-shadow: 0 24px 62px #080e1840;
+}
+
+:root[data-theme='dark'] .job-home-hero::before {
+  background-image: radial-gradient(#8ec8fa28 1px, transparent 1px);
+}
+
 .job-home-hero-layout {
   display: grid;
   align-items: center;
@@ -93,6 +105,10 @@
 
 .job-home-metric-open { top: 0; }
 .job-home-metric-open .job-home-metric-icon { color: #237249; background: #e4f4ec; }
+:root[data-theme='dark'] .job-home-metric-open .job-home-metric-icon {
+  color: var(--color-emerald-800);
+  background: var(--color-emerald-50);
+}
 .job-home-metric-locations { display: none; bottom: 2.9rem; }
 .job-home-metric-locations .job-home-metric-icon { color: var(--color-brand-link); background: var(--color-brand-tint); }
 
@@ -139,6 +155,11 @@
 .job-home-recruiter {
   background-image: radial-gradient(circle at 89% 60%, #ffffff40 0 8%, transparent 8.2% 13%, #ffffff4a 13.2% 13.4%, transparent 13.6% 20%, #ffffff35 20.2% 20.4%, transparent 20.6%),
     linear-gradient(120deg, #75baf0, #9ad2f9);
+}
+
+:root[data-theme='dark'] .job-home-recruiter {
+  background-image: radial-gradient(circle at 89% 60%, #ffffff0d 0 8%, transparent 8.2% 13%, #ffffff18 13.2% 13.4%, transparent 13.6% 20%, #ffffff13 20.2% 20.4%, transparent 20.6%),
+    linear-gradient(120deg, #1e3f5b, #254d6b);
 }
 
 .job-home-recruiter-mark {

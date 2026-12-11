@@ -14,7 +14,7 @@ export function ChatAvatar({ peer, isOnline }) {
   return (
     <span aria-hidden="true" className="relative grid size-11 shrink-0 place-items-center rounded-full bg-brand-tint text-sm font-bold text-brand-link">
       {initials}
-      {isOnline && <span className="absolute right-0 bottom-0 size-3 rounded-full border-2 border-white bg-emerald-500" />}
+      {isOnline && <span className="absolute right-0 bottom-0 size-3 rounded-full border-2 border-brand-surface bg-emerald-500" />}
     </span>
   );
 }
@@ -73,7 +73,7 @@ function RecallDialog({ messageId, copy, onClose }) {
     <dialog ref={dialog} aria-labelledby={title} aria-describedby={description}
       onCancel={(event) => { event.preventDefault(); if (!pending) onClose(); }}
       onKeyDown={(event) => { if (event.key === 'Escape') event.stopPropagation(); }}
-      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-brand-line bg-white p-6 text-brand-navy shadow-xl backdrop:bg-brand-navy/45">
+      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-brand-line bg-brand-surface p-6 text-brand-ink shadow-xl backdrop:bg-brand-navy/45">
       <h3 id={title} className="font-serif text-2xl font-bold">{copy.recallQuestion}</h3>
       <p id={description} className="mt-2 text-sm text-brand-muted">{copy.recallDescription}</p>
       <form onSubmit={confirm} className="mt-5 flex flex-wrap justify-end gap-2" aria-busy={pending}>
@@ -104,7 +104,7 @@ function ChatBubble({ message, own, pubkey, text, language, onRecall }) {
   const verified = signature && signature.pubkey === pubkey ? signature.status : 'verifying';
   const signatureColor = { verified: 'text-emerald-950', invalid: 'font-semibold text-red-900' }[verified] ?? '';
   return (
-    <li className={`w-fit max-w-[85%] rounded-2xl px-4 py-2.5 text-sm ${own ? 'self-end rounded-br-sm' : 'self-start rounded-bl-sm'} ${message.recalled ? 'border border-brand-line bg-white text-brand-muted' : own ? 'bg-brand-blue' : 'bg-brand-tint'}`}>
+    <li className={`w-fit max-w-[85%] rounded-2xl px-4 py-2.5 text-sm ${own ? 'self-end rounded-br-sm' : 'self-start rounded-bl-sm'} ${message.recalled ? 'border border-brand-line bg-brand-surface text-brand-muted' : own ? 'bg-brand-chat-own' : 'bg-brand-tint'}`}>
       <p className={`leading-relaxed wrap-anywhere whitespace-pre-wrap ${message.recalled ? 'italic' : ''}`}>
         {chatMessageText(message, own, copy)}
       </p>
@@ -114,7 +114,7 @@ function ChatBubble({ message, own, pubkey, text, language, onRecall }) {
           {Number(message.violation_number) > 3 && ` ${copy.reportedWarning}`}
         </p>
       )}
-      <div className="mt-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[11px] text-brand-navy/80">
+      <div className="mt-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[11px] text-brand-ink/80">
         {!hidden && <span className={`inline-flex items-center gap-1 ${signatureColor}`}>
           {verified === 'verified' && <HomeIcon name="check" size={13} />}{copy[verified]}
         </span>}
@@ -128,7 +128,7 @@ function ChatBubble({ message, own, pubkey, text, language, onRecall }) {
 
 function CvAnalysis({ summary, text, onClose }) {
   return (
-    <article className="mt-4 rounded-xl border border-brand-line bg-white p-4" aria-label={text.analyzeCv} aria-live="polite">
+    <article className="mt-4 rounded-xl border border-brand-line bg-brand-surface p-4" aria-label={text.analyzeCv} aria-live="polite">
       <div className="mb-3 flex items-start justify-between gap-3">
         <div>
           <h3 className="text-sm font-semibold">{text.analyzeCv}</h3>
@@ -171,7 +171,7 @@ function ConversationHistory({ peer, text, language }) {
     <div ref={scrollArea} onScroll={(event) => {
       const { scrollHeight, scrollTop, clientHeight } = event.currentTarget;
       followMessages.current = scrollHeight - scrollTop - clientHeight < 80;
-    }} className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-[#fbfdff] p-4 sm:p-6">
+    }} className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-brand-background p-4 sm:p-6">
       {history.status === 'error' && <RetryNotice message={text.chatPage.historyError} onRetry={history.retry} retryLabel={text.retry} />}
       {!items.length && !summary && history.status !== 'error' && (
         <p role="status" className="py-8 text-center text-sm text-brand-muted">{text.chatPage[history.status === 'loading' ? 'historyLoading' : 'noMessages']}</p>

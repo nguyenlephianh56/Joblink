@@ -21,6 +21,6 @@ export function JobCover({ file, eager = false, className = '', fallback }) {
 
 export function DemoJobLabel({ job, text, gold }) {
   if (Number(job.is_demo) !== 1) return null;
-  const color = gold ? 'bg-[#f4e8cb] text-[#6d511f]' : 'bg-brand-tint text-brand-navy';
+  const color = gold ? 'bg-brand-gold-tint text-brand-gold-ink' : 'bg-brand-tint text-brand-ink';
   return <span className={`w-fit rounded-full px-3 py-1 text-xs font-semibold ${color}`}>{text.demoJob}</span>;
 }

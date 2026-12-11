@@ -23,7 +23,7 @@ export function WorkspaceTabs({ active, label, tabs }) {
     <nav ref={bar} aria-label={label} className="relative flex overflow-x-auto border-b border-brand-line [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       {tabs.map(([key, title, href]) => (
         <a key={key} href={href} aria-current={active === key ? 'page' : undefined}
-          className="inline-flex min-h-13 shrink-0 items-center gap-1.5 border-b-2 border-transparent px-2.5 text-sm font-medium whitespace-nowrap text-brand-muted hover:text-brand-link focus-visible:outline-offset-[-3px] aria-[current=page]:border-brand-blue aria-[current=page]:font-semibold aria-[current=page]:text-brand-navy sm:px-5 sm:text-base">
+          className="inline-flex min-h-13 shrink-0 items-center gap-1.5 border-b-2 border-transparent px-2.5 text-sm font-medium whitespace-nowrap text-brand-muted hover:text-brand-link focus-visible:outline-offset-[-3px] aria-[current=page]:border-brand-blue aria-[current=page]:font-semibold aria-[current=page]:text-brand-ink sm:px-5 sm:text-base">
           {title}
         </a>
       ))}

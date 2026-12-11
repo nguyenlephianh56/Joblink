@@ -5,9 +5,9 @@ import { useApiMutation } from '../../shared/useApiMutation.js';
 import { cvTemplates } from '../cv/cvDraft.js';
 import { defaultWebCv, webCvName } from '../cv/cvLibrary.js';
 
-const outline = 'inline-flex min-h-11 items-center justify-center rounded-xl border border-brand-blue bg-white px-3 text-center text-sm font-semibold text-brand-link hover:bg-brand-tint';
-const primary = 'inline-flex min-h-11 items-center justify-center rounded-xl bg-brand-blue px-4 text-center text-sm font-semibold hover:bg-brand-blue-hover';
-const card = 'flex min-w-0 flex-col overflow-hidden rounded-[20px] border border-brand-line bg-white shadow-[0_8px_24px_rgba(11,37,64,.06)]';
+const outline = 'inline-flex min-h-11 items-center justify-center rounded-xl border border-brand-blue bg-brand-surface px-3 text-center text-sm font-semibold text-brand-link hover:bg-brand-tint';
+const primary = 'inline-flex min-h-11 items-center justify-center rounded-xl bg-brand-blue px-4 text-center text-sm font-semibold text-brand-navy hover:bg-brand-blue-hover';
+const card = 'flex min-w-0 flex-col overflow-hidden rounded-[20px] border border-brand-line bg-brand-surface shadow-[0_8px_24px_rgba(11,37,64,.06)]';
 const colors = { elegant: 'bg-brand-navy', minimal: 'bg-[#d6e4ef]', modern: 'bg-brand-blue', professional: 'bg-brand-link', creative: 'bg-[#c9a455]', academic: 'bg-[#8b9cad]' };
 
 function CvMiniature({ template, large = false }) {
@@ -22,8 +22,8 @@ function CvCard({ entry, isDefault, changeDefault, text, dates }) {
   const { id, draft, updated } = entry;
   return <article className={card}>
     <div className="relative grid h-47 place-items-center bg-brand-tint p-3">
-      {isDefault && <span className="absolute top-3 left-3 rounded-full bg-[#f9f0d9] px-2.5 py-1 text-xs font-semibold text-[#765814]">{copy.default}</span>}
-      {!isDefault && <button type="button" onClick={() => changeDefault(id)} className="absolute top-3 left-3 cursor-pointer rounded-full border border-brand-line bg-white px-2.5 py-1 text-xs font-semibold text-brand-link hover:border-brand-blue hover:bg-brand-tint">{copy.makeDefault}</button>}
+      {isDefault && <span className="absolute top-3 left-3 rounded-full bg-brand-gold-tint px-2.5 py-1 text-xs font-semibold text-brand-gold-ink">{copy.default}</span>}
+      {!isDefault && <button type="button" onClick={() => changeDefault(id)} className="absolute top-3 left-3 cursor-pointer rounded-full border border-brand-line bg-brand-surface px-2.5 py-1 text-xs font-semibold text-brand-link hover:border-brand-blue hover:bg-brand-tint">{copy.makeDefault}</button>}
       <CvMiniature template={draft.template} large />
     </div>
     <div className="grid flex-1 gap-3 p-4">
@@ -43,7 +43,7 @@ function UploadedCv({ cv, text, refreshSession, dates }) {
   const mutation = useApiMutation('remove_cv', cv.retry, refreshSession);
   return <QueryResult query={cv} text={text} onPermissionError={refreshSession} errorMessage={text.recordsError}>
     {({ has_cv, updated, size }) => has_cv && <article className={card}>
-      <div className="grid h-47 place-items-center bg-[#edf3f7] text-sm font-semibold text-brand-muted">PDF</div>
+      <div className="grid h-47 place-items-center bg-brand-tint text-sm font-semibold text-brand-muted">PDF</div>
       <div className="grid flex-1 gap-3 p-4">
         <div>
           <h2 className="font-semibold">{copy.cv.document}</h2>
@@ -72,7 +72,7 @@ export default function ProfileCv({ cv, library, changeDefault, draftError, text
     </div>
     <section className="grid gap-4 pt-2 sm:pt-4">
       <h2 className="font-serif text-2xl font-semibold">{copy.choose}</h2>
-      <ul className="grid grid-cols-2 gap-4 rounded-[20px] border border-brand-line bg-white p-4 sm:grid-cols-3 lg:grid-cols-6 sm:p-6">
+      <ul className="grid grid-cols-2 gap-4 rounded-[20px] border border-brand-line bg-brand-surface p-4 sm:grid-cols-3 lg:grid-cols-6 sm:p-6">
         {cvTemplates.map((template) => <li key={template} className="min-w-0">
           <a href={`#/cv/new/${template}`} className="flex h-full flex-col items-center gap-3 rounded-lg px-1 py-1 text-center text-xs font-medium text-brand-muted hover:bg-brand-background hover:text-brand-link">
             <CvMiniature template={template} /><span>{text.cvBuilder.templates[template]}</span>

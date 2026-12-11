@@ -15,7 +15,7 @@ function FormSwitch({ options, value, onChange, disabled, text }) {
           aria-pressed={value === option}
           disabled={disabled}
           onClick={() => onChange(option)}
-          className="min-h-11 cursor-pointer rounded-lg px-2 text-sm font-semibold text-brand-link aria-pressed:bg-white aria-pressed:text-brand-navy aria-pressed:shadow-xs disabled:cursor-not-allowed"
+          className="min-h-11 cursor-pointer rounded-lg px-2 text-sm font-semibold text-brand-link aria-pressed:bg-brand-surface aria-pressed:text-brand-ink aria-pressed:shadow-xs disabled:cursor-not-allowed"
         >
           {text[option]}
         </button>
@@ -120,7 +120,7 @@ export default function AuthPage({ language, text, onSignedIn }) {
   }
 
   return (
-    <section className="mx-auto grid w-full max-w-md gap-5 rounded-2xl border border-brand-line bg-white p-5 shadow-sm sm:p-8">
+    <section className="mx-auto grid w-full max-w-md gap-5 rounded-2xl border border-brand-line bg-brand-surface p-5 shadow-sm sm:p-8">
       <h1 className="text-center font-serif text-3xl font-bold">{text[mode]}</h1>
       <FormSwitch options={['login', 'register']} value={mode} onChange={changeMode} disabled={request.pending} text={text} />
       {registeredUsername && <p role="status" className="rounded-lg bg-brand-tint p-3 text-sm">{text.registered}</p>}

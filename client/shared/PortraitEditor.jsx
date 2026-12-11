@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { Button } from './FormControls.jsx';
 import { getCropBounds, initialCrop, portraitAccept, preparePortrait } from './portrait.js';
 
-const optionStyle = 'inline-flex min-h-11 w-fit items-center justify-center rounded-xl border border-brand-line bg-white px-4 py-2 font-semibold text-brand-link hover:bg-brand-tint';
+const optionStyle = 'inline-flex min-h-11 w-fit items-center justify-center rounded-xl border border-brand-line bg-brand-surface px-4 py-2 font-semibold text-brand-link hover:bg-brand-tint';
 
 export function PortraitFrame({ photo, className = '', alt = '' }) {
   const { side, left, top } = getCropBounds(photo);
@@ -137,7 +137,7 @@ export default function PortraitEditor({ photo, copy, error, onApply, onClose })
 
   return (
     <dialog ref={dialog} aria-labelledby={titleId} onCancel={(event) => { event.preventDefault(); if (!applying.current) onClose(); }}
-      className="fixed inset-0 m-auto max-h-[calc(100dvh-1.5rem)] w-[calc(100%-1.5rem)] max-w-md overflow-y-auto rounded-2xl border border-brand-line bg-white p-4 text-brand-navy shadow-xl backdrop:bg-brand-navy/50 sm:p-6">
+      className="fixed inset-0 m-auto max-h-[calc(100dvh-1.5rem)] w-[calc(100%-1.5rem)] max-w-md overflow-y-auto rounded-2xl border border-brand-line bg-brand-surface p-4 text-brand-ink shadow-xl backdrop:bg-brand-navy/50 sm:p-6">
       <div className="grid gap-4">
         <div>
           <h2 id={titleId} className="font-serif text-2xl font-semibold">{copy.editor}</h2>

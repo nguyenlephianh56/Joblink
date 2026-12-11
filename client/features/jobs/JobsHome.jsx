@@ -14,7 +14,7 @@ function SearchField({ name, icon, label, placeholder, value, onChange }) {
         <span className="text-[0.65rem] font-bold tracking-[0.1em] text-brand-muted uppercase">{label}</span>
         <input
           type="search" name={name} value={value} placeholder={placeholder} onChange={(event) => onChange(name, event.target.value)}
-          className="w-full min-w-0 rounded-sm py-1 text-sm text-brand-navy placeholder:text-brand-muted"
+          className="w-full min-w-0 rounded-sm py-1 text-sm text-brand-ink placeholder:text-brand-muted"
         />
       </span>
     </label>
@@ -29,7 +29,7 @@ function SearchFilters({ filters, options, text, onChange, onClear }) {
   return (
     <div className="mt-4 flex flex-wrap items-center gap-2 sm:gap-2.5">
       {options.filter((option) => option.values.length > 0).map(({ name, label, values }) => (
-        <label key={name} className="relative inline-flex min-h-10 min-w-0 max-w-full items-center gap-1.5 rounded-full border border-brand-line bg-white/85 px-2.5 text-xs text-brand-navy transition hover:border-brand-blue focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand-link sm:gap-2 sm:px-3.5 sm:text-sm">
+        <label key={name} className="relative inline-flex min-h-10 min-w-0 max-w-full items-center gap-1.5 rounded-full border border-brand-line bg-brand-surface/85 px-2.5 text-xs text-brand-ink transition hover:border-brand-blue focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand-link sm:gap-2 sm:px-3.5 sm:text-sm">
           <span aria-hidden="true" className="truncate">{optionLabel(name, filters[name]) || label}</span>
           <HomeIcon name="chevron" size={16} />
           <select
@@ -56,7 +56,7 @@ function JobSearch({ filters, options, text, onChange, onClear, onFind }) {
 
   return (
     <form role="search" onSubmit={submitSearch} className="job-home-search min-w-0">
-      <div className="job-home-search-panel grid divide-y divide-brand-line rounded-[1.25rem] border border-white bg-white p-2 ring-1 ring-brand-line shadow-[0_20px_45px_rgba(11,37,64,0.12)]">
+      <div className="job-home-search-panel grid divide-y divide-brand-line rounded-[1.25rem] border border-brand-surface bg-brand-surface p-2 ring-1 ring-brand-line shadow-[0_20px_45px_rgba(11,37,64,0.12)]">
         <SearchField name="keyword" icon="search" label={text.jobSearchLabel} placeholder={text.jobSearchPlaceholder} value={filters.keyword} onChange={onChange} />
         <SearchField name="location" icon="pin" label={text.jobLocationLabel} placeholder={text.jobLocationPlaceholder} value={filters.location} onChange={onChange} />
         <button type="submit" className="job-home-search-button flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl bg-brand-blue px-4 text-sm font-bold text-brand-navy transition hover:bg-brand-blue-hover">
@@ -70,7 +70,7 @@ function JobSearch({ filters, options, text, onChange, onClear, onFind }) {
 
 function HeroMetric({ variant, icon, count, label }) {
   return (
-    <div className={`job-home-metric job-home-metric-${variant} flex items-center gap-2.5 rounded-2xl border border-white bg-white/90 p-2.5 shadow-[0_12px_30px_rgba(11,37,64,0.13)] backdrop-blur-md sm:px-3.5`}>
+    <div className={`job-home-metric job-home-metric-${variant} flex items-center gap-2.5 rounded-2xl border border-brand-surface bg-brand-surface/90 p-2.5 shadow-[0_12px_30px_rgba(11,37,64,0.13)] backdrop-blur-md sm:px-3.5`}>
       <span className="job-home-metric-icon grid size-9 shrink-0 place-items-center rounded-full sm:size-10"><HomeIcon name={icon} size={18} /></span>
       <div className="min-w-0">
         <p className="font-serif text-xl leading-none font-semibold sm:text-2xl">{count}</p>
@@ -107,7 +107,7 @@ function HeroVisual({ stats, format, text }) {
 
 function FrontendPreview({ text }) {
   return (
-    <div aria-hidden="true" className="job-home-preview pointer-events-none z-2 grid min-h-32 grid-cols-[auto_minmax(0,1fr)] items-start gap-2.5 rounded-[1.15rem] border border-white/80 bg-white/90 p-3.5 shadow-[0_18px_45px_rgba(11,37,64,0.14)] backdrop-blur-md sm:min-h-36 sm:p-4 xl:p-5">
+    <div aria-hidden="true" className="job-home-preview pointer-events-none z-2 grid min-h-32 grid-cols-[auto_minmax(0,1fr)] items-start gap-2.5 rounded-[1.15rem] border border-brand-surface/80 bg-brand-surface/90 p-3.5 shadow-[0_18px_45px_rgba(11,37,64,0.14)] backdrop-blur-md sm:min-h-36 sm:p-4 xl:p-5">
       <span className="grid size-10 place-items-center rounded-xl bg-brand-navy font-serif text-sm font-semibold text-white xl:size-11">JL</span>
       <div className="grid min-w-0 gap-1">
         <p className="flex min-h-5 items-center justify-between gap-2 text-[0.62rem] font-semibold tracking-widest text-brand-link">
@@ -124,7 +124,7 @@ function FrontendPreview({ text }) {
 function HomeHero({ filters, options, stats, language, text, onChange, onClear, onFind }) {
   const format = new Intl.NumberFormat(language);
   return (
-    <section className="job-home-wide job-home-hero relative isolate border border-white">
+    <section className="job-home-wide job-home-hero relative isolate border border-brand-surface">
       <div className="job-home-hero-layout">
         <div className="grid min-w-0 gap-5">
           <div>
@@ -138,7 +138,7 @@ function HomeHero({ filters, options, stats, language, text, onChange, onClear, 
           {stats && stats.companies > 0 && (
             <p className="flex items-center gap-2.5 text-sm text-brand-muted">
               <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-tint text-brand-link"><HomeIcon name="briefcase" size={16} /></span>
-              <span><strong className="text-brand-navy">{format.format(stats.companies)}</strong> {text.companiesCount}</span>
+              <span><strong className="text-brand-ink">{format.format(stats.companies)}</strong> {text.companiesCount}</span>
             </p>
           )}
         </div>
@@ -153,7 +153,7 @@ function ResultsHeader({ ready, count, language, text }) {
   return (
     <div className="mb-7 flex flex-wrap items-end justify-between gap-3 border-b border-brand-line pb-5 sm:mb-8">
       <h2 id="job-results-heading" className="font-serif text-[clamp(2rem,3.2vw,2.7rem)] leading-tight font-semibold tracking-tight">{text.latestJobs}</h2>
-      {ready && <p role="status" className="rounded-full border border-brand-line bg-white px-3.5 py-1.5 text-xs font-semibold text-brand-link">{text.jobResultsCount.replace('{count}', format.format(count))}</p>}
+      {ready && <p role="status" className="rounded-full border border-brand-line bg-brand-surface px-3.5 py-1.5 text-xs font-semibold text-brand-link">{text.jobResultsCount.replace('{count}', format.format(count))}</p>}
     </div>
   );
 }
@@ -205,13 +205,13 @@ export default function JobsHome({ query, search, setSearch, language, text, vie
               <HomeJobResults jobs={matching.slice(0, search.visible)} language={language} text={text} viewerRole={viewerRole} refreshSession={refreshSession} />
               {search.visible < matching.length && (
                 <div className="mt-10 text-center">
-                  <button type="button" onClick={() => setSearch((current) => ({ ...current, visible: current.visible + initialJobSearch.visible }))} className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-xl border border-[#a9c7dc] bg-white px-5 font-semibold text-brand-link transition hover:border-brand-blue hover:bg-brand-tint">
+                  <button type="button" onClick={() => setSearch((current) => ({ ...current, visible: current.visible + initialJobSearch.visible }))} className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-xl border border-[#a9c7dc] bg-brand-surface px-5 font-semibold text-brand-link transition hover:border-brand-blue hover:bg-brand-tint">
                     {text.moreJobs}<HomeIcon name="arrow" size={18} />
                   </button>
                 </div>
               )}
             </>
-          ) : <p role="status" className="rounded-2xl border border-brand-line bg-white p-6 text-brand-muted">{jobs.length ? text.jobsNoMatch : text.jobsEmpty}</p>}
+          ) : <p role="status" className="rounded-2xl border border-brand-line bg-brand-surface p-6 text-brand-muted">{jobs.length ? text.jobsNoMatch : text.jobsEmpty}</p>}
         </QueryResult>
       </section>
       <JobSearchSteps viewerRole={viewerRole} text={text} />

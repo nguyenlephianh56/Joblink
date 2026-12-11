@@ -14,7 +14,7 @@ export function JobStatusBadge({ status, text }) {
 
 export default function JobCard({ job, text, language, publicLink, children }) {
   return (
-    <article className="grid gap-3 rounded-2xl border border-brand-line bg-white p-5 shadow-xs sm:p-6">
+    <article className="grid gap-3 rounded-2xl border border-brand-line bg-brand-surface p-5 shadow-xs sm:p-6">
       <JobCover file={job.cover_image} />
       <div className="flex min-w-0 flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">

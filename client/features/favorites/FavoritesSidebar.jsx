@@ -6,14 +6,14 @@ const readSuggestions = selectList('suggestions');
 
 function UpcomingDeadlines({ entries, loading, copy, numbers }) {
   return (
-    <section className="grid gap-3 rounded-[20px] border border-brand-line bg-white p-5 shadow-[0_7px_24px_rgba(11,37,64,.05)] sm:p-[22px]">
+    <section className="grid gap-3 rounded-[20px] border border-brand-line bg-brand-surface p-5 shadow-[0_7px_24px_rgba(11,37,64,.05)] sm:p-[22px]">
       <h2 className="font-serif text-xl font-semibold">{copy.soon}</h2>
       {entries.length > 0 ? (
         <ul className="grid gap-3 text-sm">
           {entries.map(({ job, days }) => (
             <li key={job.id} className="flex min-w-0 items-center justify-between gap-2">
               <a href={`#/jobs/${job.id}`} className="font-medium wrap-anywhere hover:text-brand-link hover:underline">{job.title}</a>
-              <span className="shrink-0 rounded-full bg-[#f9f0d9] px-2.5 py-1 text-xs font-semibold text-[#765814]">
+              <span className="shrink-0 rounded-full bg-brand-gold-tint px-2.5 py-1 text-xs font-semibold text-brand-gold-ink">
                 {days === 0 ? copy.today : copy.days.replace('{days}', numbers.format(days))}
               </span>
             </li>
@@ -41,7 +41,7 @@ function JobSuggestions({ copy, refreshSession }) {
         ? <a className="underline underline-offset-4" href="#/cv/upload">{copy.aiNeedsCv}</a>
         : copy.aiError}</p>}
       {suggestions && !mutation.pending && !mutation.error && (
-        suggestions.length ? <ul aria-live="polite" className="mt-4 grid gap-3 border-t border-white/20 pt-3">
+        suggestions.length ? <ul aria-live="polite" className="mt-4 grid gap-3 border-t border-brand-surface/20 pt-3">
           {suggestions.map((job) => <li key={job.job_id} className="grid gap-1 text-sm">
             <a href={`#/jobs/${job.job_id}`} className="font-semibold wrap-anywhere text-[#bce8ff] hover:underline">{job.title}</a>
             <p className="wrap-anywhere text-[#dbeaf5]">{job.reason}</p>
@@ -61,7 +61,7 @@ export default function FavoritesSidebar({ upcoming, loading, showCv, text, numb
       {showCv && <section className="rounded-[20px] bg-brand-tint p-5 shadow-[0_8px_24px_rgba(11,37,64,.05)] sm:p-[22px]">
         <h2 className="text-sm font-bold">{copy.newCv}</h2>
         <p className="mt-1 text-sm text-brand-muted">{copy.cvIntro}</p>
-        <a href="#/cv" className="mt-3 inline-flex min-h-11 items-center rounded-xl border border-brand-blue bg-white px-4 text-sm font-semibold text-brand-link hover:bg-brand-background">{copy.startCv}</a>
+        <a href="#/cv" className="mt-3 inline-flex min-h-11 items-center rounded-xl border border-brand-blue bg-brand-surface px-4 text-sm font-semibold text-brand-link hover:bg-brand-background">{copy.startCv}</a>
       </section>}
     </aside>
   );

@@ -26,7 +26,7 @@ function ContactRow({ peer, selected, text, language, onSelect }) {
         </span>
         <span className="flex flex-col items-end gap-1 text-[11px] whitespace-nowrap text-brand-muted">
           {recent && <ChatTime ts={recent.ts} language={language} />}
-          {count > 0 && <span className="rounded-full bg-brand-link px-1.5 py-0.5 font-semibold text-white" aria-label={`${count} ${text.chatPage.unread}`}>{Math.min(count, 99)}{count > 99 && '+'}</span>}
+          {count > 0 && <span className="rounded-full bg-brand-link px-1.5 py-0.5 font-semibold text-brand-link-contrast" aria-label={`${count} ${text.chatPage.unread}`}>{Math.min(count, 99)}{count > 99 && '+'}</span>}
         </span>
       </button>
     </li>
@@ -44,14 +44,14 @@ function ContactList({ selected, text, language, onSelect, onClose, className = 
   const Title = onClose ? 'h2' : 'h1';
 
   return (
-    <aside aria-label={text.messages} className={`flex min-h-0 min-w-0 flex-col bg-white ${className}`}>
+    <aside aria-label={text.messages} className={`flex min-h-0 min-w-0 flex-col bg-brand-surface ${className}`}>
       <div className="flex items-center justify-between gap-3 px-4 pt-5 pb-4 sm:px-5">
         <Title className="font-serif text-3xl font-semibold tracking-tight">{text.messages}</Title>
         {onClose && <button type="button" aria-label={copy.close} className={chatIconButton} onClick={onClose}><HomeIcon name="close" /></button>}
       </div>
       <label className="mx-4 mb-3 flex min-h-11 items-center gap-2 rounded-xl bg-brand-background px-3 text-brand-muted focus-within:ring-2 focus-within:ring-brand-blue sm:mx-5">
         <HomeIcon name="search" size={17} />
-        <input type="search" aria-label={copy.search} placeholder={copy.search} value={search} onChange={(event) => setSearch(event.target.value)} className="w-full min-w-0 rounded-sm py-2 text-sm text-brand-navy placeholder:text-brand-muted" />
+        <input type="search" aria-label={copy.search} placeholder={copy.search} value={search} onChange={(event) => setSearch(event.target.value)} className="w-full min-w-0 rounded-sm py-2 text-sm text-brand-ink placeholder:text-brand-muted" />
       </label>
       {!peers && <div className="px-4 py-3"><ChatConnectionNotice text={text} /></div>}
       {peers && !showSystem && results.length === 0 && <p role="status" className="px-5 py-4 text-sm text-brand-muted">{query ? copy.noResults : copy.noPeers}</p>}
@@ -94,7 +94,7 @@ function navigateToConversation(id) {
 
 export default function ChatPage({ peerId, text, language }) {
   return (
-    <div className="grid h-[max(420px,calc(100dvh-8rem))] min-w-0 grid-cols-1 overflow-hidden rounded-[18px] border border-brand-line bg-white shadow-[0_12px_36px_rgba(11,37,64,0.06)] md:h-[max(470px,calc(100dvh-11rem))] md:grid-cols-[minmax(15rem,21rem)_minmax(0,1fr)]">
+    <div className="grid h-[max(420px,calc(100dvh-8rem))] min-w-0 grid-cols-1 overflow-hidden rounded-[18px] border border-brand-line bg-brand-surface shadow-[0_12px_36px_rgba(11,37,64,0.06)] md:h-[max(470px,calc(100dvh-11rem))] md:grid-cols-[minmax(15rem,21rem)_minmax(0,1fr)]">
       <ContactList selected={peerId} text={text} language={language} onSelect={navigateToConversation} className={peerId ? 'max-md:hidden md:border-r md:border-brand-line' : 'md:border-r md:border-brand-line'} />
       <div className={peerId ? 'flex min-h-0 min-w-0' : 'hidden min-h-0 min-w-0 md:flex'}>
         <OpenConversation peerId={peerId} text={text} language={language} back={() => navigateToConversation(null)} />
@@ -120,7 +120,7 @@ export function ChatWidget({ text, language }) {
     <button ref={launcher} type="button" aria-label={`${text.chatPage.open}${count ? ` (${count} ${text.chatPage.unread})` : ''}`} onClick={() => openWidget()}
       className="fixed right-4 bottom-4 z-40 grid size-15 cursor-pointer place-items-center rounded-full bg-brand-blue text-brand-navy shadow-[0_12px_30px_rgba(38,110,160,.35)] transition-transform hover:-translate-y-1 motion-reduce:transform-none sm:right-7 sm:bottom-7">
       <HomeIcon name="chat" size={27} />
-      {count > 0 && <span aria-hidden="true" className="absolute -top-1 -right-1 min-w-6 rounded-full border-2 border-white bg-red-700 px-1 text-[11px] font-bold leading-5 text-white">{count > 99 ? '99+' : count}</span>}
+      {count > 0 && <span aria-hidden="true" className="absolute -top-1 -right-1 min-w-6 rounded-full border-2 border-brand-surface bg-red-700 px-1 text-[11px] font-bold leading-5 text-white">{count > 99 ? '99+' : count}</span>}
     </button>
   );
 
@@ -132,7 +132,7 @@ export function ChatWidget({ text, language }) {
   return (
     <section ref={panel} tabIndex={-1} aria-label={text.messages} onKeyDown={(event) => {
       if (event.key === 'Escape' && !event.nativeEvent.isComposing) close();
-    }} className="fixed right-3 bottom-3 left-3 z-40 flex h-[min(520px,calc(100dvh-5rem))] flex-col overflow-hidden rounded-[18px] border border-brand-line bg-white shadow-[0_20px_65px_rgba(11,37,64,.18)] focus:outline-none sm:right-7 sm:bottom-7 sm:left-auto sm:w-90">
+    }} className="fixed right-3 bottom-3 left-3 z-40 flex h-[min(520px,calc(100dvh-5rem))] flex-col overflow-hidden rounded-[18px] border border-brand-line bg-brand-surface shadow-[0_20px_65px_rgba(11,37,64,.18)] focus:outline-none sm:right-7 sm:bottom-7 sm:left-auto sm:w-90">
       {widget.peerId ? (
         <OpenConversation peerId={widget.peerId} text={text} language={language} back={() => openWidget()} close={close} />
       ) : (

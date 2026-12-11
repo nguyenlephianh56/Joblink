@@ -7,8 +7,8 @@ import { useChat } from '../chat/ChatProvider.jsx';
 import { JobCover } from '../jobs/JobMedia.jsx';
 import { describeJob } from '../jobs/jobDiscovery.js';
 
-const panel = 'rounded-[20px] border border-brand-line bg-white p-5 shadow-[0_8px_24px_rgba(11,37,64,.06)]';
-const statusColors = { submitted: 'bg-slate-100 text-brand-muted', reviewing: 'bg-brand-tint text-brand-link', interview: 'bg-[#f9f0d9] text-[#765814]', rejected: 'bg-slate-100 text-brand-muted' };
+const panel = 'rounded-[20px] border border-brand-line bg-brand-surface p-5 shadow-[0_8px_24px_rgba(11,37,64,.06)]';
+const statusColors = { submitted: 'bg-slate-100 text-brand-muted', reviewing: 'bg-brand-tint text-brand-link', interview: 'bg-brand-gold-tint text-brand-gold-ink', rejected: 'bg-slate-100 text-brand-muted' };
 
 export function applicationTotals(items) {
   const totals = { submitted: 0, reviewing: 0, interview: 0, rejected: 0 };
@@ -26,7 +26,7 @@ function ApplicationDetails({ item, userId, text, language, refreshSession, onCl
     return () => element.close();
   }, []);
   return <dialog ref={dialog} aria-labelledby={title} onCancel={(event) => { event.preventDefault(); onClose(); }}
-    className="fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-1.5rem)] max-w-lg overflow-y-auto rounded-[20px] bg-white p-5 text-brand-navy shadow-2xl backdrop:bg-brand-navy/55 sm:p-6">
+    className="fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-1.5rem)] max-w-lg overflow-y-auto rounded-[20px] bg-brand-surface p-5 text-brand-ink shadow-2xl backdrop:bg-brand-navy/55 sm:p-6">
     <header className="mb-4 flex items-start justify-between gap-3">
       <div><h2 id={title} className="font-serif text-2xl font-semibold">{copy.view}</h2><p className="mt-1 text-sm wrap-anywhere text-brand-muted">{item.title}</p></div>
       <Button secondary onClick={onClose}>{text.profileWorkspace.close}</Button>
@@ -98,7 +98,7 @@ export default function ProfileApplications({ query, userId, text, language, ref
   return <section className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(16rem,26%)] xl:grid-cols-[minmax(0,1fr)_20rem] xl:gap-8">
     <div className="grid min-w-0 gap-5">
       <div role="group" aria-label={copy.status} className="flex flex-wrap gap-2">
-        {['all', ...applicationStatuses].map((key) => <button key={key} type="button" aria-pressed={filter === key} onClick={() => setFilter(key)} className="min-h-11 cursor-pointer rounded-full border border-brand-line bg-white px-4 text-sm font-semibold hover:border-brand-blue aria-pressed:border-brand-navy aria-pressed:bg-brand-navy aria-pressed:text-white">
+        {['all', ...applicationStatuses].map((key) => <button key={key} type="button" aria-pressed={filter === key} onClick={() => setFilter(key)} className="min-h-11 cursor-pointer rounded-full border border-brand-line bg-brand-surface px-4 text-sm font-semibold hover:border-brand-blue aria-pressed:border-brand-selection aria-pressed:bg-brand-selection aria-pressed:text-white">
           {copy[key]}{key === 'all' && query.data ? ` (${numbers.format(query.data.length)})` : ''}
         </button>)}
       </div>

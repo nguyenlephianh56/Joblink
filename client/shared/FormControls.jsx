@@ -1,4 +1,4 @@
-export const fieldStyle = 'min-h-11 w-full rounded-xl border border-brand-line bg-white px-3 text-brand-navy';
+export const fieldStyle = 'min-h-11 w-full rounded-xl border border-brand-line bg-brand-surface px-3 text-brand-ink';
 
 export function Field({ label, ...props }) {
   return (
@@ -11,7 +11,7 @@ export function Field({ label, ...props }) {
 
 export function Button({ secondary, type = 'button', children, ...props }) {
   const variant = secondary
-    ? 'border border-brand-line bg-white text-brand-link hover:bg-brand-tint'
+    ? 'border border-brand-line bg-brand-surface text-brand-link hover:bg-brand-tint'
     : 'bg-brand-blue text-brand-navy hover:bg-brand-blue-hover';
 
   return (

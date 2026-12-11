@@ -57,7 +57,7 @@ function CvChoice({ draft, file, copy, text, tab, disabled, onUpload }) {
       </div>;
     }
     return <div className="flex items-center gap-3 rounded-xl border border-brand-line p-3.5">
-      <span aria-hidden="true" className="size-4 shrink-0 rounded-full border-[5px] border-brand-link bg-white" />
+      <span aria-hidden="true" className="size-4 shrink-0 rounded-full border-[5px] border-brand-link bg-brand-surface" />
       <span className={fileIcon}><HomeIcon name="file" /></span>
       <div className="min-w-0 flex-1">
         <p className="text-sm font-semibold wrap-anywhere">CV · {role?.trim() || fullName}</p>
@@ -84,7 +84,7 @@ function LibraryPicker({ library, label, onChoose, disabled }) {
   return <select value="" aria-label={label} disabled={disabled} onChange={(event) => {
     const item = library.find(({ id }) => String(id) === event.target.value);
     if (item) onChoose(item);
-  }} className="min-h-10 w-full min-w-0 rounded-lg border border-brand-line bg-white px-2 text-sm text-brand-link">
+  }} className="min-h-10 w-full min-w-0 rounded-lg border border-brand-line bg-brand-surface px-2 text-sm text-brand-link">
     <option value="">{label}</option>
     {library.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
   </select>;
@@ -104,7 +104,7 @@ function RequiredAttachment({ document, file, onChange, copy, disabled, library,
         if (event.target.files[0]) onChange(event.target.files[0]);
         event.target.value = '';
       }} />
-      <span className={document.required ? `${tag} bg-[#fff3da] text-[#765b22]` : blueTag}>{document.required ? copy.required : copy.recommended}</span>
+      <span className={document.required ? `${tag} bg-brand-gold-tint text-brand-gold-ink` : blueTag}>{document.required ? copy.required : copy.recommended}</span>
       </div>
       {!file && <LibraryPicker library={library} label={libraryLabel} disabled={disabled} onChoose={setLibraryFile} />}
     </div>
@@ -122,7 +122,7 @@ function Attachments({ documents, selected, setSelected, extras, setExtras, copy
         return <RequiredAttachment key={index} document={document} file={selected[index]} copy={copy} disabled={disabled}
           library={library} libraryLabel={libraryLabel} setLibraryFile={choose} onChange={(file) => chooseFile(file, choose)} />;
       })}
-      {missing && <div className="flex items-start gap-2.5 rounded-xl border border-[#efd9a3] bg-[#fff8e9] p-3 text-sm text-[#765b22]">
+      {missing && <div className="flex items-start gap-2.5 rounded-xl border border-brand-gold-line bg-brand-gold-tint p-3 text-sm text-brand-gold-ink">
         <HomeIcon name="file" size={17} /><p>{copy.missing} <strong className="wrap-anywhere">{missing.name}</strong></p>
       </div>}
       {extras.map((file, index) => <div key={index} className="flex min-w-0 items-center gap-2 rounded-xl border border-brand-line px-3 py-1 text-sm">
@@ -195,7 +195,7 @@ function ApplicationForm({ id, documents, job, candidateId, text, mutation }) {
       <CvTabs id={id} tab={tab} setTab={(next) => { setTab(next); setError(null); mutation.clearError(); }} copy={copy} disabled={disabled} />
       <div role="tabpanel" id={`${id}-cv-panel`} aria-labelledby={`${id}-${tab}`}>
         {tab === 'web' && cvs.items.length > 1 && <select aria-label={copy.web} value={draftId} disabled={disabled}
-          onChange={(event) => { setDraftId(event.target.value); setError(null); }} className="mb-2 min-h-11 w-full rounded-xl border border-brand-line bg-white px-3 text-sm">
+          onChange={(event) => { setDraftId(event.target.value); setError(null); }} className="mb-2 min-h-11 w-full rounded-xl border border-brand-line bg-brand-surface px-3 text-sm">
           {cvs.items.map((item) => <option key={item.id} value={item.id}>{webCvName(item.draft, text.profilePage.draftCv)}</option>)}
         </select>}
         <CvChoice tab={tab} draft={draft} file={file} copy={copy} text={text} disabled={disabled} onUpload={(value) => chooseFile(value, setFile)} />
@@ -242,7 +242,7 @@ export default function ApplicationDialog({ job, candidateId, submitted, onSubmi
   return createPortal(
     <dialog ref={dialog} aria-labelledby={`${id}-title`} onClick={(event) => { if (event.target === event.currentTarget) close(); }}
       onCancel={(event) => { event.preventDefault(); close(); }}
-      className="fixed inset-0 m-auto max-h-[calc(100dvh-1.5rem)] w-[calc(100%-1.5rem)] max-w-[600px] overflow-y-auto rounded-[20px] bg-white text-brand-navy shadow-2xl backdrop:bg-[#061828]/62 backdrop:backdrop-blur-[5px] sm:max-h-[90dvh]">
+      className="fixed inset-0 m-auto max-h-[calc(100dvh-1.5rem)] w-[calc(100%-1.5rem)] max-w-[600px] overflow-y-auto rounded-[20px] bg-brand-surface text-brand-ink shadow-2xl backdrop:bg-[#061828]/62 backdrop:backdrop-blur-[5px] sm:max-h-[90dvh]">
       <div className="p-5 sm:p-[30px]">
         <header className="flex items-start justify-between gap-3">
           <div className="min-w-0">

@@ -6,7 +6,7 @@ import HomeIcon from './HomeIcon.jsx';
 import { companyInitials, DemoJobLabel, JobCover } from './JobMedia.jsx';
 import { describeJob, readJobSections } from './jobDiscovery.js';
 
-const cardStyle = 'min-w-0 rounded-2xl border border-brand-line bg-white';
+const cardStyle = 'min-w-0 rounded-2xl border border-brand-line bg-brand-surface';
 
 function JobBreadcrumb({ job, sector, text }) {
   return (
@@ -14,7 +14,7 @@ function JobBreadcrumb({ job, sector, text }) {
       <ol className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
         <li><a href="#/jobs" className="inline-flex min-h-9 items-center rounded-sm font-semibold text-brand-link hover:underline hover:underline-offset-4">{text.jobs}</a></li>
         {sector && <li className="flex min-w-0 gap-2.5 wrap-anywhere"><span aria-hidden="true">/</span>{sector}</li>}
-        {job && <li aria-current="page" className="flex min-w-0 gap-2.5 font-semibold wrap-anywhere text-brand-navy"><span aria-hidden="true">/</span>{job.title}</li>}
+        {job && <li aria-current="page" className="flex min-w-0 gap-2.5 font-semibold wrap-anywhere text-brand-ink"><span aria-hidden="true">/</span>{job.title}</li>}
       </ol>
     </nav>
   );
@@ -106,7 +106,7 @@ function JobActions({ job, candidateId, viewerRole, text, refreshSession }) {
   const canApply = candidateId !== null;
   if (!canApply && viewerRole !== 'guest') return null;
   const loginStyle = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2 text-center font-semibold';
-  const chatStyle = `${loginStyle} border border-brand-line bg-white text-sm text-brand-link hover:border-brand-blue hover:bg-brand-tint`;
+  const chatStyle = `${loginStyle} border border-brand-line bg-brand-surface text-sm text-brand-link hover:border-brand-blue hover:bg-brand-tint`;
 
   return (
     <div className="mt-5 grid gap-2.5 border-t border-brand-line pt-5 [&_button]:inline-flex [&_button]:w-full [&_button]:items-center [&_button]:justify-center [&_button]:gap-2">

@@ -7,7 +7,7 @@ import { useApiMutation } from '../../shared/useApiMutation.js';
 
 export const suggestedDocuments = ['language', 'degree', 'professional'];
 const fileTypes = { 'application/pdf': 'PDF', 'image/jpeg': 'JPG', 'image/png': 'PNG', 'image/webp': 'WebP' };
-const panel = 'rounded-[20px] border border-brand-line bg-white p-5 shadow-[0_8px_24px_rgba(11,37,64,.06)]';
+const panel = 'rounded-[20px] border border-brand-line bg-brand-surface p-5 shadow-[0_8px_24px_rgba(11,37,64,.06)]';
 
 function DocumentUpload({ query, text, refreshSession }) {
   const copy = text.profileWorkspace.documents;
@@ -40,10 +40,10 @@ function DocumentUpload({ query, text, refreshSession }) {
   const message = invalid || [413, 415].includes(upload.error?.status) ? copy.badFile : upload.error && text.recordsError;
   return <form aria-busy={upload.pending} onSubmit={submit} onDragOver={(event) => event.preventDefault()}
     onDrop={(event) => { event.preventDefault(); choose(event.dataTransfer.files[0]); }}
-    className="grid min-h-40 content-center justify-items-center gap-3 rounded-[20px] border-2 border-dashed border-brand-blue bg-white p-5 text-center sm:p-6">
+    className="grid min-h-40 content-center justify-items-center gap-3 rounded-[20px] border-2 border-dashed border-brand-blue bg-brand-surface p-5 text-center sm:p-6">
     <div><p className="font-bold">{copy.drop}</p><p className="mt-1 text-xs text-brand-muted">{copy.limit}</p></div>
     <div className="flex flex-wrap items-center justify-center gap-2">
-      <select aria-label={copy.label} value={category} name="category" required onChange={(event) => setCategory(event.target.value)} className="min-h-11 max-w-full cursor-pointer rounded-full border border-brand-line bg-white px-3 text-sm font-medium">
+      <select aria-label={copy.label} value={category} name="category" required onChange={(event) => setCategory(event.target.value)} className="min-h-11 max-w-full cursor-pointer rounded-full border border-brand-line bg-brand-surface px-3 text-sm font-medium">
         <option value="">{copy.label}</option>
         {Object.entries(copy.categories).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
       </select>
@@ -93,7 +93,7 @@ function DocumentSidebar({ documents, copy }) {
           const present = documents?.some((item) => item.category === key);
           return <li key={key} className="flex items-center justify-between gap-2">
             <span>{copy.categories[key]}</span>
-            {present !== undefined && <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${present ? 'bg-brand-tint text-brand-link' : 'bg-[#f9f0d9] text-[#765814]'}`}>{present ? copy.have : copy.missing}</span>}
+            {present !== undefined && <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${present ? 'bg-brand-tint text-brand-link' : 'bg-brand-gold-tint text-brand-gold-ink'}`}>{present ? copy.have : copy.missing}</span>}
           </li>;
         })}
       </ul>
@@ -113,7 +113,7 @@ export default function ProfileDocuments({ query, text, language, refreshSession
     <div className="grid min-w-0 gap-5">
       <DocumentUpload query={query} text={text} refreshSession={refreshSession} />
       <div className="flex flex-wrap gap-2" role="group" aria-label={copy.label}>
-        {[['', copy.all], ...Object.entries(copy.categories)].map(([key, label]) => <button type="button" key={key} aria-pressed={filter === key} onClick={() => setFilter(key)} className="min-h-11 cursor-pointer rounded-full border border-brand-line bg-white px-4 text-sm font-semibold text-brand-navy hover:border-brand-blue aria-pressed:border-brand-navy aria-pressed:bg-brand-navy aria-pressed:text-white">{label}</button>)}
+        {[['', copy.all], ...Object.entries(copy.categories)].map(([key, label]) => <button type="button" key={key} aria-pressed={filter === key} onClick={() => setFilter(key)} className="min-h-11 cursor-pointer rounded-full border border-brand-line bg-brand-surface px-4 text-sm font-semibold text-brand-ink hover:border-brand-blue aria-pressed:border-brand-selection aria-pressed:bg-brand-selection aria-pressed:text-white">{label}</button>)}
       </div>
       {remove.error && <p role="alert" className="text-sm text-rose-800">{text.recordsError}</p>}
       <QueryResult query={query} text={text} errorMessage={text.recordsError} onPermissionError={refreshSession}>

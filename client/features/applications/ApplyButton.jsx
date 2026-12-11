@@ -15,7 +15,7 @@ export default function ApplyButton({ job, candidateId, refreshSession, text, ch
   return (
     <div className="grid items-start gap-2">
       {compact && state ? (
-        <a href="#/profile/applications" className="grid min-h-11 place-items-center rounded-xl border border-brand-blue bg-white px-3 py-2 text-center font-semibold text-brand-link hover:bg-brand-tint">{text.applicationSubmitted}</a>
+        <a href="#/profile/applications" className="grid min-h-11 place-items-center rounded-xl border border-brand-blue bg-brand-surface px-3 py-2 text-center font-semibold text-brand-link hover:bg-brand-tint">{text.applicationSubmitted}</a>
       ) : (
         <Button disabled={Boolean(state)} aria-haspopup="dialog" onClick={() => setOpen(true)}>
           {state ? text.applicationSubmitted : (children ?? text.applyForJob)}

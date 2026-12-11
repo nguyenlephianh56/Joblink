@@ -4,6 +4,13 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>JobLink</title>
+    <script>
+      try {
+        if (localStorage.getItem('joblink.theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {
+        // Dùng giao diện sáng khi trình duyệt chặn đọc tùy chọn.
+      }
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;family=Playfair+Display:ital,wght@0,600;0,700;1,600&amp;display=swap">

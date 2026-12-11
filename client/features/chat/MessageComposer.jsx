@@ -11,7 +11,7 @@ const commandButton = 'min-h-10 cursor-pointer rounded-lg px-3 py-2 text-left te
 function CommandChoices({ type, copy, canAnalyze, language, onChoose }) {
   const names = new Intl.DisplayNames(language, { type: 'language' });
   return (
-    <div role="group" aria-label={copy.commands} className="absolute right-3 bottom-full left-3 z-10 grid gap-1 rounded-xl border border-brand-line bg-white p-2 shadow-lg sm:right-auto sm:max-w-[calc(100%-2rem)]">
+    <div role="group" aria-label={copy.commands} className="absolute right-3 bottom-full left-3 z-10 grid gap-1 rounded-xl border border-brand-line bg-brand-surface p-2 shadow-lg sm:right-auto sm:max-w-[calc(100%-2rem)]">
       {type === 'options' ? (
         <>
           <button type="button" className={commandButton} onClick={() => onChoose(`${copy.translateCommand}-`)}>{copy.translateMessage}</button>
@@ -157,7 +157,7 @@ export default function MessageComposer({ peerId, text, language }) {
   const copy = text.chatPage;
   const buttonText = { text: copy.sending, translate: copy.translating, cv: copy.analyzingCv }[pending] ?? copy.send;
   return (
-    <form onSubmit={submit} className="relative grid gap-2 border-t border-brand-line bg-white px-3 py-3 sm:px-4">
+    <form onSubmit={submit} className="relative grid gap-2 border-t border-brand-line bg-brand-surface px-3 py-3 sm:px-4">
       {showOptions && <CommandChoices type={command.type} copy={copy} canAnalyze={canAnalyze} language={language} onChoose={(value) => {
         updateDraft(value);
         input.current.focus();
@@ -167,7 +167,7 @@ export default function MessageComposer({ peerId, text, language }) {
       <div className="flex items-end gap-2">
         <textarea ref={input} rows={1} aria-label={copy.compose} placeholder={copy.compose} value={draft} onChange={(event) => updateDraft(event.target.value)} onBlur={stopTyping}
           onKeyDown={handleKey} className="min-h-11 min-w-0 flex-1 resize-none rounded-xl bg-brand-background px-3 py-3 text-sm placeholder:text-brand-muted" />
-        <button type="submit" disabled={Boolean(pending) || !draft.trim() || (command.type !== 'cv' && status !== 'ready')} aria-busy={Boolean(pending)} className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl bg-brand-blue px-3 text-sm font-semibold hover:bg-brand-blue-hover disabled:cursor-not-allowed disabled:opacity-60">
+        <button type="submit" disabled={Boolean(pending) || !draft.trim() || (command.type !== 'cv' && status !== 'ready')} aria-busy={Boolean(pending)} className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl bg-brand-blue px-3 text-sm font-semibold text-brand-navy hover:bg-brand-blue-hover disabled:cursor-not-allowed disabled:opacity-60">
           <HomeIcon name="send" size={17} />{buttonText}
         </button>
       </div>

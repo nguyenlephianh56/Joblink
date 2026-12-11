@@ -19,11 +19,11 @@ const readReports = selectList('reports');
 const readViolations = selectList('violations');
 const reviewStatuses = ['pending', 'approved', 'rejected'];
 const accountRoles = ['candidate', 'recruiter', 'admin'];
-const reviewPanel = 'min-w-0 rounded-[20px] border border-brand-line bg-white p-4 shadow-[0_8px_24px_rgba(11,37,64,.06)] sm:p-5';
+const reviewPanel = 'min-w-0 rounded-[20px] border border-brand-line bg-brand-surface p-4 shadow-[0_8px_24px_rgba(11,37,64,.06)] sm:p-5';
 
 function AdminTable({ label, columns, children }) {
   return (
-    <div role="region" aria-label={label} tabIndex={0} className="min-w-0 overflow-x-auto rounded-2xl border border-brand-line bg-white">
+    <div role="region" aria-label={label} tabIndex={0} className="min-w-0 overflow-x-auto rounded-2xl border border-brand-line bg-brand-surface">
       <table className="w-full min-w-xl text-left text-sm" aria-label={label}>
         <thead className="bg-brand-tint">
           <tr>{columns.map((column) => <th key={column} scope="col" className="px-4 py-3 font-semibold">{column}</th>)}</tr>
@@ -86,7 +86,7 @@ export function AdminJobCard({ job, text, language, children }) {
         </div>
         {job.hidden_reason && (
           <div className="mt-3 rounded-xl bg-brand-background px-4 py-3 text-sm text-brand-muted">
-            <p className="font-semibold text-brand-navy">{text.adminDashboard.visibility.reason} · <ServerTime value={job.hidden_at} language={language} showTime /></p>
+            <p className="font-semibold text-brand-ink">{text.adminDashboard.visibility.reason} · <ServerTime value={job.hidden_at} language={language} showTime /></p>
             <p className="mt-1 wrap-anywhere whitespace-pre-wrap">{job.hidden_reason}</p>
           </div>
         )}
@@ -108,7 +108,7 @@ function JobReviewFilters({ selected, onSelect, count, text, language }) {
     <div role="group" aria-label={text.jobStatus} className="flex flex-wrap gap-2">
       {['allStatuses', ...reviewStatuses].map((status) => (
         <button key={status} type="button" aria-pressed={selected === status} onClick={() => onSelect(status)}
-          className="min-h-11 cursor-pointer rounded-full border border-brand-line bg-white px-3 text-sm font-semibold hover:border-brand-blue aria-pressed:border-brand-navy aria-pressed:bg-brand-navy aria-pressed:text-white sm:px-4">
+          className="min-h-11 cursor-pointer rounded-full border border-brand-line bg-brand-surface px-3 text-sm font-semibold hover:border-brand-blue aria-pressed:border-brand-selection aria-pressed:bg-brand-selection aria-pressed:text-white sm:px-4">
           {text[status]}{status === 'allStatuses' && total}
         </button>
       ))}
@@ -179,12 +179,12 @@ function AccountFilters({ keyword, role, onSearch, onRole, text }) {
   const copy = text.adminDashboard;
   return (
     <div className="flex min-w-0 flex-wrap gap-2.5">
-      <label className="flex min-h-11 min-w-0 grow basis-64 items-center gap-2 rounded-full border border-brand-line bg-white px-4 text-brand-muted focus-within:border-brand-blue sm:max-w-md">
+      <label className="flex min-h-11 min-w-0 grow basis-64 items-center gap-2 rounded-full border border-brand-line bg-brand-surface px-4 text-brand-muted focus-within:border-brand-blue sm:max-w-md">
         <HomeIcon name="search" size={17} />
         <input type="search" aria-label={copy.searchAccounts} placeholder={copy.searchAccounts} value={keyword} onChange={(event) => onSearch(event.target.value)}
-          className="min-w-0 flex-1 rounded-md py-2 text-sm text-brand-navy" />
+          className="min-w-0 flex-1 rounded-md py-2 text-sm text-brand-ink" />
       </label>
-      <select aria-label={text.role} className="min-h-11 max-w-full cursor-pointer rounded-full border border-brand-line bg-white px-4 text-sm" value={role} onChange={(event) => onRole(event.target.value)}>
+      <select aria-label={text.role} className="min-h-11 max-w-full cursor-pointer rounded-full border border-brand-line bg-brand-surface px-4 text-sm" value={role} onChange={(event) => onRole(event.target.value)}>
         <option value="">{copy.allRoles}</option>
         {accountRoles.map((key) => <option key={key} value={key}>{text[key]}</option>)}
       </select>
@@ -212,7 +212,7 @@ function GrantAdminDialog({ account, mutation, text, onClose }) {
   return (
     <dialog ref={dialog} aria-labelledby={title} aria-describedby={description}
       onCancel={(event) => { event.preventDefault(); if (!mutation.pending) onClose(); }}
-      className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-[20px] border border-brand-line bg-white p-5 text-brand-navy shadow-2xl backdrop:bg-brand-navy/55 sm:p-6">
+      className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-[20px] border border-brand-line bg-brand-surface p-5 text-brand-ink shadow-2xl backdrop:bg-brand-navy/55 sm:p-6">
       <h3 id={title} className="font-serif text-2xl font-semibold">{copy.title}</h3>
       <div className="mt-3 rounded-xl bg-brand-background p-3 text-sm wrap-anywhere">
         <p className="font-semibold">{account.full_name || account.username}</p>
@@ -346,7 +346,7 @@ export function AdminChatReportsPage({ text, language, currentUserId, refreshSes
           const locked = Number(account.locked) === 1;
           const open = expanded === account.id;
           return (
-            <article key={account.id} className="grid gap-4 rounded-2xl border border-brand-line bg-white p-4 sm:p-5">
+            <article key={account.id} className="grid gap-4 rounded-2xl border border-brand-line bg-brand-surface p-4 sm:p-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="min-w-0">
                   <h2 className="font-semibold wrap-anywhere">{account.username}</h2>
@@ -363,7 +363,7 @@ export function AdminChatReportsPage({ text, language, currentUserId, refreshSes
               {open && <ViolationHistory userId={account.id} text={text} language={language} refreshSession={refreshSession} />}
             </article>
           );
-        }) : <p role="status" className="rounded-2xl border border-brand-line bg-white p-5 text-brand-muted">{copy.noReports}</p>}
+        }) : <p role="status" className="rounded-2xl border border-brand-line bg-brand-surface p-5 text-brand-muted">{copy.noReports}</p>}
       </QueryResult>
     </AdminSection>
   );

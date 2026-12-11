@@ -12,7 +12,7 @@ import PostJobPage from './features/jobs/PostJobPage.jsx';
 import RecruiterJobsPage from './features/jobs/RecruiterJobsPage.jsx';
 import { ApiError } from './shared/api.js';
 import AppHeader from './shared/AppHeader.jsx';
-import { useLanguage } from './shared/i18n/useLanguage.js';
+import { messages } from './shared/i18n/messages.js';
 import { adminPages, getApplicantJobId, getConversationPeerId, getCvRoute, getProfileTab, getPublicJobId, knownPages, readPage, rolePages, usePage } from './shared/navigation.js';
 import { selectPortrait } from './shared/portrait.js';
 import RetryNotice from './shared/RetryNotice.jsx';
@@ -20,6 +20,8 @@ import { useApiQuery } from './shared/useApiQuery.js';
 import './shared/style.css';
 
 const AdminWorkspace = lazy(() => import('./features/admin/AdminWorkspace.jsx'));
+const language = 'vi';
+const text = messages.vi;
 
 const protectedPages = {
   favorites: FavoritesPage,
@@ -36,7 +38,7 @@ function readUser(data) {
 
 function PageMessage({ title, children }) {
   return (
-    <section className="rounded-2xl border border-brand-line bg-white p-6 sm:p-8">
+    <section className="rounded-2xl border border-brand-line bg-brand-surface p-6 sm:p-8">
       <h1 className="font-serif text-3xl font-bold sm:text-4xl">{title}</h1>
       <div className="mt-4 text-brand-muted">{children}</div>
     </section>
@@ -108,8 +110,6 @@ function App() {
   const workspacePage = ['favorites', 'profile', ...adminPages].includes(navigationPage);
   const regularSpacing = workspacePage ? 'pt-5 pb-16 sm:pt-6 sm:pb-20' : 'py-10 sm:py-14';
   const pageSpacing = jobId ? 'pt-5 pb-16 sm:pt-7 sm:pb-[90px]' : regularSpacing;
-  const { language, changeLanguage, text } = useLanguage(user?.lang);
-
   function returnToJobs() {
     if (readPage() === page) window.location.hash = '/jobs';
     session.retry();
@@ -122,7 +122,7 @@ function App() {
 
   return (
     <ChatProvider key={chatUserId ?? 'no-chat'} userId={chatUserId} role={user?.role} isFullPage={isMessagesPage} peerId={peerId} refreshSession={session.retry}>
-      <AppHeader page={navigationPage} pages={pages} user={user} avatar={avatar.data} language={language} changeLanguage={changeLanguage} text={text} onSignedOut={returnToJobs} />
+      <AppHeader page={navigationPage} pages={pages} user={user} avatar={avatar.data} text={text} onSignedOut={returnToJobs} />
       <AdminChatReportNotice page={navigationPage} text={text} />
       <main className={isHome || isCvBuilder ? undefined : `mx-auto grid max-w-326 gap-6 px-4 sm:px-6 ${pageSpacing}`}>
         {sessionStatus === 'error' && (

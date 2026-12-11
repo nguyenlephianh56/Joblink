@@ -3,10 +3,10 @@ import { cvTemplates } from './cvDraft.js';
 
 export function CvTemplates({ template, copy, onSelect }) {
   return (
-    <div className="cv-templates border-y border-brand-line bg-white">
+    <div className="cv-templates border-y border-brand-line bg-brand-surface">
       <div role="group" aria-label={copy.collection} className="cv-shell flex gap-2.5 overflow-x-auto py-3 sm:gap-3">
         {cvTemplates.map((id) => (
-          <button key={id} type="button" aria-pressed={template === id} onClick={() => onSelect(id)} className="grid w-25 shrink-0 cursor-pointer content-start gap-1.5 rounded-xl border border-transparent p-2 text-xs font-semibold text-brand-muted hover:bg-brand-background focus-visible:outline-offset-[-3px] aria-pressed:border-brand-blue aria-pressed:bg-brand-tint/50 aria-pressed:text-brand-navy">
+          <button key={id} type="button" aria-pressed={template === id} onClick={() => onSelect(id)} className="grid w-25 shrink-0 cursor-pointer content-start gap-1.5 rounded-xl border border-transparent p-2 text-xs font-semibold text-brand-muted hover:bg-brand-background focus-visible:outline-offset-[-3px] aria-pressed:border-brand-blue aria-pressed:bg-brand-tint/50 aria-pressed:text-brand-ink">
             <span className={`cv-mini cv-mini-${id}`} aria-hidden="true"><i /><i /><i /></span>
             <span>{copy.templates[id]}</span>
           </button>
@@ -87,7 +87,7 @@ export default function CvPreview({ draft, copy, language }) {
   const photo = portrait?.preview;
   const headerPhoto = photo && ['minimal', 'academic'].includes(template);
   return (
-    <section className="cv-preview-panel min-w-0 bg-[#e8eff4] px-4 py-6 sm:px-7 sm:py-8" aria-labelledby="cv-preview-heading">
+    <section className="cv-preview-panel min-w-0 bg-brand-canvas px-4 py-6 sm:px-7 sm:py-8" aria-labelledby="cv-preview-heading">
       <h2 id="cv-preview-heading" className="cv-preview-caption mb-4 text-center text-xs font-semibold tracking-wider text-brand-muted uppercase">{copy.preview}</h2>
       <div className="cv-paper">
         <article className={`cv-document cv-document-${template}`}>

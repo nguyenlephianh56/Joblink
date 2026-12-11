@@ -22,7 +22,7 @@ export default function ProfileAvatar({ name, text, refreshSession, query }) {
   }
 
   return (
-    <section aria-labelledby="profile-avatar-heading" className="grid min-w-0 gap-3 rounded-[20px] border border-brand-line bg-white p-5 shadow-[0_8px_24px_rgba(11,37,64,.06)] sm:p-6">
+    <section aria-labelledby="profile-avatar-heading" className="grid min-w-0 gap-3 rounded-[20px] border border-brand-line bg-brand-surface p-5 shadow-[0_8px_24px_rgba(11,37,64,.06)] sm:p-6">
       <div className="flex flex-wrap items-start gap-4">
         {query.data ? (
           <PortraitFrame photo={query.data} alt={copy.profile} className="size-20 ring-2 ring-white" />

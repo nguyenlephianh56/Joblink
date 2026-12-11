@@ -61,12 +61,12 @@ function SavedHeader({ totals, language, text }) {
 }
 
 function FilterSelect({ label, options, value, onChange, primary }) {
-  const colors = primary ? 'border-brand-navy bg-brand-navy text-white' : 'border-brand-line bg-white text-brand-navy';
+  const colors = primary ? 'border-brand-selection bg-brand-selection text-white' : 'border-brand-line bg-brand-surface text-brand-ink';
   return (
     <label className="relative flex min-w-0 grow sm:grow-0">
       <select aria-label={label} value={value} onChange={onChange}
         className={`min-h-11 w-full min-w-0 cursor-pointer appearance-none rounded-full border py-2 pr-8 pl-3 text-xs font-semibold sm:pl-4 sm:text-sm ${colors}`}>
-        {options.map(([key, title]) => <option key={key} value={key} className="bg-white text-brand-navy">{title}</option>)}
+        {options.map(([key, title]) => <option key={key} value={key} className="bg-brand-surface text-brand-ink">{title}</option>)}
       </select>
       <span className={`pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 ${primary ? 'text-white' : 'text-brand-link'}`}><HomeIcon name="chevron" size={13} /></span>
     </label>
@@ -80,10 +80,10 @@ function SavedFilters({ filters, setFilters, sectors, text }) {
   const sortOptions = [['newest', copy.newest], ['oldest', copy.oldest], ['deadline', copy.dueFirst]];
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-2.5">
-      <label className="flex min-h-11 min-w-40 grow basis-full items-center gap-2 rounded-full border border-brand-line bg-white px-4 text-brand-muted focus-within:border-brand-blue sm:basis-48">
+      <label className="flex min-h-11 min-w-40 grow basis-full items-center gap-2 rounded-full border border-brand-line bg-brand-surface px-4 text-brand-muted focus-within:border-brand-blue sm:basis-48">
         <HomeIcon name="search" size={17} />
         <input type="search" aria-label={copy.search} placeholder={copy.search} value={filters.keyword} onChange={change('keyword')}
-          className="min-w-0 flex-1 rounded-md py-2 text-sm text-brand-navy placeholder:text-brand-muted" />
+          className="min-w-0 flex-1 rounded-md py-2 text-sm text-brand-ink placeholder:text-brand-muted" />
       </label>
       <FilterSelect label={text.jobSector} options={[[ '', text.jobSector], ...sectors.map((sector) => [sector, sector])]} value={filters.sector} onChange={change('sector')} />
       <FilterSelect label={text.jobDeadline} options={deadlineOptions} value={filters.deadline} onChange={change('deadline')} />
@@ -98,20 +98,20 @@ function SavedCard({ entry, applied, candidateId, onApplied, numbers, text, favo
   const chat = useChat();
   const due = expired ? copy.expired : (days === 0 ? copy.today : copy.remaining.replace('{days}', numbers.format(days)));
   return (
-    <article className="flex h-full min-w-0 flex-col overflow-hidden rounded-[20px] border border-brand-line bg-white shadow-[0_8px_25px_rgba(11,37,64,.06)] transition-shadow hover:shadow-[0_10px_30px_rgba(11,37,64,.11)]">
+    <article className="flex h-full min-w-0 flex-col overflow-hidden rounded-[20px] border border-brand-line bg-brand-surface shadow-[0_8px_25px_rgba(11,37,64,.06)] transition-shadow hover:shadow-[0_10px_30px_rgba(11,37,64,.11)]">
       <div className="relative h-32 overflow-hidden bg-brand-tint">
         <div className={`h-full [&>img]:rounded-none ${expired ? 'opacity-45 saturate-50' : ''}`}><JobCover file={job.cover_image} fallback="joblink-workplace.jpg" className="h-full" /></div>
-        {(soon || expired) && <span className="absolute top-3 left-3 rounded-full bg-[#f9f0d9] px-2.5 py-1 text-xs font-semibold text-[#765814]">{due}</span>}
+        {(soon || expired) && <span className="absolute top-3 left-3 rounded-full bg-brand-gold-tint px-2.5 py-1 text-xs font-semibold text-brand-gold-ink">{due}</span>}
         <button type="button" disabled={favoriteMutation.pending} aria-label={`${text.unsaveJob} · ${job.title}`} aria-pressed="true"
           onClick={() => favoriteMutation.submit({ job_id: job.id, saved: false })}
-          className="absolute top-3 right-3 grid size-11 cursor-pointer place-items-center rounded-full bg-white text-brand-link shadow-sm transition-colors hover:bg-brand-tint disabled:cursor-wait disabled:opacity-70">
+          className="absolute top-3 right-3 grid size-11 cursor-pointer place-items-center rounded-full bg-brand-surface text-brand-link shadow-sm transition-colors hover:bg-brand-tint disabled:cursor-wait disabled:opacity-70">
           <HomeIcon name="heart" size={18} filled />
         </button>
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-3 p-4">
         <div className="grid gap-1">
           <p className="text-xs wrap-anywhere text-brand-muted">{job.company}</p>
-          <h2 className={`font-semibold leading-snug wrap-anywhere ${expired ? 'text-brand-muted' : 'text-brand-navy'}`}><a href={`#/jobs/${job.id}`} className="hover:text-brand-link hover:underline">{job.title}</a></h2>
+          <h2 className={`font-semibold leading-snug wrap-anywhere ${expired ? 'text-brand-muted' : 'text-brand-ink'}`}><a href={`#/jobs/${job.id}`} className="hover:text-brand-link hover:underline">{job.title}</a></h2>
           <p className="text-xs leading-relaxed wrap-anywhere text-brand-muted">{[salary || text.jobSalaryUnknown, location].filter(Boolean).join(' · ')}</p>
           <DemoJobLabel job={job} text={text} />
         </div>
@@ -121,7 +121,7 @@ function SavedCard({ entry, applied, candidateId, onApplied, numbers, text, favo
           )}
           <button type="button" aria-label={`${text.chatWithRecruiter} · ${job.company}`} disabled={!chat || !job.recruiter_id || expired}
             onClick={() => chat.openWidget(Number(job.recruiter_id))}
-            className="grid size-11 cursor-pointer place-items-center rounded-xl border border-brand-blue bg-white text-brand-link hover:bg-brand-tint disabled:cursor-not-allowed disabled:opacity-55"><HomeIcon name="chat" size={17} /></button>
+            className="grid size-11 cursor-pointer place-items-center rounded-xl border border-brand-blue bg-brand-surface text-brand-link hover:bg-brand-tint disabled:cursor-not-allowed disabled:opacity-55"><HomeIcon name="chat" size={17} /></button>
         </div>
       </div>
     </article>
@@ -141,12 +141,12 @@ function SavedListing({ entries, applied, currentUserId, language, numbers, text
               numbers={numbers} text={text} favoriteMutation={mutation} refreshSession={refreshSession} />
           </li>)}
         </ul>
-      ) : <div className="grid justify-items-center gap-3 rounded-[20px] border border-brand-line bg-white px-5 py-9 text-center">
+      ) : <div className="grid justify-items-center gap-3 rounded-[20px] border border-brand-line bg-brand-surface px-5 py-9 text-center">
         <span aria-hidden="true" className="grid size-12 place-items-center rounded-full bg-brand-tint text-brand-link"><HomeIcon name={entries.length ? 'search' : 'heart'} size={22} /></span>
         <p role="status" className="text-sm text-brand-muted">{entries.length ? text.favoritesPage.noMatches : text.favoritesEmpty}</p>
         {entries.length
           ? <Button secondary onClick={() => setFilters(emptyFilters)}>{text.favoritesPage.clearFilters}</Button>
-          : <a href="#/jobs" className="grid min-h-11 place-items-center rounded-xl bg-brand-blue px-4 text-sm font-semibold hover:bg-brand-blue-hover">{text.backToJobs}</a>}
+          : <a href="#/jobs" className="grid min-h-11 place-items-center rounded-xl bg-brand-blue px-4 text-sm font-semibold text-brand-navy hover:bg-brand-blue-hover">{text.backToJobs}</a>}
       </div>}
     </section>
   );
